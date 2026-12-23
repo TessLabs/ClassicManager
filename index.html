@@ -180,6 +180,15 @@
     .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 0.76rem; color: var(--text-muted); margin-top: 10px; }
     .legend span { display: inline-flex; align-items: center; gap: 5px; }
     .legend i { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+    .pm-row { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--border); font-size: 0.85rem; }
+    .pm-row > span:first-child { flex: 1; color: var(--text-muted); }
+    .pm-bar { width: 40%; height: 6px; background: var(--bg-elevated); border-radius: 3px; overflow: hidden; }
+    .pm-bar i { display: block; height: 100%; }
+    .pm-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+    .pm-actions button { padding: 10px 12px; }
+    .pm-reply { margin-top: 10px; min-height: 1.4em; }
+    .player-link { background: none; color: var(--text-main); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; padding: 4px 0; text-align: left; }
+    .player-link:focus-visible { outline: 2px solid var(--accent); }
   </style>
 </head>
 <body>
@@ -530,6 +539,17 @@
     </div>
   </div>
 
+  <div id="player-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div><h2 id="pm-name"></h2><div id="pm-sub" style="color:var(--text-muted); font-size:0.82rem;"></div></div>
+        <button id="btn-close-player" class="close-btn" aria-label="Close">×</button>
+      </div>
+      <div class="tabs" id="pm-tabs"></div>
+      <div id="pm-body"></div>
+    </div>
+  </div>
+
   <!-- End of Season Modal -->
   <div id="season-modal" class="modal-backdrop hidden">
     <div class="modal-card" style="text-align:center;">
@@ -750,7 +770,7 @@
     function getAvgXI(club) {
       const st = club.players.filter(p => p.starter);
       if (!st.length) return 55;
-      return Math.round((st.reduce((s, p) => s + (p.fitness >= 75 ? p.ovr : p.ovr - 3), 0) / st.length) * 10) / 10;
+      return Math.round((st.reduce((s, p) => s + ((p.fitness >= 75 ? p.ovr : p.ovr - 3) - (p.happiness < 35 ? 2 : 0)), 0) / st.length) * 10) / 10;
     }
 
     function advanceDate(days = 7) {
@@ -829,6 +849,7 @@
       const club = getClubById(state.userClubId);
       if (!club) return;
       const cfg = COUNTRIES[state.countryKey];
+      getAllClubs().forEach(c => c.players.forEach(ensurePlayer));
 
       document.getElementById("header-date").textContent = state.currentDate;
       document.getElementById("header-club-name").textContent = club.name;
@@ -844,7 +865,7 @@
       document.getElementById("squad-tbody").innerHTML = [...club.players].sort((a,b) => b.starter - a.starter || b.ovr - a.ovr).map(p => `
         <tr>
           <td><span class="pos-tag pos-${p.pos}">${p.pos}</span></td>
-          <td style="font-weight:600;">${p.name}</td>
+          <td><button class="player-link" data-profile="${p.id}">${p.name}</button>${p.happiness < 35 ? ' <span class="status-badge danger">Unhappy</span>' : ""}</td>
           <td class="center">${p.age}</td>
           <td class="center"><span class="ovr-pill ${p.ovr >= 75 ? "ovr-high" : "ovr-mid"}">${p.ovr}</span></td>
           <td class="center">${Math.round(p.fitness)}%</td>
@@ -867,16 +888,9 @@
 
       document.querySelectorAll("[data-renew]").forEach(b => b.onclick = () => {
         const p = club.players.find(x => x.id === Number(b.dataset.renew));
-        if (!p) return;
-        const fee = Math.round(p.wage * 0.005 * 10) / 10;
-        if (club.budget < fee) return showToast("Not enough budget for signing bonus!");
-        club.budget = Math.round((club.budget - fee) * 10) / 10;
-        p.contractYears += 2;
-        p.wage = Math.round(p.wage * 1.1);
-        addInbox("Contracts", `Contract Renewed: ${p.name}`, `${p.name} signed a 2-year extension (€${p.wage}k/round, €${fee}M bonus).`);
-        showToast(`${p.name} renewed (+2 yrs)!`);
-        saveGame(true); renderAll();
+        if (p) renewContract(club, p);
       });
+      document.querySelectorAll("[data-profile]").forEach(b => b.onclick = () => openPlayer(Number(b.dataset.profile)));
 
       renderTraining();
       renderStandings();
@@ -1181,6 +1195,8 @@
     }
 
     function simMatch(hc, ac) {
+      [...hc.players, ...ac.players].forEach(ensurePlayer);
+      const goals = {}, assists = {};
       let bonusH = 1.2 + (hc.id === state.userClubId && state.trainingFocus === "attack" ? 0.8 : 0);
       let bonusA = ac.id === state.userClubId && state.trainingFocus === "attack" ? 0.8 : 0;
       const diff = (getAvgXI(hc) + bonusH) - (getAvgXI(ac) + bonusA);
@@ -1190,13 +1206,13 @@
       const aSt = ac.players.filter(p => p.starter);
       for (let i = 1; i <= 90; i++) {
         if (Math.random() < clamp(0.015 + diff * 0.0008, 0.005, 0.03)) {
-          hg++; const s = hSt[randInt(0, hSt.length - 1)]; if (s) s.goals++;
-          const ast = hSt[randInt(0, hSt.length - 1)]; if (ast && ast !== s) ast.assists++;
+          hg++; const s = pickPlayer(hSt, "goal"); if (s) { s.goals++; goals[s.id] = (goals[s.id] || 0) + 1; }
+          const ast = pickPlayer(hSt, "assist", s); if (ast && Math.random() < 0.75) { ast.assists++; assists[ast.id] = (assists[ast.id] || 0) + 1; }
           events.push({ min: i, text: `GOAL! ${hc.name} — ${s ? s.name : "Striker"} scores!` });
         }
         if (Math.random() < clamp(0.013 - diff * 0.0008, 0.005, 0.028)) {
-          ag++; const s = aSt[randInt(0, aSt.length - 1)]; if (s) s.goals++;
-          const ast = aSt[randInt(0, aSt.length - 1)]; if (ast && ast !== s) ast.assists++;
+          ag++; const s = pickPlayer(aSt, "goal"); if (s) { s.goals++; goals[s.id] = (goals[s.id] || 0) + 1; }
+          const ast = pickPlayer(aSt, "assist", s); if (ast && Math.random() < 0.75) { ast.assists++; assists[ast.id] = (assists[ast.id] || 0) + 1; }
           events.push({ min: i, text: `GOAL! ${ac.name} — ${s ? s.name : "Striker"} scores!` });
         }
       }
@@ -1219,6 +1235,8 @@
         const wage = ac.players.reduce((s, p) => s + p.wage, 0) / 1000;
         ac.budget = Math.max(0, Math.round((ac.budget - wage) * 10) / 10);
       }
+      afterMatch(hc, hg, ag, hSt, goals, assists);
+      afterMatch(ac, ag, hg, aSt, goals, assists);
       return { hg, ag, events };
     }
 
@@ -1254,8 +1272,11 @@
       getAllClubs().forEach(c => {
         c.stats = { p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0 };
         c.players.forEach(p => {
+          ensurePlayer(p);
+          p.history.unshift({ season: state.season, apps: p.apps, goals: p.goals, assists: p.assists, rating: p.apps ? (p.ratingSum / p.apps).toFixed(2) : "–" });
+          p.apps = 0; p.ratingSum = 0; p.benched = 0;
           p.age++; p.contractYears = Math.max(0, p.contractYears - 1);
-          if (p.age <= 24) p.ovr = clamp(p.ovr + randInt(0, 1 + ((c.trainingLevel || 1) >= 3 ? 1 : 0)), 52, 92);
+          if (p.age <= 24) p.ovr = clamp(p.ovr + randInt(0, 1 + ((c.trainingLevel || 1) >= 3 ? 1 : 0) + (p.traits.professionalism >= 14 ? 1 : 0)), 52, 92);
           else if (p.age >= 31) p.ovr = clamp(p.ovr - randInt(0, 1), 50, 92);
           p.goals = 0; p.assists = 0; p.fitness = 100;
         });
@@ -1288,6 +1309,137 @@
         info.textContent = `${COUNTRIES[d.state.countryKey].name} • Season ${d.state.season}`;
       } else { btn.disabled = true; info.textContent = "No saved game found"; }
     }
+
+    // ===== Player personality & profile =====
+    const ATTRS = {
+      GK: ["Reflexes","Handling","Positioning","Distribution","Composure","Stamina"],
+      DEF: ["Tackling","Marking","Heading","Passing","Pace","Stamina"],
+      MID: ["Passing","Vision","Dribbling","Tackling","Shooting","Stamina"],
+      FWD: ["Finishing","Dribbling","Pace","Heading","Passing","Stamina"]
+    };
+    const TRAIT_NAMES = { ambition: "Ambition", loyalty: "Loyalty", professionalism: "Professionalism", temperament: "Calmness", leadership: "Leadership", intelligence: "Game intelligence" };
+
+    function ensurePlayer(p) {
+      if (p.traits) return p;
+      p.traits = {};
+      Object.keys(TRAIT_NAMES).forEach(k => p.traits[k] = randInt(3, 19));
+      if (p.age >= 29) p.traits.leadership = clamp(p.traits.leadership + 3, 1, 20);
+      p.attrOff = {};
+      ATTRS[p.pos].forEach(a => p.attrOff[a] = randInt(-3, 3));
+      Object.assign(p, { happiness: 70, apps: 0, ratingSum: 0, benched: 0, history: [], talkedAt: "" });
+      return p;
+    }
+    function attr(p, name) { return clamp(Math.round((p.ovr - 40) / 2.7) + (p.attrOff[name] || 0), 1, 20); }
+    function personality(p) {
+      const t = p.traits;
+      if (t.leadership >= 15 && t.professionalism >= 11) return ["Born leader", "Lifts the dressing room and sets the standard."];
+      if (t.ambition >= 15 && t.loyalty <= 9) return ["Mercenary", "Wants more money and bigger stages."];
+      if (t.temperament <= 7) return ["Hothead", "Reacts badly to criticism and to the bench."];
+      if (t.loyalty >= 15) return ["Club man", "Attached to the shirt and easier to renew."];
+      if (t.professionalism >= 14) return ["Model professional", "Trains hard and recovers well."];
+      if (t.ambition >= 14) return ["Ambitious", "Expects to start every week."];
+      if (t.professionalism <= 7) return ["Laid-back", "Talented or not, training is optional to him."];
+      return ["Balanced", "No strong demands either way."];
+    }
+    function moodText(h) { return h >= 75 ? "Happy" : h >= 50 ? "Content" : h >= 30 ? "Unsettled" : "Angry"; }
+
+    // Intelligent, skilled players get on the end of chances more often
+    function pickPlayer(list, type, exclude) {
+      const base = type === "goal" ? { GK: 0.02, DEF: 1, MID: 3, FWD: 6 } : { GK: 0.2, DEF: 2, MID: 6, FWD: 3 };
+      const pool = list.filter(p => p !== exclude);
+      const w = pool.map(p => base[p.pos] * (p.ovr / 70) * (0.5 + p.traits.intelligence / 20));
+      let r = Math.random() * w.reduce((a, b) => a + b, 0);
+      return pool.find((p, i) => (r -= w[i]) <= 0) || pool[0];
+    }
+
+    function afterMatch(club, gf, ga, starters, goals, assists) {
+      const mine = club.id === state.userClubId;
+      starters.forEach(p => {
+        const r = 6.4 + (gf > ga ? 0.5 : gf < ga ? -0.5 : 0) + (goals[p.id] || 0) + (assists[p.id] || 0) * 0.5 + (Math.random() - 0.5) * (1.4 - p.traits.professionalism / 25);
+        p.apps++; p.ratingSum += clamp(r, 4, 10);
+      });
+      if (!mine) return;
+      club.players.forEach(p => {
+        const t = p.traits, before = p.happiness;
+        let d = gf > ga ? 2 : gf < ga ? -2 : 0;
+        if (starters.includes(p)) { p.benched = 0; d += 2; }
+        else { p.benched++; if (p.benched >= 3) d -= Math.round((t.ambition + 20 - t.temperament) / 7); }
+        p.happiness = clamp(p.happiness + d, 0, 100);
+        if (before >= 35 && p.happiness < 35)
+          addInbox("Squad", `${p.name} is unhappy`, p.benched >= 3 ? `"Boss, I've been on the bench for ${p.benched} games. I need to play."` : `"Things aren't going well for me here. We need to talk."`);
+      });
+    }
+
+    function renewalDemand(p) {
+      const t = p.traits;
+      const rise = 1.1 + (t.ambition - 10) * 0.015 - (t.loyalty - 10) * 0.012 + (p.happiness < 50 ? 0.15 : 0);
+      const wage = Math.round(p.wage * Math.max(1, rise));
+      return { wage, fee: Math.round(wage * 0.005 * 10) / 10, refuses: p.happiness < 35 && t.loyalty < 14 };
+    }
+    function renewContract(club, p) {
+      const d = renewalDemand(p);
+      if (d.refuses) return showToast(`${p.name} refuses to talk: he is too unhappy.`);
+      if (club.budget < d.fee) return showToast("Not enough budget for signing bonus!");
+      club.budget = Math.round((club.budget - d.fee) * 10) / 10;
+      p.contractYears += 2; p.wage = d.wage; p.happiness = clamp(p.happiness + 8, 0, 100);
+      addInbox("Contracts", `Contract Renewed: ${p.name}`, `${p.name} signed a 2-year extension (€${p.wage}k/round, €${d.fee}M bonus).`);
+      showToast(`${p.name} renewed (+2 yrs)!`); saveGame(true); renderAll();
+    }
+
+    function talkTo(p, kind) {
+      const key = `${state.season}-${state.currentRound}`, t = p.traits;
+      if (p.talkedAt === key) return "You've already spoken this week.";
+      p.talkedAt = key;
+      let d, line;
+      if (kind === "praise") {
+        d = t.professionalism >= 14 ? 3 : 7;
+        line = t.professionalism >= 14 ? "Thanks, but there's still work to do." : "That means a lot, boss!";
+      } else if (kind === "demand") {
+        const ok = t.temperament + t.professionalism >= 22;
+        d = ok ? 4 : -10;
+        line = ok ? "You're right. I'll step up." : "Me? Look at the others first!";
+      } else {
+        d = t.ambition >= 12 ? 12 : 6; p.benched = 0;
+        line = "Good. I'll be ready when you call.";
+      }
+      p.happiness = clamp(p.happiness + d, 0, 100);
+      saveGame(true);
+      return `"${line}" (${d > 0 ? "+" : ""}${d} happiness)`;
+    }
+
+    function openPlayer(id, tab = "overview", reply = "") {
+      const club = getClubById(state.userClubId);
+      const p = club.players.find(x => x.id === id);
+      if (!p) return;
+      const [type, desc] = personality(p);
+      const row = (label, val) => `<div class="pm-row"><span>${label}</span><strong>${val}</strong></div>`;
+      const bar = (label, v) => `<div class="pm-row"><span>${label}</span><span class="pm-bar"><i style="width:${v * 5}%;background:var(${v >= 14 ? "--accent" : v >= 8 ? "--warn" : "--danger"})"></i></span><strong>${v}</strong></div>`;
+      const d = renewalDemand(p);
+      const views = {
+        overview: `<p><strong>${type}.</strong> ${desc}</p>
+          ${row("Mood", `${moodText(p.happiness)} (${p.happiness}/100)`)}
+          ${Object.entries(TRAIT_NAMES).map(([k, n]) => bar(n, p.traits[k])).join("")}
+          <div class="pm-actions"><button class="secondary-btn" data-talk="praise">Praise</button><button class="secondary-btn" data-talk="demand">Demand more</button><button class="secondary-btn" data-talk="promise">Reassure</button></div>
+          <p class="pm-reply" aria-live="polite">${reply}</p>`,
+        attributes: ATTRS[p.pos].map(a => bar(a, attr(p, a))).join(""),
+        stats: row("Appearances", p.apps) + row("Goals", p.goals) + row("Assists", p.assists) + row("Average rating", p.apps ? (p.ratingSum / p.apps).toFixed(2) : "–") + row("Fitness", `${Math.round(p.fitness)}%`)
+          + (p.history.length ? p.history.map(h => row(`Season ${h.season}`, `${h.apps} apps, ${h.goals} G, ${h.assists} A, ${h.rating}`)).join("") : ""),
+        contract: row("Wage per round", `€${p.wage}k`) + row("Years left", p.contractYears) + row("Market value", formatMoney(calcPlayerValue(p.ovr, p.age)))
+          + row("Asks for", d.refuses ? "Won't negotiate" : `€${d.wage}k + €${d.fee}M bonus`)
+          + `<div class="pm-actions"><button class="secondary-btn" id="pm-renew" ${d.refuses ? "disabled" : ""}>Renew for 2 years</button></div>`
+      };
+      const modal = document.getElementById("player-modal");
+      document.getElementById("pm-name").textContent = p.name;
+      document.getElementById("pm-sub").textContent = `${p.pos}, ${p.age} years old, ${p.ovr} OVR`;
+      document.getElementById("pm-tabs").innerHTML = Object.keys(views).map(k => `<button class="tab-btn pm-tab ${k === tab ? "active" : ""}" data-pm="${k}">${k[0].toUpperCase() + k.slice(1)}</button>`).join("");
+      document.getElementById("pm-body").innerHTML = views[tab];
+      modal.classList.remove("hidden");
+      modal.querySelectorAll("[data-pm]").forEach(b => b.onclick = () => openPlayer(id, b.dataset.pm));
+      modal.querySelectorAll("[data-talk]").forEach(b => b.onclick = () => { const r = talkTo(p, b.dataset.talk); renderAll(); openPlayer(id, "overview", r); });
+      const rn = document.getElementById("pm-renew");
+      if (rn) rn.onclick = () => { renewContract(club, p); openPlayer(id, "contract"); };
+    }
+    document.getElementById("btn-close-player").onclick = () => document.getElementById("player-modal").classList.add("hidden");
 
     // Bindings
     document.getElementById("btn-new-game").onclick = () => showScreen("profile");
@@ -1340,8 +1492,8 @@
     document.getElementById("btn-save-game").onclick = () => saveGame(false);
     document.getElementById("btn-open-menu").onclick = () => showScreen("intro");
 
-    document.querySelectorAll(".tab-btn").forEach(b => b.onclick = () => {
-      document.querySelectorAll(".tab-btn").forEach(x => x.classList.remove("active")); b.classList.add("active");
+    document.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => {
+      document.querySelectorAll("[data-tab]").forEach(x => x.classList.remove("active")); b.classList.add("active");
       document.querySelectorAll(".tab-content").forEach(c => c.classList.add("hidden"));
       document.getElementById(`tab-${b.dataset.tab}`).classList.remove("hidden");
     });
