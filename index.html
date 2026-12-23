@@ -325,6 +325,7 @@
       padding: 14px 24px; border-radius: 12px; width: 100%; max-width: 340px;
     }
     .primary-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .match-actions-stack { display: flex; flex-direction: column; align-items: center; gap: 10px; }
     .live-controls { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 10px; }
     .secondary-btn {
       background: var(--bg-elevated); color: var(--text-main); border: 1px solid var(--border);
@@ -453,6 +454,7 @@
           <span class="accent" id="header-date">01 Aug 2026</span>
         </div>
         <button id="btn-continue-day" class="continue-btn hidden">Continue</button>
+        <button id="btn-header-skip" class="nav-mini-btn hidden">To Matchday</button>
         <div id="header-manager" class="pill hidden">
           <span id="header-manager-name">—</span>
           <span class="muted" id="header-manager-meta"></span>
@@ -486,7 +488,7 @@
           </button>
           <button id="btn-options" class="menu-btn secondary">Options</button>
         </div>
-        <div class="intro-version">v0.7 • Calendar Edition • Offline</div>
+        <div class="intro-version">v0.8 • Synced Calendar • Offline</div>
       </div>
     </section>
 
@@ -580,7 +582,7 @@
                 </div>
               </div>
               <div style="font-size:0.8rem; color:var(--text-muted); background:var(--bg-elevated); padding:10px 12px; border-radius:10px; border:1px solid var(--border);">
-                Players with <strong style="color:var(--warn);">1y</strong> left are expiring. Use <strong>Continue</strong> at the top to advance days and recover fitness.
+                Players with <strong style="color:var(--warn);">1y</strong> left are expiring. Use <strong>Continue</strong> or <strong>To Matchday</strong> at the top to advance days and recover fitness.
               </div>
             </div>
             <div class="pitch" id="mini-pitch"></div>
@@ -723,8 +725,11 @@
               </div>
             </div>
 
-            <button id="btn-play-round" class="primary-btn">Play Matchday</button>
-            <button id="btn-next-round" class="primary-btn hidden">Next Matchday</button>
+            <div class="match-actions-stack">
+              <button id="btn-play-round" class="primary-btn">Play Matchday</button>
+              <button id="btn-advance-to-match" class="secondary-btn hidden" style="width:100%; max-width:340px; border-color:var(--accent); color:var(--accent);">Advance to Matchday</button>
+              <button id="btn-next-round" class="primary-btn hidden">Next Matchday</button>
+            </div>
 
             <div id="live-controls" class="live-controls hidden">
               <button id="btn-pause-match" class="secondary-btn">Pause</button>
@@ -735,7 +740,7 @@
           <div class="panel">
             <div class="panel-header"><div class="panel-title">Live Commentary</div></div>
             <div id="match-feed" class="feed">
-              <div class="feed-item"><span class="feed-min">--</span><span>Both teams are ready. Tap "Play Matchday" to kick off.</span></div>
+              <div class="feed-item"><span class="feed-min">--</span><span>Advance the calendar to Matchday to kick off.</span></div>
             </div>
           </div>
 
@@ -923,7 +928,7 @@
   <div id="toast" class="toast hidden">Saved!</div>
 
   <script>
-    const SAVE_KEY = "classic_manager_save_v7";
+    const SAVE_KEY = "classic_manager_save_v8";
     const OPTIONS_KEY = "classic_manager_options_v1";
     const SPEED_MS = { fast: 30, normal: 60, slow: 110 };
 
@@ -1064,14 +1069,21 @@
       return dt.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
     }
 
+    function daysUntilNextMatch() {
+      if (state.currentRound >= state.matchDates.length) return null;
+      const cur = parseDate(state.currentDate);
+      const nxt = parseDate(state.matchDates[state.currentRound]);
+      return Math.round((nxt - cur) / (1000 * 60 * 60 * 24));
+    }
+
     function isTransferWindowOpen() {
       const m = parseDate(state.currentDate).getMonth() + 1;
-      return m === 1 || m === 8; // January & August
+      return m === 1 || m === 8;
     }
 
     function generateMatchDates(numRounds, startYear) {
       const dates = [];
-      const dt = new Date(startYear, 7, 8); // Aug 8
+      const dt = new Date(startYear, 7, 8);
       for (let i = 0; i < numRounds; i++) {
         dates.push(toIsoDate(dt));
         dt.setDate(dt.getDate() + 14);
@@ -1082,6 +1094,14 @@
     function isMatchdayToday() {
       return state.currentRound < state.matchDates.length &&
              state.currentDate === state.matchDates[state.currentRound];
+    }
+
+    function applyDailyRecovery(days = 1) {
+      const userClub = getClubById(state.userClubId);
+      const trainBonus = (userClub.infra.training - 1) * 0.4;
+      userClub.players.forEach(p => {
+        p.fitness = Math.min(100, Math.round((p.fitness + (1.8 + trainBonus) * days) * 10) / 10);
+      });
     }
 
     function advanceOneDay() {
@@ -1102,11 +1122,7 @@
       state.currentDate = toIsoDate(dt);
       state.roundCompleted = false;
 
-      const userClub = getClubById(state.userClubId);
-      const trainBonus = (userClub.infra.training - 1) * 0.4;
-      userClub.players.forEach(p => {
-        p.fitness = Math.min(100, Math.round((p.fitness + 1.8 + trainBonus) * 10) / 10);
-      });
+      applyDailyRecovery(1);
 
       if (isMatchdayToday()) {
         addInbox("Matchday!", `Today (${formatDateNice(state.currentDate)}) is Matchday ${state.currentRound + 1}. Head to Next Match to kick off!`, "info");
@@ -1115,6 +1131,31 @@
 
       renderAll();
       if (options.autoSave) saveGame(true);
+    }
+
+    function advanceToMatchday() {
+      if (state.isSimulating) return;
+      if (state.currentRound >= state.fixtures.length) {
+        showToast("Season finished! Start the next season.");
+        return;
+      }
+      const diff = daysUntilNextMatch();
+      if (diff === null) return;
+      if (diff <= 0) {
+        document.querySelector('[data-tab="match"]').click();
+        showToast("It's already Matchday!");
+        return;
+      }
+
+      state.currentDate = state.matchDates[state.currentRound];
+      state.roundCompleted = false;
+      applyDailyRecovery(diff);
+
+      addInbox("Matchday!", `Advanced ${diff} day${diff > 1 ? "s" : ""} to Matchday ${state.currentRound + 1} (${formatDateNice(state.currentDate)}).`, "info");
+      document.querySelector('[data-tab="match"]').click();
+      renderAll();
+      if (options.autoSave) saveGame(true);
+      showToast(`Advanced ${diff} day${diff > 1 ? "s" : ""} to Matchday!`);
     }
 
     function loadOptions() {
@@ -1336,6 +1377,7 @@
       const sb = document.getElementById("btn-save-game");
       const dp = document.getElementById("header-date-pill");
       const cd = document.getElementById("btn-continue-day");
+      const hs = document.getElementById("btn-header-skip");
 
       if (name === "intro") {
         document.getElementById("screen-intro").classList.remove("hidden");
@@ -1344,12 +1386,12 @@
         document.getElementById("screen-profile").classList.remove("hidden");
         topbar.classList.remove("hidden");
         hc.classList.add("hidden"); hm.classList.add("hidden"); sb.classList.add("hidden");
-        dp.classList.add("hidden"); cd.classList.add("hidden");
+        dp.classList.add("hidden"); cd.classList.add("hidden"); hs.classList.add("hidden");
       } else if (name === "select") {
         document.getElementById("screen-select").classList.remove("hidden");
         topbar.classList.remove("hidden");
         hc.classList.add("hidden"); hm.classList.remove("hidden"); sb.classList.add("hidden");
-        dp.classList.add("hidden"); cd.classList.add("hidden");
+        dp.classList.add("hidden"); cd.classList.add("hidden"); hs.classList.add("hidden");
         document.getElementById("header-manager-name").textContent = state.manager.name;
         document.getElementById("header-manager-meta").textContent = `(${state.manager.nationality}, ${state.manager.age})`;
       } else {
@@ -1383,9 +1425,12 @@
     function renderHeader() {
       const club = getClubById(state.userClubId);
       const totalWages = getClubTotalWages(club);
+      const matchToday = isMatchdayToday() && !state.roundCompleted;
+      const diff = daysUntilNextMatch();
+
       document.getElementById("header-date").textContent = formatDateNice(state.currentDate);
-      document.getElementById("btn-continue-day").textContent =
-        isMatchdayToday() && !state.roundCompleted ? "Matchday!" : "Continue";
+      document.getElementById("btn-continue-day").textContent = matchToday ? "Matchday!" : "Continue";
+      document.getElementById("btn-header-skip").classList.toggle("hidden", matchToday || diff === null || diff <= 0);
       document.getElementById("header-manager-name").textContent = state.manager.name;
       document.getElementById("header-manager-meta").textContent = `(${state.manager.nationality}, ${state.manager.age})`;
       document.getElementById("header-club-name").textContent = club.name;
@@ -1517,6 +1562,28 @@
       document.getElementById("contract-modal").classList.remove("hidden");
     }
 
+    function syncPlayButtonState() {
+      const club = getClubById(state.userClubId);
+      const startersCount = club.players.filter(p => p.starter).length;
+      const playBtn = document.getElementById("btn-play-round");
+      const skipBtn = document.getElementById("btn-advance-to-match");
+      if (!playBtn || state.isSimulating || state.roundCompleted) return;
+
+      const matchToday = isMatchdayToday();
+      const diff = daysUntilNextMatch();
+
+      if (!matchToday) {
+        playBtn.disabled = true;
+        playBtn.textContent = diff && diff > 0 ? `Next match in ${diff} day${diff > 1 ? "s" : ""}` : "Not Matchday";
+        skipBtn.classList.remove("hidden");
+        skipBtn.textContent = diff && diff > 0 ? `Advance to Matchday (+${diff}d)` : "Advance to Matchday";
+      } else {
+        skipBtn.classList.add("hidden");
+        playBtn.disabled = startersCount !== 11;
+        playBtn.textContent = startersCount === 11 ? "Play Matchday" : `Select 11 starters (${startersCount}/11)`;
+      }
+    }
+
     function renderSquad() {
       const club = getClubById(state.userClubId);
       const startersCount = club.players.filter(p => p.starter).length;
@@ -1598,11 +1665,7 @@
         renderAll(); if (options.autoSave) saveGame(true); showToast(`Sold ${p.name} (+${formatMoney(val)})`);
       });
 
-      const playBtn = document.getElementById("btn-play-round");
-      if (playBtn && !state.isSimulating && !state.roundCompleted) {
-        playBtn.disabled = startersCount !== 11;
-        playBtn.textContent = startersCount === 11 ? "Play Matchday" : `Select 11 starters (${startersCount}/11)`;
-      }
+      syncPlayButtonState();
     }
 
     function renderStandings() {
@@ -1820,14 +1883,18 @@
       const ab = document.getElementById("away-badge"); ab.textContent = ac.code; ab.style.borderColor = ac.color; ab.style.color = ac.color;
       document.getElementById("home-name").textContent = hc.name; document.getElementById("away-name").textContent = ac.name;
       updateMatchRatingsUI();
+
       if (!state.isSimulating && !state.roundCompleted) {
-        document.getElementById("match-minute").textContent = "Pre-match";
+        document.getElementById("match-minute").textContent = isMatchdayToday() ? "Matchday!" : `Current date: ${formatDateNice(state.currentDate)}`;
         document.getElementById("scoreboard").textContent = "0 - 0";
         document.getElementById("btn-play-round").classList.remove("hidden");
         document.getElementById("btn-next-round").classList.add("hidden");
         document.getElementById("live-controls").classList.add("hidden");
         document.getElementById("other-results-panel").classList.add("hidden");
-        document.getElementById("match-feed").innerHTML = `<div class="feed-item"><span class="feed-min">--</span><span>Both teams are ready. Tap "Play Matchday" to kick off.</span></div>`;
+        document.getElementById("match-feed").innerHTML = isMatchdayToday()
+          ? `<div class="feed-item"><span class="feed-min">--</span><span>Both teams are ready. Tap "Play Matchday" to kick off!</span></div>`
+          : `<div class="feed-item"><span class="feed-min">--</span><span>Advance the calendar to ${formatDateNice(state.matchDates[state.currentRound])} to play this match.</span></div>`;
+        syncPlayButtonState();
       }
     }
 
@@ -1886,19 +1953,17 @@
     }
 
     function playCurrentRound() {
+      if (!isMatchdayToday()) { showToast("You can only play on Matchday!"); return; }
       const userClub = getClubById(state.userClubId);
       if (userClub.players.filter(p => p.starter).length !== 11 || state.isSimulating || state.roundCompleted) return;
       state.isSimulating = true; state.isPaused = false;
       document.getElementById("btn-play-round").classList.add("hidden");
+      document.getElementById("btn-advance-to-match").classList.add("hidden");
       document.getElementById("live-controls").classList.remove("hidden");
 
       const rm = state.fixtures[state.currentRound];
       const um = rm.find(m => m.home === state.userClubId || m.away === state.userClubId);
       const hc = getClubById(um.home), ac = getClubById(um.away), isHome = hc.id === state.userClubId;
-
-      if (state.matchDates[state.currentRound]) {
-        state.currentDate = state.matchDates[state.currentRound];
-      }
 
       if (isHome) {
         const rev = Math.round((0.4 + userClub.infra.stadium * 0.5) * 10) / 10;
@@ -2054,7 +2119,7 @@
           state.currentDate = "2026-08-01";
           state.matchDates = generateMatchDates(state.fixtures.length, 2026);
           state.currentRound = 0; state.cup = createCupBracket(); state.inbox = [];
-          addInbox(`Welcome to ${c.name}!`, `Appointed ${state.manager.name}. Use Continue to advance days. Transfer windows open in August and January.`, "info");
+          addInbox(`Welcome to ${c.name}!`, `Appointed ${state.manager.name}. Advance the calendar to 08 Aug 2026 for Matchday 1. Transfer windows open in August and January.`, "info");
           if (options.autoSave) saveGame(true); showScreen("game"); syncTacticsUI(); renderAll();
         };
         grid.appendChild(btn);
@@ -2071,6 +2136,8 @@
     };
     document.getElementById("btn-load-game").onclick = loadGameFromStorage;
     document.getElementById("btn-continue-day").onclick = advanceOneDay;
+    document.getElementById("btn-header-skip").onclick = advanceToMatchday;
+    document.getElementById("btn-advance-to-match").onclick = advanceToMatchday;
     document.getElementById("btn-options").onclick = () => {
       document.querySelectorAll("#speed-selector .seg-btn").forEach(b => b.classList.toggle("active", b.dataset.speed === options.speed));
       const ab = document.getElementById("btn-toggle-autosave"); ab.textContent = options.autoSave ? "ON" : "OFF"; ab.className = `switch-btn ${options.autoSave ? "on" : "off"}`;
@@ -2134,7 +2201,7 @@
     });
 
     document.getElementById("btn-play-round").onclick = playCurrentRound;
-    document.getElementById("btn-next-round").onclick = () => { state.roundCompleted = false; renderNextMatch(); renderSquad(); };
+    document.getElementById("btn-next-round").onclick = () => { state.roundCompleted = false; renderNextMatch(); renderSquad(); renderHeader(); };
     document.getElementById("btn-new-season").onclick = startNextSeason;
     document.getElementById("btn-pause-match").onclick = () => { if (state.isSimulating) { state.isPaused = !state.isPaused; updateLiveControlsUI(); } };
     document.getElementById("btn-open-subs").onclick = openSubsModal;
