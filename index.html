@@ -1,0 +1,1204 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Touchline Manager MVP</title>
+  <style>
+    :root {
+      --bg-main: #0b0f14;
+      --bg-card: #131a22;
+      --bg-elevated: #1b2530;
+      --border: #263445;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent: #10b981;
+      --accent-hover: #059669;
+      --accent-soft: rgba(16, 185, 129, 0.15);
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --info: #38bdf8;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.4;
+      padding-bottom: 40px;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      outline: none;
+      transition: transform 0.08s ease, background-color 0.2s ease, opacity 0.2s ease;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    /* Header */
+    .topbar {
+      background-color: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .topbar-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: 0.3px;
+    }
+
+    .brand-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 12px var(--accent);
+    }
+
+    .club-pill {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .club-pill span.ovr {
+      color: var(--accent);
+      font-weight: 800;
+    }
+
+    /* Screens */
+    .hidden {
+      display: none !important;
+    }
+
+    /* Selection Screen */
+    .hero {
+      text-align: center;
+      padding: 28px 16px 24px;
+    }
+
+    .hero h1 {
+      font-size: 1.9rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .hero p {
+      color: var(--text-muted);
+      font-size: 1rem;
+    }
+
+    .clubs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 14px;
+      margin-top: 12px;
+    }
+
+    .club-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      text-align: left;
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .club-card:hover {
+      border-color: var(--accent);
+      background: var(--bg-elevated);
+    }
+
+    .club-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--bg-elevated);
+      border: 2px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 1rem;
+      letter-spacing: 0.5px;
+    }
+
+    .club-card h3 {
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .club-meta {
+      display: flex;
+      justify-content: space-between;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    .club-meta strong {
+      color: var(--accent);
+    }
+
+    /* Navigation Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 6px;
+      border-radius: var(--radius);
+      margin-bottom: 18px;
+    }
+
+    .tab-btn {
+      background: transparent;
+      color: var(--text-muted);
+      padding: 12px 10px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #062118;
+    }
+
+    /* Cards & Panels */
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .panel-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+    }
+
+    .status-badge {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .status-badge.warn {
+      background: rgba(245, 158, 11, 0.15);
+      color: var(--warn);
+    }
+
+    /* Squad Table */
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 520px;
+    }
+
+    th, td {
+      padding: 12px 10px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.92rem;
+    }
+
+    th {
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      font-weight: 700;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr.user-row {
+      background: rgba(16, 185, 129, 0.1);
+    }
+
+    .pos-tag {
+      display: inline-block;
+      min-width: 44px;
+      text-align: center;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 800;
+    }
+
+    .pos-GR { background: rgba(245, 158, 11, 0.18); color: #fbbf24; }
+    .pos-DEF { background: rgba(56, 189, 248, 0.18); color: #38bdf8; }
+    .pos-MED { background: rgba(16, 185, 129, 0.18); color: #34d399; }
+    .pos-ATA { background: rgba(244, 63, 94, 0.18); color: #fb7185; }
+
+    .ovr-pill {
+      display: inline-block;
+      min-width: 36px;
+      text-align: center;
+      font-weight: 800;
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+    }
+
+    .ovr-high { color: #34d399; border-color: rgba(52, 211, 153, 0.4); }
+    .ovr-mid { color: #fbbf24; border-color: rgba(251, 191, 36, 0.35); }
+    .ovr-low { color: #cbd5e1; }
+
+    .toggle-btn {
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      min-width: 108px;
+    }
+
+    .toggle-btn.starter {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+    }
+
+    .toggle-btn.bench {
+      background: var(--bg-elevated);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .center { text-align: center; }
+
+    /* Next Match View */
+    .match-card {
+      background: linear-gradient(180deg, #16222f 0%, #111922 100%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px 18px;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .matchday-label {
+      color: var(--accent);
+      font-size: 0.85rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 16px;
+    }
+
+    .matchup {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .team-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .team-box .club-badge {
+      width: 56px;
+      height: 56px;
+      font-size: 1.15rem;
+    }
+
+    .team-name {
+      font-size: 1.1rem;
+      font-weight: 800;
+    }
+
+    .team-ovr {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .scoreboard {
+      font-size: 2.3rem;
+      font-weight: 900;
+      letter-spacing: 2px;
+      padding: 8px 18px;
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      min-width: 112px;
+    }
+
+    .minute-badge {
+      display: inline-block;
+      margin-bottom: 14px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      font-weight: 800;
+      font-size: 0.9rem;
+      color: var(--accent);
+    }
+
+    .primary-btn {
+      background: var(--accent);
+      color: #062118;
+      font-size: 1.08rem;
+      font-weight: 800;
+      padding: 16px 28px;
+      border-radius: 12px;
+      width: 100%;
+      max-width: 340px;
+      box-shadow: 0 6px 20px rgba(16, 185, 129, 0.25);
+    }
+
+    .primary-btn:hover:not(:disabled) {
+      background: #34d399;
+    }
+
+    .primary-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    /* Commentary Feed */
+    .feed {
+      max-height: 280px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-right: 4px;
+    }
+
+    .feed-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--bg-elevated);
+      border-radius: 10px;
+      font-size: 0.9rem;
+      border-left: 3px solid var(--border);
+    }
+
+    .feed-item.goal {
+      border-left-color: var(--accent);
+      background: rgba(16, 185, 129, 0.1);
+    }
+
+    .feed-item.card {
+      border-left-color: var(--warn);
+    }
+
+    .feed-min {
+      font-weight: 800;
+      color: var(--accent);
+      min-width: 34px;
+    }
+
+    /* Other results */
+    .results-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 10px;
+    }
+
+    .mini-result {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.88rem;
+      gap: 8px;
+    }
+
+    .mini-result .score {
+      font-weight: 800;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .champion-box {
+      padding: 28px 18px;
+      text-align: center;
+    }
+
+    .champion-box h2 {
+      font-size: 1.6rem;
+      margin-bottom: 8px;
+      color: var(--accent);
+    }
+
+    .champion-box p {
+      color: var(--text-muted);
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 600px) {
+      .team-name { font-size: 0.95rem; }
+      .scoreboard { font-size: 1.7rem; min-width: 88px; padding: 6px 12px; }
+      .tab-btn { font-size: 0.85rem; padding: 10px 6px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span>Touchline Manager</span>
+      </div>
+      <div id="header-club" class="club-pill hidden">
+        <span id="header-club-name">—</span>
+        <span class="ovr">OVR <span id="header-club-ovr">--</span></span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Ecrã de escolha de clube -->
+    <section id="screen-select">
+      <div class="hero">
+        <h1>Escolhe o teu Clube</h1>
+        <p>Assume o comando técnico, gere o onze inicial e luta pelo título na Liga Nacional.</p>
+      </div>
+      <div id="clubs-grid" class="clubs-grid"></div>
+    </section>
+
+    <!-- Ecrã principal do jogo -->
+    <section id="screen-game" class="hidden">
+      <nav class="tabs">
+        <button class="tab-btn active" data-tab="squad">Plantel</button>
+        <button class="tab-btn" data-tab="table">Classificação</button>
+        <button class="tab-btn" data-tab="match">Próximo Jogo</button>
+      </nav>
+
+      <!-- Separador: Plantel -->
+      <div id="tab-squad" class="tab-content">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <div class="panel-title">Gestão do Plantel</div>
+              <div style="color: var(--text-muted); font-size: 0.85rem;">Toca no estado para alternar entre Titular e Suplente.</div>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <span id="starters-badge" class="status-badge">Titulares: 11/11</span>
+              <span id="avg-ovr-badge" class="status-badge">Média XI: --</span>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Pos</th>
+                  <th>Jogador</th>
+                  <th class="center">Idade</th>
+                  <th class="center">OVR</th>
+                  <th class="center">Estatuto</th>
+                </tr>
+              </thead>
+              <tbody id="squad-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Separador: Classificação -->
+      <div id="tab-table" class="tab-content hidden">
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">Classificação da Liga</div>
+            <span id="table-round-label" class="status-badge">Jornada 0/14</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th class="center">#</th>
+                  <th>Equipa</th>
+                  <th class="center">J</th>
+                  <th class="center">V</th>
+                  <th class="center">E</th>
+                  <th class="center">D</th>
+                  <th class="center">GM</th>
+                  <th class="center">GS</th>
+                  <th class="center">DG</th>
+                  <th class="center">Pts</th>
+                </tr>
+              </thead>
+              <tbody id="standings-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Separador: Próximo Jogo -->
+      <div id="tab-match" class="tab-content hidden">
+        <div id="season-active-view">
+          <div class="match-card">
+            <div id="match-round-label" class="matchday-label">Jornada 1 de 14</div>
+            <div class="minute-badge" id="match-minute">Pré-jogo</div>
+
+            <div class="matchup">
+              <div class="team-box">
+                <div id="home-badge" class="club-badge">---</div>
+                <div id="home-name" class="team-name">Casa</div>
+                <div id="home-ovr" class="team-ovr">Força XI: --</div>
+              </div>
+
+              <div id="scoreboard" class="scoreboard">0 - 0</div>
+
+              <div class="team-box">
+                <div id="away-badge" class="club-badge">---</div>
+                <div id="away-name" class="team-name">Fora</div>
+                <div id="away-ovr" class="team-ovr">Força XI: --</div>
+              </div>
+            </div>
+
+            <button id="btn-play-round" class="primary-btn">Jogar Jornada</button>
+            <button id="btn-next-round" class="primary-btn hidden">Avançar para a Jornada Seguinte</button>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <div class="panel-title">Relato do Jogo</div>
+            </div>
+            <div id="match-feed" class="feed">
+              <div class="feed-item">
+                <span class="feed-min">--</span>
+                <span>As equipas estão prontas. Clica em "Jogar Jornada" para dar início ao encontro.</span>
+              </div>
+            </div>
+          </div>
+
+          <div id="other-results-panel" class="panel hidden">
+            <div class="panel-header">
+              <div class="panel-title">Outros Resultados da Jornada</div>
+            </div>
+            <div id="other-results-grid" class="results-grid"></div>
+          </div>
+        </div>
+
+        <div id="season-finished-view" class="panel champion-box hidden">
+          <h2 id="final-title">Fim da Época!</h2>
+          <p id="final-summary">A liga chegou ao fim.</p>
+          <button id="btn-new-season" class="primary-btn">Começar Nova Época</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const FIRST_NAMES = [
+      "Diogo", "Tiago", "Rúben", "Tomás", "Gonçalo", "Afonso", "André", "Pedro",
+      "Miguel", "João", "Rafael", "Duarte", "Bernardo", "Fábio", "Vasco", "Bruno",
+      "Henrique", "Martim", "Rodrigo", "Simão", "Daniel", "Hugo", "Nuno", "Sérgio",
+      "Lucas", "Mateus", "Gabriel", "David", "Filipe", "Marco", "Rui", "Ivo"
+    ];
+
+    const LAST_NAMES = [
+      "Silva", "Santos", "Ferreira", "Pereira", "Oliveira", "Costa", "Rodrigues", "Martins",
+      "Sousa", "Fernandes", "Gonçalves", "Gomes", "Lopes", "Marques", "Alves", "Ribeiro",
+      "Pinto", "Carvalho", "Teixeira", "Moreira", "Correia", "Mendes", "Nunes", "Soares",
+      "Vieira", "Monteiro", "Cardoso", "Rocha", "Neves", "Coelho", "Pires", "Tavares"
+    ];
+
+    const CLUB_TEMPLATES = [
+      { id: 0, name: "FC Lusitano", code: "LUS", color: "#10b981", baseOvr: 78 },
+      { id: 1, name: "Atlético do Norte", code: "ADN", color: "#38bdf8", baseOvr: 76 },
+      { id: 2, name: "União do Tejo", code: "UTJ", color: "#f59e0b", baseOvr: 73 },
+      { id: 3, name: "Sporting da Serra", code: "SDS", color: "#22c55e", baseOvr: 72 },
+      { id: 4, name: "Vitória da Ribeira", code: "VDR", color: "#a78bfa", baseOvr: 70 },
+      { id: 5, name: "Académica do Vale", code: "ADV", color: "#2dd4bf", baseOvr: 68 },
+      { id: 6, name: "Clube Marítimo Sul", code: "CMS", color: "#60a5fa", baseOvr: 66 },
+      { id: 7, name: "Estrela do Campo", code: "EDC", color: "#fb923c", baseOvr: 63 }
+    ];
+
+    const POSITIONS_BLUEPRINT = [
+      "GR", "GR",
+      "DEF", "DEF", "DEF", "DEF", "DEF",
+      "MED", "MED", "MED", "MED",
+      "ATA", "ATA", "ATA"
+    ];
+
+    let state = {
+      clubs: [],
+      userClubId: null,
+      fixtures: [],
+      currentRound: 0,
+      isSimulating: false,
+      roundCompleted: false,
+      lastOtherResults: []
+    };
+
+    function randInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function clamp(val, min, max) {
+      return Math.max(min, Math.min(max, val));
+    }
+
+    function generatePlayers(baseOvr) {
+      const players = [];
+      const starterCounts = { GR: 1, DEF: 4, MED: 3, ATA: 3 };
+      const usedCounts = { GR: 0, DEF: 0, MED: 0, ATA: 0 };
+
+      POSITIONS_BLUEPRINT.forEach((pos, idx) => {
+        const first = FIRST_NAMES[randInt(0, FIRST_NAMES.length - 1)];
+        const last = LAST_NAMES[randInt(0, LAST_NAMES.length - 1)];
+        const age = randInt(18, 34);
+        const ovr = clamp(baseOvr + randInt(-10, 10), 50, 90);
+        const isStarter = usedCounts[pos] < starterCounts[pos];
+        usedCounts[pos]++;
+
+        players.push({
+          id: idx,
+          name: `${first} ${last}`,
+          pos,
+          age,
+          ovr,
+          starter: isStarter
+        });
+      });
+
+      return players;
+    }
+
+    function createInitialClubs() {
+      return CLUB_TEMPLATES.map(tpl => ({
+        ...tpl,
+        players: generatePlayers(tpl.baseOvr),
+        stats: { j: 0, v: 0, e: 0, d: 0, gm: 0, gs: 0, pts: 0 }
+      }));
+    }
+
+    function generateSchedule(numClubs) {
+      const ids = Array.from({ length: numClubs }, (_, i) => i);
+      const firstHalf = [];
+      const totalRoundsFirst = numClubs - 1;
+
+      for (let r = 0; r < totalRoundsFirst; r++) {
+        const roundMatches = [];
+        for (let i = 0; i < numClubs / 2; i++) {
+          const home = ids[i];
+          const away = ids[numClubs - 1 - i];
+          if (r % 2 === 0) {
+            roundMatches.push({ home, away });
+          } else {
+            roundMatches.push({ home: away, away: home });
+          }
+        }
+        firstHalf.push(roundMatches);
+        ids.splice(1, 0, ids.pop());
+      }
+
+      const secondHalf = firstHalf.map(round =>
+        round.map(m => ({ home: m.away, away: m.home }))
+      );
+
+      return [...firstHalf, ...secondHalf];
+    }
+
+    function getClubAverageXI(club) {
+      const starters = club.players.filter(p => p.starter);
+      if (starters.length === 0) return 50;
+      const sum = starters.reduce((acc, p) => acc + p.ovr, 0);
+      return Math.round((sum / starters.length) * 10) / 10;
+    }
+
+    function getClubById(id) {
+      return state.clubs.find(c => c.id === id);
+    }
+
+    function getRandomPlayerName(club, preferAttack = false) {
+      let pool = club.players.filter(p => p.starter);
+      if (pool.length === 0) pool = club.players;
+      if (preferAttack) {
+        const attackers = pool.filter(p => p.pos === "ATA" || p.pos === "MED");
+        if (attackers.length > 0 && Math.random() < 0.78) {
+          return attackers[randInt(0, attackers.length - 1)].name;
+        }
+      }
+      return pool[randInt(0, pool.length - 1)].name;
+    }
+
+    function updateStats(homeId, awayId, hg, ag) {
+      const home = getClubById(homeId);
+      const away = getClubById(awayId);
+
+      home.stats.j++;
+      away.stats.j++;
+      home.stats.gm += hg;
+      home.stats.gs += ag;
+      away.stats.gm += ag;
+      away.stats.gs += hg;
+
+      if (hg > ag) {
+        home.stats.v++;
+        home.stats.pts += 3;
+        away.stats.d++;
+      } else if (hg < ag) {
+        away.stats.v++;
+        away.stats.pts += 3;
+        home.stats.d++;
+      } else {
+        home.stats.e++;
+        away.stats.e++;
+        home.stats.pts += 1;
+        away.stats.pts += 1;
+      }
+    }
+
+    function simulateInstantMatch(homeClub, awayClub) {
+      const homeOvr = getClubAverageXI(homeClub) + 1.5; // ligeira vantagem casa
+      const awayOvr = getClubAverageXI(awayClub);
+      let hg = 0;
+      let ag = 0;
+
+      for (let m = 1; m <= 90; m++) {
+        const diff = homeOvr - awayOvr;
+        const pHomeGoal = clamp(0.014 + diff * 0.00075, 0.005, 0.032);
+        const pAwayGoal = clamp(0.012 - diff * 0.00075, 0.005, 0.03);
+        const r = Math.random();
+        if (r < pHomeGoal) {
+          hg++;
+        } else if (r < pHomeGoal + pAwayGoal) {
+          ag++;
+        }
+      }
+
+      return { home: homeClub.id, away: awayClub.id, hg, ag };
+    }
+
+    // UI Rendering
+    function renderClubSelection() {
+      const grid = document.getElementById("clubs-grid");
+      grid.innerHTML = "";
+      state.clubs.forEach(club => {
+        const avg = getClubAverageXI(club);
+        const btn = document.createElement("button");
+        btn.className = "club-card";
+        btn.innerHTML = `
+          <div class="club-badge" style="border-color:${club.color}; color:${club.color};">${club.code}</div>
+          <h3>${club.name}</h3>
+          <div class="club-meta">
+            <span>Força Inicial</span>
+            <strong>${avg.toFixed(1)} OVR</strong>
+          </div>
+        `;
+        btn.addEventListener("click", () => selectClub(club.id));
+        grid.appendChild(btn);
+      });
+    }
+
+    function selectClub(clubId) {
+      state.userClubId = clubId;
+      state.fixtures = generateSchedule(state.clubs.length);
+      state.currentRound = 0;
+      state.roundCompleted = false;
+      state.isSimulating = false;
+      state.lastOtherResults = [];
+
+      document.getElementById("screen-select").classList.add("hidden");
+      document.getElementById("screen-game").classList.remove("hidden");
+      document.getElementById("header-club").classList.remove("hidden");
+
+      renderHeader();
+      renderSquad();
+      renderStandings();
+      renderNextMatch();
+    }
+
+    function renderHeader() {
+      const userClub = getClubById(state.userClubId);
+      document.getElementById("header-club-name").textContent = userClub.name;
+      document.getElementById("header-club-ovr").textContent = getClubAverageXI(userClub).toFixed(1);
+    }
+
+    function renderSquad() {
+      const userClub = getClubById(state.userClubId);
+      const tbody = document.getElementById("squad-tbody");
+      const startersCount = userClub.players.filter(p => p.starter).length;
+      const avgXI = getClubAverageXI(userClub);
+
+      const badge = document.getElementById("starters-badge");
+      badge.textContent = `Titulares: ${startersCount}/11`;
+      badge.className = startersCount === 11 ? "status-badge" : "status-badge warn";
+      document.getElementById("avg-ovr-badge").textContent = `Média XI: ${avgXI.toFixed(1)}`;
+
+      const sorted = [...userClub.players].sort((a, b) => {
+        if (a.starter !== b.starter) return a.starter ? -1 : 1;
+        const order = { GR: 0, DEF: 1, MED: 2, ATA: 3 };
+        if (order[a.pos] !== order[b.pos]) return order[a.pos] - order[b.pos];
+        return b.ovr - a.ovr;
+      });
+
+      tbody.innerHTML = sorted.map(p => {
+        const ovrClass = p.ovr >= 75 ? "ovr-high" : (p.ovr >= 65 ? "ovr-mid" : "ovr-low");
+        return `
+          <tr>
+            <td><span class="pos-tag pos-${p.pos}">${p.pos}</span></td>
+            <td style="font-weight:600;">${p.name}</td>
+            <td class="center" style="color:var(--text-muted);">${p.age}</td>
+            <td class="center"><span class="ovr-pill ${ovrClass}">${p.ovr}</span></td>
+            <td class="center">
+              <button class="toggle-btn ${p.starter ? "starter" : "bench"}" data-player-id="${p.id}">
+                ${p.starter ? "Titular" : "Suplente"}
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      tbody.querySelectorAll(".toggle-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (state.isSimulating) return;
+          const pid = Number(btn.dataset.playerId);
+          const player = userClub.players.find(p => p.id === pid);
+          if (!player) return;
+
+          if (!player.starter) {
+            const currentStarters = userClub.players.filter(p => p.starter).length;
+            if (currentStarters >= 11) {
+              return;
+            }
+          }
+          player.starter = !player.starter;
+          renderSquad();
+          renderHeader();
+          if (!state.roundCompleted) renderNextMatch();
+        });
+      });
+
+      const playBtn = document.getElementById("btn-play-round");
+      if (playBtn && !state.isSimulating && !state.roundCompleted) {
+        playBtn.disabled = startersCount !== 11;
+        playBtn.textContent = startersCount === 11
+          ? "Jogar Jornada"
+          : `Seleciona 11 titulares (${startersCount}/11)`;
+      }
+    }
+
+    function renderStandings() {
+      const sorted = [...state.clubs].sort((a, b) => {
+        if (b.stats.pts !== a.stats.pts) return b.stats.pts - a.stats.pts;
+        const dgA = a.stats.gm - a.stats.gs;
+        const dgB = b.stats.gm - b.stats.gs;
+        if (dgB !== dgA) return dgB - dgA;
+        if (b.stats.gm !== a.stats.gm) return b.stats.gm - a.stats.gm;
+        return a.name.localeCompare(b.name);
+      });
+
+      document.getElementById("table-round-label").textContent =
+        `Jornada ${state.currentRound}/${state.fixtures.length}`;
+
+      const tbody = document.getElementById("standings-tbody");
+      tbody.innerHTML = sorted.map((c, idx) => {
+        const dg = c.stats.gm - c.stats.gs;
+        const dgStr = dg > 0 ? `+${dg}` : `${dg}`;
+        const isUser = c.id === state.userClubId;
+        return `
+          <tr class="${isUser ? "user-row" : ""}">
+            <td class="center" style="font-weight:800;">${idx + 1}</td>
+            <td style="font-weight:${isUser ? "800" : "600"};">
+              <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${c.color};margin-right:8px;"></span>
+              ${c.name}
+            </td>
+            <td class="center">${c.stats.j}</td>
+            <td class="center">${c.stats.v}</td>
+            <td class="center">${c.stats.e}</td>
+            <td class="center">${c.stats.d}</td>
+            <td class="center">${c.stats.gm}</td>
+            <td class="center">${c.stats.gs}</td>
+            <td class="center">${dgStr}</td>
+            <td class="center" style="font-weight:900; color:var(--accent);">${c.stats.pts}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderNextMatch() {
+      const activeView = document.getElementById("season-active-view");
+      const finishedView = document.getElementById("season-finished-view");
+
+      if (state.currentRound >= state.fixtures.length) {
+        activeView.classList.add("hidden");
+        finishedView.classList.remove("hidden");
+        const sorted = [...state.clubs].sort((a, b) => {
+          if (b.stats.pts !== a.stats.pts) return b.stats.pts - a.stats.pts;
+          return (b.stats.gm - b.stats.gs) - (a.stats.gm - a.stats.gs);
+        });
+        const champion = sorted[0];
+        const userPos = sorted.findIndex(c => c.id === state.userClubId) + 1;
+        document.getElementById("final-title").textContent =
+          champion.id === state.userClubId
+            ? `Campeão Nacional! Parabéns!`
+            : `Fim da Época — ${userPos}º Lugar`;
+        document.getElementById("final-summary").textContent =
+          `O ${champion.name} venceu a liga com ${champion.stats.pts} pontos.`;
+        return;
+      }
+
+      activeView.classList.remove("hidden");
+      finishedView.classList.add("hidden");
+
+      const roundMatches = state.fixtures[state.currentRound];
+      const userMatch = roundMatches.find(
+        m => m.home === state.userClubId || m.away === state.userClubId
+      );
+      const homeClub = getClubById(userMatch.home);
+      const awayClub = getClubById(userMatch.away);
+
+      document.getElementById("match-round-label").textContent =
+        `Jornada ${state.currentRound + 1} de ${state.fixtures.length}`;
+
+      const homeBadge = document.getElementById("home-badge");
+      homeBadge.textContent = homeClub.code;
+      homeBadge.style.borderColor = homeClub.color;
+      homeBadge.style.color = homeClub.color;
+
+      const awayBadge = document.getElementById("away-badge");
+      awayBadge.textContent = awayClub.code;
+      awayBadge.style.borderColor = awayClub.color;
+      awayBadge.style.color = awayClub.color;
+
+      document.getElementById("home-name").textContent = homeClub.name;
+      document.getElementById("away-name").textContent = awayClub.name;
+      document.getElementById("home-ovr").textContent = `Força XI: ${getClubAverageXI(homeClub).toFixed(1)}`;
+      document.getElementById("away-ovr").textContent = `Força XI: ${getClubAverageXI(awayClub).toFixed(1)}`;
+
+      if (!state.isSimulating && !state.roundCompleted) {
+        document.getElementById("match-minute").textContent = "Pré-jogo";
+        document.getElementById("scoreboard").textContent = "0 - 0";
+        document.getElementById("btn-play-round").classList.remove("hidden");
+        document.getElementById("btn-next-round").classList.add("hidden");
+        document.getElementById("other-results-panel").classList.add("hidden");
+        document.getElementById("match-feed").innerHTML = `
+          <div class="feed-item">
+            <span class="feed-min">--</span>
+            <span>As equipas estão prontas. Clica em "Jogar Jornada" para dar início ao encontro.</span>
+          </div>
+        `;
+      }
+    }
+
+    function addFeedItem(min, text, type = "") {
+      const feed = document.getElementById("match-feed");
+      const item = document.createElement("div");
+      item.className = `feed-item ${type}`;
+      item.innerHTML = `<span class="feed-min">${min}'</span><span>${text}</span>`;
+      feed.prepend(item);
+    }
+
+    function playCurrentRound() {
+      const userClub = getClubById(state.userClubId);
+      const startersCount = userClub.players.filter(p => p.starter).length;
+      if (startersCount !== 11 || state.isSimulating || state.roundCompleted) return;
+
+      state.isSimulating = true;
+      const playBtn = document.getElementById("btn-play-round");
+      playBtn.disabled = true;
+
+      const roundMatches = state.fixtures[state.currentRound];
+      const userMatch = roundMatches.find(
+        m => m.home === state.userClubId || m.away === state.userClubId
+      );
+      const homeClub = getClubById(userMatch.home);
+      const awayClub = getClubById(userMatch.away);
+      const homeOvr = getClubAverageXI(homeClub) + 1.5;
+      const awayOvr = getClubAverageXI(awayClub);
+
+      const feed = document.getElementById("match-feed");
+      feed.innerHTML = "";
+      addFeedItem(0, `Pontapé de saída entre ${homeClub.name} e ${awayClub.name}!`);
+
+      let minute = 0;
+      let hg = 0;
+      let ag = 0;
+      const scoreEl = document.getElementById("scoreboard");
+      const minEl = document.getElementById("match-minute");
+      scoreEl.textContent = "0 - 0";
+
+      const interval = setInterval(() => {
+        minute++;
+        minEl.textContent = `${minute}'`;
+
+        const diff = homeOvr - awayOvr;
+        const pHomeGoal = clamp(0.014 + diff * 0.00075, 0.005, 0.032);
+        const pAwayGoal = clamp(0.012 - diff * 0.00075, 0.005, 0.03);
+        const r = Math.random();
+
+        if (r < pHomeGoal) {
+          hg++;
+          scoreEl.textContent = `${hg} - ${ag}`;
+          const scorer = getRandomPlayerName(homeClub, true);
+          addFeedItem(minute, `GOLO do ${homeClub.name}! Finalização certeira de ${scorer}.`, "goal");
+        } else if (r < pHomeGoal + pAwayGoal) {
+          ag++;
+          scoreEl.textContent = `${hg} - ${ag}`;
+          const scorer = getRandomPlayerName(awayClub, true);
+          addFeedItem(minute, `GOLO do ${awayClub.name}! ${scorer} coloca a bola no fundo das redes.`, "goal");
+        } else if (Math.random() < 0.045) {
+          const team = Math.random() < 0.5 ? homeClub : awayClub;
+          const player = getRandomPlayerName(team, true);
+          addFeedItem(minute, `Remate perigoso de ${player} (${team.name}), mas a bola sai ao lado.`);
+        } else if (Math.random() < 0.025) {
+          const team = Math.random() < 0.5 ? homeClub : awayClub;
+          const player = getRandomPlayerName(team, false);
+          addFeedItem(minute, `Cartão amarelo para ${player} (${team.name}) por falta tática.`, "card");
+        }
+
+        if (minute >= 90) {
+          clearInterval(interval);
+          minEl.textContent = "Final do Jogo";
+          addFeedItem(90, `Apito final! Resultado: ${homeClub.name} ${hg} - ${ag} ${awayClub.name}.`);
+
+          updateStats(homeClub.id, awayClub.id, hg, ag);
+
+          const otherResults = [];
+          roundMatches.forEach(m => {
+            if (m.home === userMatch.home && m.away === userMatch.away) return;
+            const res = simulateInstantMatch(getClubById(m.home), getClubById(m.away));
+            updateStats(res.home, res.away, res.hg, res.ag);
+            otherResults.push(res);
+          });
+
+          const resultsGrid = document.getElementById("other-results-grid");
+          resultsGrid.innerHTML = otherResults.map(res => `
+            <div class="mini-result">
+              <span>${getClubById(res.home).code} vs ${getClubById(res.away).code}</span>
+              <span class="score">${res.hg} - ${res.ag}</span>
+            </div>
+          `).join("");
+          document.getElementById("other-results-panel").classList.remove("hidden");
+
+          state.isSimulating = false;
+          state.roundCompleted = true;
+          state.currentRound++;
+
+          renderStandings();
+          playBtn.classList.add("hidden");
+          const nextBtn = document.getElementById("btn-next-round");
+          nextBtn.classList.remove("hidden");
+          nextBtn.textContent = state.currentRound >= state.fixtures.length
+            ? "Ver Classificação Final"
+            : "Avançar para a Jornada Seguinte";
+        }
+      }, 55); // ~5 segundos para 90 minutos
+    }
+
+    function advanceToNextRound() {
+      state.roundCompleted = false;
+      renderNextMatch();
+      renderSquad();
+    }
+
+    function startNewSeason() {
+      state.clubs.forEach(c => {
+        c.stats = { j: 0, v: 0, e: 0, d: 0, gm: 0, gs: 0, pts: 0 };
+      });
+      state.fixtures = generateSchedule(state.clubs.length);
+      state.currentRound = 0;
+      state.roundCompleted = false;
+      state.isSimulating = false;
+      renderStandings();
+      renderNextMatch();
+      renderSquad();
+    }
+
+    // Tabs Navigation
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const target = btn.dataset.tab;
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        document.querySelectorAll(".tab-content").forEach(c => c.classList.add("hidden"));
+        document.getElementById(`tab-${target}`).classList.remove("hidden");
+      });
+    });
+
+    document.getElementById("btn-play-round").addEventListener("click", playCurrentRound);
+    document.getElementById("btn-next-round").addEventListener("click", advanceToNextRound);
+    document.getElementById("btn-new-season").addEventListener("click", startNewSeason);
+
+    // Boot
+    state.clubs = createInitialClubs();
+    renderClubSelection();
+  </script>
+</body>
+</html>
+
