@@ -634,11 +634,27 @@
       return clamp(Math.floor((Date.now() - b.getTime()) / (1000 * 60 * 60 * 24 * 365.25)), 17, 38);
     }
 
+    /* Fix for Safari/iPad "Load failed" CORS & rate-limit issues */
+    async function safeFetchJSON(url) {
+      try {
+        const res = await fetch(url);
+        if (res.ok) return await res.json();
+      } catch (e) {
+        // Fallback to CORS proxy if blocked by Safari
+      }
+      const proxyUrl = `https://corsproxy.io/?${encodeURIComponent(url)}`;
+      const resProxy = await fetch(proxyUrl);
+      if (!resProxy.ok) throw new Error(`HTTP ${resProxy.status}`);
+      return await resProxy.json();
+    }
+
+    function sleep(ms) {
+      return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
     async function fetchDivisionTeams(apiLeagueName, fallbackNames, divNum, idOffset) {
       const url = `https://www.thesportsdb.com/api/v1/json/3/search_all_teams.php?l=${encodeURIComponent(apiLeagueName)}`;
-      const res = await fetch(url);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json();
+      const data = await safeFetchJSON(url);
       const rawTeams = data.teams || [];
 
       const clubs = [];
@@ -649,16 +665,16 @@
           let realPlayers = [];
           if (i < 6) {
             try {
-              const pRes = await fetch(`https://www.thesportsdb.com/api/v1/json/3/lookup_all_players.php?id=${t.idTeam}`);
-              if (pRes.ok) {
-                const pData = await pRes.json();
-                if (Array.isArray(pData.player)) {
-                  realPlayers = pData.player.slice(0, 14).map(pl => ({
-                    name: pl.strPlayer, pos: mapPos(pl.strPosition), age: calcAge(pl.dateBorn)
-                  }));
-                }
+              await sleep(250);
+              const pData = await safeFetchJSON(`https://www.thesportsdb.com/api/v1/json/3/lookup_all_players.php?id=${t.idTeam}`);
+              if (Array.isArray(pData.player)) {
+                realPlayers = pData.player.slice(0, 14).map(pl => ({
+                  name: pl.strPlayer, pos: mapPos(pl.strPosition), age: calcAge(pl.dateBorn)
+                }));
               }
-            } catch (e) {}
+            } catch (e) {
+              // Keep club & badge even if player fetch fails
+            }
           }
           clubs.push({
             id: idOffset + i,
@@ -993,7 +1009,7 @@
         const diff = getAvgXI(hc) - getAvgXI(ac);
         let hg = Math.max(0, Math.round(randInt(0, 3) + diff * 0.05));
         let ag = Math.max(0, Math.round(randInt(0, 3) - diff * 0.05));
-        if (hg === ag) hg++; // Simple tie-breaker (extra time/pens)
+        if (hg === ag) hg++;
         m.hg = hg; m.ag = ag;
         m.winner = hg > ag ? m.home : m.away;
         winners.push(m.winner);
@@ -1117,7 +1133,6 @@
       else if (hg < ag) { ac.stats.w++; ac.stats.pts += 3; hc.stats.l++; }
       else { hc.stats.d++; ac.stats.d++; hc.stats.pts++; ac.stats.pts++; }
 
-      // Finances for user club
       if (hc.id === state.userClubId) {
         const ticketRev = Math.round(((hc.capacity || 15000) / 50000) * 10) / 10;
         const wageBill = Math.round(hc.players.reduce((s, p) => s + (p.ovr * 0.002), 0) * 10) / 10;
