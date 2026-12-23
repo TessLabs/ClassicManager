@@ -390,7 +390,7 @@
             <div class="kpi-card"><div class="kpi-label">Club Balance / Budget</div><div class="kpi-val" id="fin-budget">€0.0M</div></div>
             <div class="kpi-card"><div class="kpi-label">Stadium Capacity</div><div class="kpi-val" id="fin-capacity">15,000</div></div>
             <div class="kpi-card"><div class="kpi-label">Est. Home Revenue</div><div class="kpi-val" id="fin-ticket">€0.3M / game</div></div>
-            <div class="kpi-card"><div class="kpi-label">Wage Bill (per round)</div><div class="kpi-val" style="color:var(--warn);" id="fin-wages">-€0.1M</div></div>
+            <div class="kpi-card"><div class="kpi-label">Wage Bill (per month)</div><div class="kpi-val" style="color:var(--warn);" id="fin-wages">-€0.1M</div></div>
           </div>
 
           <div class="panel" style="background:var(--bg-elevated); margin-bottom:14px;">
@@ -523,6 +523,7 @@
         <button id="btn-play-match-modal" class="primary-btn">Kick Off</button>
         <button id="btn-finish-match-modal" class="primary-btn hidden">Continue</button>
       </div>
+      <div id="live-box"></div>
       <div id="modal-match-feed" class="feed"></div>
     </div>
   </div>
@@ -669,7 +670,7 @@
       return Math.max(0.5, Math.round(base * af * 10) / 10);
     }
     function calcPlayerWage(ovr) {
-      return Math.max(5, Math.round(Math.pow(Math.max(1, ovr - 48), 1.25) * 2.2)); // €k per round
+      return Math.max(5, Math.round(Math.pow(Math.max(1, ovr - 48), 1.25) * 2.2)); // €k base value
     }
 
     function showToast(msg) {
@@ -700,7 +701,7 @@
         name: `${FIRST_NAMES[randInt(0, FIRST_NAMES.length - 1)]} ${LAST_NAMES[randInt(0, LAST_NAMES.length - 1)]}`,
         pos, age: forceAge !== null ? forceAge : randInt(18, 33),
         ovr, fitness: 100, starter: false, goals: 0, assists: 0,
-        wage: calcPlayerWage(ovr),
+        wage: Math.round(calcPlayerWage(ovr) * 2.2), wm: 1,
         contractYears: randInt(1, 4)
       };
     }
@@ -1201,7 +1202,9 @@
       document.getElementById("match-modal").classList.remove("hidden");
     }
 
+    let livePlayed = null;
     function simMatch(hc, ac) {
+      const played = livePlayed && (hc.id === state.userClubId || ac.id === state.userClubId) ? livePlayed : null;
       [...hc.players, ...ac.players].forEach(ensurePlayer);
       const goals = {}, assists = {};
       let bonusH = 1.2 + (hc.id === state.userClubId && state.trainingFocus === "attack" ? 0.8 : 0);
@@ -1212,7 +1215,7 @@
       const events = [];
       const hSt = hc.players.filter(p => p.starter);
       const aSt = ac.players.filter(p => p.starter);
-      for (let i = 1; i <= 90; i++) {
+      for (let i = 1; i <= (played ? 0 : 90); i++) {
         if (Math.random() < clamp(0.015 + diff * 0.0008 + hFor + aAg, 0.005, 0.03)) {
           hg++; const s = pickPlayer(hSt, "goal"); if (s) { s.goals++; goals[s.id] = (goals[s.id] || 0) + 1; }
           const ast = pickPlayer(hSt, "assist", s); if (ast && Math.random() < 0.75) { ast.assists++; assists[ast.id] = (assists[ast.id] || 0) + 1; }
@@ -1223,6 +1226,13 @@
           const ast = pickPlayer(aSt, "assist", s); if (ast && Math.random() < 0.75) { ast.assists++; assists[ast.id] = (assists[ast.id] || 0) + 1; }
           events.push({ min: i, text: `GOAL! ${ac.name} — ${s ? s.name : "Striker"} scores!` });
         }
+      }
+      if (played) {
+        ({ hg, ag } = played); events.push(...played.events);
+        [...hc.players, ...ac.players].forEach(p => {
+          if (played.goals[p.id]) { p.goals += played.goals[p.id]; goals[p.id] = played.goals[p.id]; }
+          if (played.assists[p.id]) { p.assists += played.assists[p.id]; assists[p.id] = played.assists[p.id]; }
+        });
       }
       hc.stats.p++; ac.stats.p++; hc.stats.gf += hg; hc.stats.ga += ag; ac.stats.gf += ag; ac.stats.ga += hg;
       if (hg > ag) { hc.stats.w++; hc.stats.pts += 3; ac.stats.l++; }
@@ -1241,10 +1251,10 @@
         const crowd = Math.min(hc.capacity || 15000, (hc.capacity || 15000) * (attPct / 100) * 0.92 + awayFans(hc, ac));
         const rev = (crowd * state.ticketPrice) / 1000000;
         const wage = hc.players.reduce((s, p) => s + p.wage, 0) / 1000;
-        hc.budget = Math.max(0, Math.round((hc.budget + rev - wage) * 10) / 10);
+        hc.budget = Math.round((hc.budget + rev) * 10) / 10;
       } else if (ac.id === state.userClubId) {
         const wage = ac.players.reduce((s, p) => s + p.wage, 0) / 1000;
-        ac.budget = Math.max(0, Math.round((ac.budget - wage - distanceKm(hc, ac) * 0.00008) * 10) / 10);
+        ac.budget = Math.max(0, Math.round((ac.budget - distanceKm(hc, ac) * 0.00008) * 10) / 10);
       }
       afterMatch(hc, hg, ag, hSt, goals, assists);
       afterMatch(ac, ag, hg, aSt, goals, assists);
@@ -1334,6 +1344,7 @@
     const TRAIT_NAMES = { ambition: "Ambition", loyalty: "Loyalty", professionalism: "Professionalism", temperament: "Calmness", leadership: "Leadership", intelligence: "Game intelligence" };
 
     function ensurePlayer(p) {
+      if (!p.wm) { p.wage = Math.round(p.wage * 2.2); p.wm = 1; }
       if (p.traits) return p;
       p.traits = {};
       Object.keys(TRAIT_NAMES).forEach(k => p.traits[k] = randInt(3, 19));
@@ -1388,7 +1399,7 @@
       const t = p.traits;
       const rise = 1.1 + (t.ambition - 10) * 0.015 - (t.loyalty - 10) * 0.012 + (p.happiness < 50 ? 0.15 : 0);
       const wage = Math.round(p.wage * Math.max(1, rise));
-      return { wage, fee: Math.round(wage * 0.005 * 10) / 10, refuses: p.happiness < 35 && t.loyalty < 14 };
+      return { wage, fee: Math.round(wage * 0.0023 * 10) / 10, refuses: p.happiness < 35 && t.loyalty < 14 };
     }
     function renewContract(club, p) {
       const d = renewalDemand(p);
@@ -1396,7 +1407,7 @@
       if (club.budget < d.fee) return showToast("Not enough budget for signing bonus!");
       club.budget = Math.round((club.budget - d.fee) * 10) / 10;
       p.contractYears += 2; p.wage = d.wage; p.happiness = clamp(p.happiness + 8, 0, 100);
-      addInbox("Contracts", `Contract Renewed: ${p.name}`, `${p.name} signed a 2-year extension (€${p.wage}k/round, €${d.fee}M bonus).`);
+      addInbox("Contracts", `Contract Renewed: ${p.name}`, `${p.name} signed a 2-year extension (€${p.wage}k/month, €${d.fee}M bonus).`);
       showToast(`${p.name} renewed (+2 yrs)!`); saveGame(true); renderAll();
     }
 
@@ -1438,7 +1449,7 @@
         attributes: ATTRS[p.pos].map(a => bar(a, attr(p, a))).join(""),
         stats: row("Appearances", p.apps) + row("Goals", p.goals) + row("Assists", p.assists) + row("Average rating", p.apps ? (p.ratingSum / p.apps).toFixed(2) : "–") + row("Fitness", `${Math.round(p.fitness)}%`)
           + (p.history.length ? p.history.map(h => row(`Season ${h.season}`, `${h.apps} apps, ${h.goals} G, ${h.assists} A, ${h.rating}`)).join("") : ""),
-        contract: row("Wage per round", `€${p.wage}k`) + row("Years left", p.contractYears) + row("Market value", formatMoney(calcPlayerValue(p.ovr, p.age)))
+        contract: row("Wage per month", `€${p.wage}k`) + row("Years left", p.contractYears) + row("Market value", formatMoney(calcPlayerValue(p.ovr, p.age)))
           + row("Asks for", d.refuses ? "Won't negotiate" : `€${d.wage}k + €${d.fee}M bonus`)
           + `<div class="pm-actions"><button class="secondary-btn" id="pm-renew" ${d.refuses ? "disabled" : ""}>Renew for 2 years</button></div>`
       };
@@ -1656,10 +1667,13 @@ Holstein Kiel|KSV|#004b91|#fff|Holstein-Stadion|15000|Kiel|54.35|10.12`.split("\
 
     function makeStaff(role, max = 16) {
       const skill = randInt(6, max);
-      return { id: nextUid++, role, name: `${pick(FIRST_NAMES)} ${pick(LAST_NAMES)}`, type: pick(Object.keys(STAFF_TYPES)), skill, motivation: randInt(5, 19), knowledge: randInt(5, 19), wage: skill * 2, years: randInt(1, 3) };
+      return { id: nextUid++, role, name: `${pick(FIRST_NAMES)} ${pick(LAST_NAMES)}`, type: pick(Object.keys(STAFF_TYPES)), skill, motivation: randInt(5, 19), knowledge: randInt(5, 19), wage: Math.round(skill * 4.4), wm: 1, years: randInt(1, 3) };
     }
     function world() {
-      if (state.world && state.world.owner === state.userClubId) return state.world;
+      if (state.world && state.world.owner === state.userClubId) {
+        [...state.world.staff, ...state.world.market].forEach(x => { if (!x.wm) { x.wage = Math.round(x.wage * 2.2); x.wm = 1; } });
+        return state.world;
+      }
       const c = me(), cap = c.capacity || 15000;
       const fans = ({ SLB: 6e6, FCP: 3e6, SCP: 3.5e6, RMA: 4e8, BAR: 3.5e8, MUN: 3e8, LIV: 2e8, MCI: 1.2e8, ARS: 1.1e8, CHE: 1.2e8, PSG: 1.3e8, FCB: 1.5e8, BVB: 6e7 })[c.code] || cap * 8;
       return state.world = { owner: c.id, staff: ROLES.map(r => makeStaff(r)), market: ROLES.slice(1).map(r => makeStaff(r, 19)),
@@ -1712,11 +1726,11 @@ Holstein Kiel|KSV|#004b91|#fff|Holstein-Stadion|15000|Kiel|54.35|10.12`.split("\
       const start = c.budget, res = baseRound();
       const wages = c.players.reduce((s, p) => s + p.wage, 0) / 1000;
       const home = res && res.hc.id === c.id;
-      if (res) { book("Player wages", -wages); if (home) book("Matchday tickets", Math.max(0, c.budget - start + wages));
+      if (res) { if (home) book("Matchday tickets", Math.max(0, c.budget - start));
         else book("Travel", -distanceKm(res.hc, c) * 0.00008); }
-      const u = w.ultras, members = w.members * 3 / 1e6, tv = w.fans * 1e-7, sw = w.staff.reduce((s, x) => s + x.wage, 0) / 1000, uc = u.fund * 0.05;
-      c.budget = Math.max(0, round1(c.budget + members + tv - sw - uc));
-      book("Membership fees", members); book("TV and sponsors", tv); book("Staff wages", -sw); book("Ultras funding", -uc);
+      const u = w.ultras, members = w.members * 3 / 1e6, tv = w.fans * 1e-7 + 0.45, uc = u.fund * 0.05;
+      c.budget = Math.max(0, round1(c.budget + members + tv - uc));
+      book("Membership fees", members); book("TV and sponsors", tv); book("Ultras funding", -uc);
       if (res) {
         const diff = (res.hg - res.ag) * (home ? 1 : -1), sign = Math.sign(diff);
         w.fans = Math.round(w.fans * (1 + sign * 0.003));
@@ -1748,14 +1762,14 @@ Holstein Kiel|KSV|#004b91|#fff|Holstein-Stadion|15000|Kiel|54.35|10.12`.split("\
     function doAction(act, id) {
       const w = world(), c = me(), u = w.ultras;
       const pay = v => { if (c.budget < v) { showToast("Not enough budget."); return false; } c.budget = round1(c.budget - v); return true; };
-      if (act === "free") { const p = w.free.find(x => x.id === id); if (p && pay(round1(p.wage * 0.01))) { w.free = w.free.filter(x => x !== p); p.contractYears = 2; p.starter = false; c.players.push(p); } }
+      if (act === "free") { const p = w.free.find(x => x.id === id); if (p && pay(round1(p.wage * 0.0045))) { w.free = w.free.filter(x => x !== p); p.contractYears = 2; p.starter = false; c.players.push(p); } }
       if (act === "loan") {
         const o = getAllClubs().find(x => x.players.some(p => p.id === id)), p = o.players.find(x => x.id === id);
         if (c.players.filter(x => x.loan).length >= 3) return showToast("Loan limit is 3.");
         if (pay(round1(calcPlayerValue(p.ovr, p.age) * 0.12))) { o.players = o.players.filter(x => x !== p); p.loan = o.id; p.starter = false; p.contractYears++; c.players.push(p); }
       }
       if (act === "hire") { const s = w.market.find(x => x.id === id); if (s && pay(round1(s.skill * 0.05))) { w.staff = w.staff.map(x => x.role === s.role ? s : x); w.market = w.market.filter(x => x !== s).concat(makeStaff(s.role, 19)); } }
-      if (act === "extend") { const s = w.staff.find(x => x.id === id); if (s && pay(round1(s.wage * 0.005))) { s.years += 2; s.wage = Math.round(s.wage * 1.1); } }
+      if (act === "extend") { const s = w.staff.find(x => x.id === id); if (s && pay(round1(s.wage * 0.0023))) { s.years += 2; s.wage = Math.round(s.wage * 1.1); } }
       if (act.startsWith("meet-")) {
         const key = `${state.season}-${state.currentRound}`;
         if (w.talk === key) return showToast("One board meeting per week.");
@@ -1793,7 +1807,7 @@ Holstein Kiel|KSV|#004b91|#fff|Holstein-Stadion|15000|Kiel|54.35|10.12`.split("\
       const others = getAllClubs().filter(o => o.id !== c.id);
       const loanable = others.flatMap(o => o.players.filter(p => !p.starter && p.age <= 25).slice(0, 1)).slice(0, 15);
       const player = (p, act, label, cost) => line(`${p.name} (${p.pos}, ${p.age}, ${p.ovr} OVR)`, btn(act, `${label} ${formatMoney(cost)}`, p.id));
-      const views = { market: "", free: panel("Free agents", w.free.map(p => player(p, "free", "Sign", p.wage * 0.01)).join("")),
+      const views = { market: "", free: panel("Free agents", w.free.map(p => player(p, "free", "Sign", p.wage * 0.0045)).join("")),
         loans: panel("Loans until end of season", loanable.map(p => player(p, "loan", "Loan", calcPlayerValue(p.ovr, p.age) * 0.12)).join("")),
         staff: panel("Staff available", w.market.map(s => staffLine(s, "hire", "Hire")).join("")) };
       const mk = box("transfers", "w-market");
@@ -1894,6 +1908,139 @@ Holstein Kiel|KSV|#004b91|#fff|Holstein-Stadion|15000|Kiel|54.35|10.12`.split("\
     });
 
     showScreen("intro");
+    // ===== Live 2D match engine =====
+    function startLiveMatch() {
+      const fx = getUserDivision() === 1 ? state.div1Fixtures : state.div2Fixtures;
+      const m = fx[state.currentRound].find(x => x.home === state.userClubId || x.away === state.userClubId);
+      const clubs = [getClubById(m.home), getClubById(m.away)], mine = clubs[0].id === state.userClubId ? 0 : 1;
+      const original = clubs[mine].players.map(p => [p, p.starter]);
+      clubs.forEach(c => c.players.forEach(ensurePlayer));
+      const xi = i => clubs[i].players.filter(p => p.starter);
+      const colors = [clubs[0].color, clubs[1].color.toLowerCase() === clubs[0].color.toLowerCase() ? clubs[1].textColor : clubs[1].color];
+      const score = [0, 0], shots = [0, 0], held = [1, 1], goals = {}, assists = {}, events = [], off = new Set(), pos = new Map();
+      let minute = 0, side = 0, carrier = null, ball = { x: 160, y: 100 }, clock = 0, last = 0, paused = false, speed = 1, subs = 5, flash = 0, done = false;
+
+      const feed = document.getElementById("modal-match-feed");
+      const say = (text, goal) => feed.insertAdjacentHTML("afterbegin", `<div class="feed-item ${goal ? "goal" : ""}"><strong>${minute}'</strong><span>${text}</span></div>`);
+      const box = document.getElementById("live-box");
+      box.innerHTML = `<canvas id="pitch" width="640" height="400" style="width:100%;border-radius:10px" role="img" aria-label="2D pitch"></canvas>
+        <div id="live-stats" style="text-align:center;font-size:0.82rem"></div>
+        <div class="pm-actions"><button class="secondary-btn" id="lv-pause">Pause</button><button class="secondary-btn" id="lv-speed">Speed 1x</button><button class="secondary-btn" id="lv-skip">Skip</button>
+          <select id="lv-style" aria-label="Playing style">${Object.entries(STYLES).map(([k, v]) => `<option value="${k}" ${k === (state.style || "balanced") ? "selected" : ""}>${v[0]}</option>`).join("")}</select></div>
+        <div class="pm-actions"><select id="lv-out" aria-label="Player off"></select><select id="lv-in" aria-label="Player on"></select><button class="secondary-btn" id="lv-sub">Substitute (5)</button></div>`;
+      const $ = id => document.getElementById(id), g = $("pitch").getContext("2d");
+      g.scale(2, 2);
+
+      function fillSubs() {
+        const o = p => `<option value="${p.id}">${p.pos} ${p.name} (${p.ovr}, ${Math.round(p.fitness)}%)</option>`;
+        $("lv-out").innerHTML = xi(mine).map(o).join("");
+        $("lv-in").innerHTML = clubs[mine].players.filter(p => !p.starter && !off.has(p.id)).map(o).join("");
+      }
+      function home(p, i) {
+        const line = { GK: 14, DEF: 70, MID: 140, FWD: 215 }[p.pos], same = xi(i).filter(q => q.pos === p.pos);
+        const y = 200 * (same.indexOf(p) + 1) / (same.length + 1);
+        return { x: i ? 320 - line : line, y };
+      }
+      function playMinute() {
+        minute++; held[side]++;
+        const [hc, ac] = clubs;
+        const diff = (getAvgXI(hc) + 1.2 + captainBonus(hc)) - (getAvgXI(ac) + captainBonus(ac));
+        const [, hf, ha] = styleOf(hc), [, af, aa] = styleOf(ac);
+        const chance = [clamp(0.015 + diff * 0.0008 + hf + aa, 0.005, 0.03), clamp(0.013 - diff * 0.0008 + af + ha, 0.005, 0.028)];
+        if (Math.random() < 0.45 - (side ? -diff : diff) * 0.008) { side = 1 - side; carrier = null; }
+        const team = xi(side);
+        carrier = pickPlayer(team, "assist", carrier);
+        [0, 1].forEach(i => {
+          const r = Math.random();
+          if (r >= chance[i] * 6) return;
+          side = i; shots[i]++;
+          const s = pickPlayer(xi(i), "goal");
+          carrier = s;
+          if (r < chance[i]) {
+            score[i]++; flash = 1.5; goals[s.id] = (goals[s.id] || 0) + 1;
+            const a = pickPlayer(xi(i), "assist", s);
+            if (a && Math.random() < 0.75) assists[a.id] = (assists[a.id] || 0) + 1;
+            const text = `GOAL! ${clubs[i].name}: ${s.name} scores!`;
+            events.push({ min: minute, text }); say(text, true);
+          } else say(`${s.name} (${clubs[i].code}) ${Math.random() < 0.5 ? "shoots wide" : "is denied by the keeper"}.`);
+        });
+        xi(mine).forEach(p => p.fitness = Math.max(45, p.fitness - 0.04));
+        $("modal-scoreboard").textContent = `${score[0]} - ${score[1]}`;
+        const poss = Math.round(held[0] / (held[0] + held[1]) * 100);
+        $("live-stats").textContent = `${minute}'  Possession ${poss}% - ${100 - poss}%  Shots ${shots[0]} - ${shots[1]}`;
+        if (minute === 45) { paused = true; $("lv-pause").textContent = "Second half"; say("Half-time. Make your changes."); fillSubs(); }
+      }
+      function draw(dt) {
+        g.fillStyle = "#1f6b3a"; g.fillRect(0, 0, 320, 200);
+        g.strokeStyle = "rgba(255,255,255,.55)"; g.lineWidth = 1;
+        g.strokeRect(5, 5, 310, 190); g.strokeRect(5, 50, 45, 100); g.strokeRect(270, 50, 45, 100);
+        g.beginPath(); g.moveTo(160, 5); g.lineTo(160, 195); g.moveTo(188, 100); g.arc(160, 100, 28, 0, 7); g.stroke();
+        const k = Math.min(1, dt * 3 * speed);
+        let target = { x: 160, y: 100 };
+        [0, 1].forEach(i => xi(i).forEach(p => {
+          const h = home(p, i), d = pos.get(p) || { ...h };
+          const push = p.pos === "GK" ? 0 : (ball.x - 160) * 0.45;
+          const tx = clamp(h.x + push + Math.sin(performance.now() / 600 + p.id) * 8, 8, 312), ty = h.y + (ball.y - h.y) * (p.pos === "GK" ? 0.1 : 0.2);
+          d.x += (tx - d.x) * k; d.y += (ty - d.y) * k; pos.set(p, d);
+          if (p === carrier) target = d;
+          g.beginPath(); g.arc(d.x, d.y, 5.5, 0, 7); g.fillStyle = colors[i]; g.fill(); g.strokeStyle = i ? "#000" : "#fff"; g.stroke();
+        }));
+        if (flash > 0) target = { x: side ? 6 : 314, y: 100 };
+        ball.x += (target.x - ball.x) * Math.min(1, k * 3); ball.y += (target.y - ball.y) * Math.min(1, k * 3);
+        g.beginPath(); g.arc(ball.x + 4, ball.y + 3, 2.8, 0, 7); g.fillStyle = "#fff"; g.fill(); g.strokeStyle = "#000"; g.stroke();
+        if (flash > 0) { flash -= dt; g.fillStyle = "#fff"; g.font = "bold 34px sans-serif"; g.textAlign = "center"; g.fillText("GOAL!", 160, 45); }
+      }
+      function finish() {
+        if (done) return; done = true;
+        livePlayed = { hg: score[0], ag: score[1], events, goals, assists };
+        runFullRound();
+        livePlayed = null;
+        original.forEach(([p, s]) => p.starter = s);
+        box.innerHTML = `<p style="text-align:center">Full time. Possession ${Math.round(held[0] / (held[0] + held[1]) * 100)}%, shots ${shots[0]} - ${shots[1]}.</p>`;
+        $("btn-finish-match-modal").classList.remove("hidden"); $("btn-close-match").classList.remove("hidden");
+        saveGame(true); renderAll();
+      }
+      function frame(now) {
+        if (done) return;
+        const dt = Math.min(0.1, (now - (last || now)) / 1000); last = now;
+        if (!paused) { clock += dt * speed; if (clock >= 0.6) { clock = 0; playMinute(); } }
+        draw(paused ? 0 : dt);
+        if (minute >= 90) finish(); else requestAnimationFrame(frame);
+      }
+      $("lv-pause").onclick = () => { paused = !paused; $("lv-pause").textContent = paused ? "Resume" : "Pause"; if (paused) fillSubs(); };
+      $("lv-speed").onclick = () => { speed = speed === 4 ? 1 : speed * 2; $("lv-speed").textContent = `Speed ${speed}x`; };
+      $("lv-skip").onclick = () => { while (minute < 90) playMinute(); finish(); };
+      $("lv-style").onchange = e => state.style = e.target.value;
+      $("lv-sub").onclick = () => {
+        const find = id => clubs[mine].players.find(p => p.id === Number($(id).value));
+        const a = find("lv-out"), b = find("lv-in");
+        if (!subs || !a || !b) return;
+        a.starter = false; b.starter = true; off.add(a.id); subs--;
+        $("lv-sub").textContent = `Substitute (${subs})`; say(`Substitution: ${b.name} on for ${a.name}.`); fillSubs();
+      };
+      $("btn-play-match-modal").classList.add("hidden");
+      fillSubs(); requestAnimationFrame(frame);
+    }
+    document.getElementById("btn-play-match-modal").onclick = startLiveMatch;
+    const baseOpenMatch = openMatchdayModal;
+    openMatchdayModal = function () { document.getElementById("live-box").innerHTML = ""; baseOpenMatch(); };
+    document.getElementById("btn-continue-day").onclick = openMatchdayModal;
+
+    // ===== Monthly wages =====
+    const baseWorldRound = runFullRound;
+    runFullRound = function () {
+      const month = state.currentDate.slice(0, 7), res = baseWorldRound();
+      if (state.currentDate.slice(0, 7) !== month) {
+        const w = world(), c = me();
+        const players = c.players.reduce((s, p) => s + p.wage, 0) / 1000, staffPay = w.staff.reduce((s, x) => s + x.wage, 0) / 1000;
+        c.budget = Math.max(0, round1(c.budget - players - staffPay));
+        book("Player wages", -players); book("Staff wages", -staffPay); w.last = c.budget;
+        addInbox("Finances", "Monthly wages paid", `€${(players + staffPay).toFixed(2)}M left the club account.`);
+        saveGame(true);
+      }
+      return res;
+    };
+
   </script>
 </body>
 </html>
