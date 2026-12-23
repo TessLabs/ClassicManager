@@ -1865,7 +1865,8 @@
     function renderNextMatch() {
       const activeView = document.getElementById("season-active-view");
       const finishedView = document.getElementById("season-finished-view");
-      if (state.currentRound >= state.fixtures.length) {
+
+      if (state.currentRound >= state.fixtures.length && !state.roundCompleted) {
         activeView.classList.add("hidden"); finishedView.classList.remove("hidden");
         const sorted = [...state.clubs].sort((a, b) => b.stats.pts - a.stats.pts || (b.stats.gf - b.stats.ga) - (a.stats.gf - a.stats.ga));
         const champ = sorted[0], pos = sorted.findIndex(c => c.id === state.userClubId) + 1;
@@ -1873,12 +1874,16 @@
         document.getElementById("final-summary").textContent = `${champ.name} won Season ${state.season} (${champ.stats.pts} pts). Start next season for youth intake, contract expiry & player evolution.`;
         return;
       }
+
       activeView.classList.remove("hidden"); finishedView.classList.add("hidden");
-      const um = state.fixtures[state.currentRound].find(m => m.home === state.userClubId || m.away === state.userClubId);
+
+      // Keep the finished match's clubs/date locked on screen until "Next Matchday" is clicked
+      const displayRound = state.roundCompleted ? state.currentRound - 1 : state.currentRound;
+      const um = state.fixtures[displayRound].find(m => m.home === state.userClubId || m.away === state.userClubId);
       const hc = getClubById(um.home), ac = getClubById(um.away);
-      const matchDateStr = state.matchDates[state.currentRound] ? ` • ${formatDateNice(state.matchDates[state.currentRound])}` : "";
+      const matchDateStr = state.matchDates[displayRound] ? ` • ${formatDateNice(state.matchDates[displayRound])}` : "";
       liveMatch.homeClubId = hc.id; liveMatch.awayClubId = ac.id;
-      document.getElementById("match-round-label").textContent = `Matchday ${state.currentRound + 1} of ${state.fixtures.length}${matchDateStr}`;
+      document.getElementById("match-round-label").textContent = `Matchday ${displayRound + 1} of ${state.fixtures.length}${matchDateStr}`;
       const hb = document.getElementById("home-badge"); hb.textContent = hc.code; hb.style.borderColor = hc.color; hb.style.color = hc.color;
       const ab = document.getElementById("away-badge"); ab.textContent = ac.code; ab.style.borderColor = ac.color; ab.style.color = ac.color;
       document.getElementById("home-name").textContent = hc.name; document.getElementById("away-name").textContent = ac.name;
