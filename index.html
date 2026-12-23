@@ -46,7 +46,7 @@
 
     button:active:not(:disabled) { transform: scale(0.98); }
 
-    .container { max-width: 1040px; margin: 0 auto; padding: 14px; }
+    .container { max-width: 1080px; margin: 0 auto; padding: 14px; }
     .hidden { display: none !important; }
 
     /* Header */
@@ -60,7 +60,7 @@
     }
 
     .topbar-inner {
-      max-width: 1040px;
+      max-width: 1080px;
       margin: 0 auto;
       display: flex;
       justify-content: space-between;
@@ -77,9 +77,10 @@
     .pill {
       display: flex; align-items: center; gap: 6px;
       background: var(--bg-elevated); border: 1px solid var(--border);
-      padding: 5px 12px; border-radius: 999px; font-size: 0.82rem; font-weight: 700;
+      padding: 5px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 700;
     }
     .pill .accent { color: var(--accent); font-weight: 800; }
+    .pill .warn { color: var(--warn); font-weight: 800; }
     .pill .muted { color: var(--text-muted); font-weight: 600; }
 
     .nav-mini-btn {
@@ -122,12 +123,12 @@
     }
     .form-card h1 { font-size: 1.55rem; font-weight: 800; margin-bottom: 6px; }
     .form-card p { color: var(--text-muted); font-size: 0.92rem; margin-bottom: 20px; }
-    .field { margin-bottom: 16px; }
-    .field label { display: block; font-size: 0.8rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 6px; }
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-size: 0.78rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 6px; }
     .field input, .field select {
-      width: 100%; padding: 12px 14px; border-radius: 10px;
+      width: 100%; padding: 11px 13px; border-radius: 10px;
       background: var(--bg-main); border: 1px solid var(--border);
-      color: var(--text-main); font-size: 0.96rem; font-weight: 600; outline: none;
+      color: var(--text-main); font-size: 0.95rem; font-weight: 600; outline: none;
     }
     .field input:focus, .field select:focus { border-color: var(--accent); }
 
@@ -135,7 +136,7 @@
     .hero { text-align: center; padding: 18px 12px 16px; }
     .hero h1 { font-size: 1.75rem; font-weight: 800; margin-bottom: 6px; }
     .hero p { color: var(--text-muted); font-size: 0.95rem; }
-    .clubs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(225px, 1fr)); gap: 14px; margin-top: 12px; }
+    .clubs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; margin-top: 12px; }
     .club-card {
       background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius);
       padding: 18px; text-align: left; color: var(--text-main); display: flex; flex-direction: column; gap: 8px;
@@ -146,7 +147,7 @@
       border: 2px solid var(--border); display: flex; align-items: center; justify-content: center;
       font-weight: 900; font-size: 0.98rem;
     }
-    .club-meta { display: flex; justify-content: space-between; color: var(--text-muted); font-size: 0.83rem; }
+    .club-meta { display: flex; justify-content: space-between; color: var(--text-muted); font-size: 0.82rem; }
     .club-meta strong { color: var(--accent); }
 
     /* Navigation Tabs */
@@ -176,11 +177,12 @@
     .panel-title { font-size: 1.1rem; font-weight: 800; }
 
     .status-badge {
-      padding: 5px 11px; border-radius: 999px; font-size: 0.8rem; font-weight: 700;
+      padding: 5px 11px; border-radius: 999px; font-size: 0.78rem; font-weight: 700;
       background: var(--accent-soft); color: var(--accent);
     }
     .status-badge.warn { background: var(--warn-soft); color: var(--warn); }
     .status-badge.info { background: var(--info-soft); color: var(--info); }
+    .status-badge.danger { background: var(--danger-soft); color: var(--danger); }
 
     /* Tactics + Mini Pitch */
     .squad-top-grid {
@@ -219,9 +221,7 @@
     .pitch-row {
       display: flex; justify-content: space-evenly; align-items: center; z-index: 2; gap: 4px;
     }
-    .pitch-dot {
-      display: flex; flex-direction: column; align-items: center; gap: 2px;
-    }
+    .pitch-dot { display: flex; flex-direction: column; align-items: center; gap: 2px; }
     .pitch-dot .circle {
       width: 24px; height: 24px; border-radius: 50%;
       background: #0b0f14; border: 2px solid var(--accent); color: #fff;
@@ -235,45 +235,50 @@
 
     /* Tables */
     .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; min-width: 620px; }
-    th, td { padding: 10px 8px; text-align: left; border-bottom: 1px solid var(--border); font-size: 0.86rem; }
-    th { color: var(--text-muted); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 700; }
+    table { width: 100%; border-collapse: collapse; min-width: 720px; }
+    th, td { padding: 9px 7px; text-align: left; border-bottom: 1px solid var(--border); font-size: 0.84rem; }
+    th { color: var(--text-muted); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 700; }
     tr:last-child td { border-bottom: none; }
     tr.user-row { background: rgba(16, 185, 129, 0.1); }
     .center { text-align: center; }
 
-    .pos-tag { display: inline-block; min-width: 42px; text-align: center; padding: 3px 6px; border-radius: 6px; font-size: 0.72rem; font-weight: 800; }
+    .pos-tag { display: inline-block; min-width: 40px; text-align: center; padding: 3px 6px; border-radius: 6px; font-size: 0.7rem; font-weight: 800; }
     .pos-GK { background: rgba(245, 158, 11, 0.18); color: #fbbf24; }
     .pos-DEF { background: rgba(56, 189, 248, 0.18); color: #38bdf8; }
     .pos-MID { background: rgba(16, 185, 129, 0.18); color: #34d399; }
     .pos-FWD { background: rgba(244, 63, 94, 0.18); color: #fb7185; }
 
     .ovr-pill {
-      display: inline-block; min-width: 34px; text-align: center; font-weight: 800;
-      padding: 3px 7px; border-radius: 7px; background: var(--bg-elevated); border: 1px solid var(--border);
+      display: inline-block; min-width: 32px; text-align: center; font-weight: 800;
+      padding: 3px 6px; border-radius: 7px; background: var(--bg-elevated); border: 1px solid var(--border);
     }
     .ovr-high { color: #34d399; border-color: rgba(52, 211, 153, 0.4); }
     .ovr-mid { color: #fbbf24; border-color: rgba(251, 191, 36, 0.35); }
     .ovr-low { color: #cbd5e1; }
 
-    .status-chip {
-      display: inline-block; padding: 2px 6px; border-radius: 5px; font-size: 0.68rem; font-weight: 800; margin-left: 4px;
-    }
+    .status-chip { display: inline-block; padding: 2px 5px; border-radius: 5px; font-size: 0.66rem; font-weight: 800; margin-left: 4px; }
     .chip-inj { background: var(--danger-soft); color: var(--danger); }
     .chip-sus { background: var(--warn-soft); color: var(--warn); }
+    .chip-exp { background: var(--warn-soft); color: var(--warn); }
+
+    .role-sub { display: block; font-size: 0.7rem; color: var(--text-muted); font-weight: 600; }
 
     .fit-wrap { display: flex; align-items: center; gap: 5px; justify-content: center; }
-    .fit-bar { width: 42px; height: 6px; border-radius: 999px; background: var(--bg-main); overflow: hidden; border: 1px solid var(--border); }
+    .fit-bar { width: 38px; height: 6px; border-radius: 999px; background: var(--bg-main); overflow: hidden; border: 1px solid var(--border); }
     .fit-fill { height: 100%; border-radius: 999px; }
-    .fit-text { font-size: 0.74rem; font-weight: 700; min-width: 30px; text-align: right; }
+    .fit-text { font-size: 0.72rem; font-weight: 700; min-width: 28px; text-align: right; }
 
-    .toggle-btn { padding: 6px 10px; border-radius: 7px; font-size: 0.78rem; font-weight: 700; min-width: 78px; }
+    .toggle-btn { padding: 6px 9px; border-radius: 7px; font-size: 0.74rem; font-weight: 700; min-width: 66px; }
     .toggle-btn.starter { background: var(--accent-soft); color: var(--accent); border: 1px solid rgba(16, 185, 129, 0.4); }
     .toggle-btn.bench { background: var(--bg-elevated); color: var(--text-muted); border: 1px solid var(--border); }
     .toggle-btn.unavail { background: var(--danger-soft); color: var(--danger); border: 1px solid rgba(239, 68, 68, 0.35); cursor: not-allowed; }
+    .contract-btn {
+      padding: 6px 9px; border-radius: 7px; font-size: 0.74rem; font-weight: 700;
+      background: var(--info-soft); color: var(--info); border: 1px solid rgba(56, 189, 248, 0.35); margin-left: 3px;
+    }
     .sell-btn {
-      padding: 6px 10px; border-radius: 7px; font-size: 0.76rem; font-weight: 700;
-      background: var(--warn-soft); color: var(--warn); border: 1px solid rgba(245, 158, 11, 0.35); margin-left: 4px;
+      padding: 6px 9px; border-radius: 7px; font-size: 0.74rem; font-weight: 700;
+      background: var(--warn-soft); color: var(--warn); border: 1px solid rgba(245, 158, 11, 0.35); margin-left: 3px;
     }
     .buy-btn {
       padding: 6px 12px; border-radius: 7px; font-size: 0.78rem; font-weight: 800;
@@ -361,7 +366,7 @@
       display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 100;
     }
     .modal-card {
-      width: 100%; max-width: 480px; max-height: 88vh; overflow-y: auto;
+      width: 100%; max-width: 480px; max-height: 90vh; overflow-y: auto;
       background: var(--bg-card); border: 1px solid var(--border); border-radius: 18px; padding: 20px;
     }
     .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
@@ -369,6 +374,16 @@
       background: var(--bg-elevated); color: var(--text-muted); border: 1px solid var(--border);
       width: 34px; height: 34px; border-radius: 10px; font-size: 1.1rem; font-weight: 700;
     }
+    .contract-summary {
+      background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 11px;
+      padding: 12px; margin-bottom: 14px; font-size: 0.85rem;
+    }
+    .contract-feedback {
+      margin-top: 10px; padding: 10px 12px; border-radius: 9px; font-size: 0.84rem; font-weight: 700;
+    }
+    .contract-feedback.bad { background: var(--danger-soft); color: var(--danger); }
+    .contract-feedback.good { background: var(--accent-soft); color: var(--accent); }
+
     .sub-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
     .sub-col h4 { font-size: 0.76rem; text-transform: uppercase; color: var(--text-muted); margin-bottom: 6px; }
     .sub-player-btn {
@@ -425,6 +440,8 @@
           <span class="accent">OVR <span id="header-club-ovr">--</span></span>
           <span class="muted">|</span>
           <span class="accent" id="header-budget">€0M</span>
+          <span class="muted">|</span>
+          <span id="header-wages" class="accent">€0/0k</span>
         </div>
         <button id="btn-save-game" class="nav-mini-btn hidden">Save</button>
         <button id="btn-open-menu" class="nav-mini-btn">Menu</button>
@@ -438,7 +455,7 @@
       <div class="intro-card">
         <div class="intro-emblem">CM</div>
         <h1>Classic Manager</h1>
-        <p class="intro-sub">Build your squad. Master tactics. Win the Double.</p>
+        <p class="intro-sub">Build your squad. Manage contracts. Win the Double.</p>
         <div class="intro-menu">
           <button id="btn-new-game" class="menu-btn primary">New Game</button>
           <button id="btn-load-game" class="menu-btn secondary" disabled>
@@ -447,7 +464,7 @@
           </button>
           <button id="btn-options" class="menu-btn secondary">Options</button>
         </div>
-        <div class="intro-version">v0.4 • Offline Browser Edition</div>
+        <div class="intro-version">v0.5 • Contracts Edition • Offline</div>
       </div>
     </section>
 
@@ -511,12 +528,13 @@
         <div class="panel">
           <div class="panel-header">
             <div>
-              <div class="panel-title">Squad, Formation & Tactics</div>
-              <div style="color:var(--text-muted); font-size:0.82rem;">Toggle Starter/Bench, sell players, or adjust your shape and mentality.</div>
+              <div class="panel-title">Squad, Contracts & Tactics</div>
+              <div style="color:var(--text-muted); font-size:0.82rem;">Renew expiring contracts before season end to avoid losing players for free.</div>
             </div>
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
               <span id="starters-badge" class="status-badge">Starters: 11/11</span>
               <span id="avg-ovr-badge" class="status-badge">Avg XI: --</span>
+              <span id="wage-badge" class="status-badge info">Wages: €0/0k</span>
             </div>
           </div>
 
@@ -538,8 +556,8 @@
                   <button class="seg-btn" data-tactic="attacking">Attacking</button>
                 </div>
               </div>
-              <div style="font-size:0.82rem; color:var(--text-muted); background:var(--bg-elevated); padding:10px 12px; border-radius:10px; border:1px solid var(--border);">
-                Players with <strong style="color:var(--danger);">INJ</strong> (injured) or <strong style="color:var(--warn);">SUS</strong> (3 yellow cards) cannot start until recovered/served.
+              <div style="font-size:0.8rem; color:var(--text-muted); background:var(--bg-elevated); padding:10px 12px; border-radius:10px; border:1px solid var(--border);">
+                Players with <strong style="color:var(--warn);">1 yr</strong> left are entering their final season. Tap <strong>Contract</strong> to negotiate a renewal.
               </div>
             </div>
             <div class="pitch" id="mini-pitch"></div>
@@ -550,11 +568,12 @@
               <thead>
                 <tr>
                   <th>Pos</th>
-                  <th>Player</th>
+                  <th>Player / Role</th>
                   <th class="center">Age</th>
                   <th class="center">OVR</th>
                   <th class="center">Fit</th>
-                  <th class="center">Stats (P/G/YC)</th>
+                  <th class="center">P/G/YC</th>
+                  <th class="center">Contract</th>
                   <th class="center">Value</th>
                   <th class="center">Action</th>
                 </tr>
@@ -594,9 +613,7 @@
         </div>
 
         <div class="panel">
-          <div class="panel-header">
-            <div class="panel-title">Top Scorers</div>
-          </div>
+          <div class="panel-header"><div class="panel-title">Top Scorers</div></div>
           <div class="table-wrap">
             <table>
               <thead>
@@ -698,6 +715,7 @@
                   <th>Club</th>
                   <th class="center">Age</th>
                   <th class="center">OVR</th>
+                  <th class="center">Est. Wage</th>
                   <th class="center">Price</th>
                   <th class="center">Action</th>
                 </tr>
@@ -734,6 +752,45 @@
       </div>
     </section>
   </main>
+
+  <!-- Contract Negotiation Modal -->
+  <div id="contract-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>Contract Renewal</h2>
+        <button id="btn-close-contract" class="close-btn">×</button>
+      </div>
+      <div id="contract-summary" class="contract-summary"></div>
+      <div class="field">
+        <label for="contract-role">Squad Role</label>
+        <select id="contract-role">
+          <option value="Key Player">Key Player</option>
+          <option value="First Team">First Team</option>
+          <option value="Rotation">Rotation</option>
+          <option value="Backup">Backup</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="contract-years">Contract Length (Years)</label>
+        <select id="contract-years">
+          <option value="1">1 Year</option>
+          <option value="2">2 Years</option>
+          <option value="3" selected>3 Years</option>
+          <option value="4">4 Years</option>
+          <option value="5">5 Years</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="contract-wage">Weekly Wage (€k/w)</label>
+        <div style="display:flex; gap:8px;">
+          <input type="number" id="contract-wage" min="1" max="200" step="1">
+          <button type="button" id="btn-suggest-wage" class="secondary-btn" style="white-space:nowrap;">Suggested</button>
+        </div>
+      </div>
+      <button id="btn-submit-contract" class="primary-btn" style="max-width:100%;">Offer Contract</button>
+      <div id="contract-feedback" class="contract-feedback hidden"></div>
+    </div>
+  </div>
 
   <!-- Subs Modal -->
   <div id="subs-modal" class="modal-backdrop hidden">
@@ -788,7 +845,7 @@
   <div id="toast" class="toast hidden">Saved!</div>
 
   <script>
-    const SAVE_KEY = "classic_manager_save_v4";
+    const SAVE_KEY = "classic_manager_save_v5";
     const OPTIONS_KEY = "classic_manager_options_v1";
     const SPEED_MS = { fast: 30, normal: 60, slow: 110 };
 
@@ -818,14 +875,14 @@
     ];
 
     const CLUB_TEMPLATES = [
-      { id: 0, name: "FC Lusitano", code: "LUS", color: "#10b981", baseOvr: 78, budget: 35 },
-      { id: 1, name: "North Athletic", code: "NAT", color: "#38bdf8", baseOvr: 76, budget: 30 },
-      { id: 2, name: "Tagus United", code: "TGU", color: "#f59e0b", baseOvr: 73, budget: 25 },
-      { id: 3, name: "Sierra Sporting", code: "SSP", color: "#22c55e", baseOvr: 72, budget: 24 },
-      { id: 4, name: "Riverside FC", code: "RIV", color: "#a78bfa", baseOvr: 70, budget: 20 },
-      { id: 5, name: "Valley Academica", code: "VAC", color: "#2dd4bf", baseOvr: 68, budget: 18 },
-      { id: 6, name: "South Harbor FC", code: "SHF", color: "#60a5fa", baseOvr: 66, budget: 15 },
-      { id: 7, name: "Field Star FC", code: "FSF", color: "#fb923c", baseOvr: 63, budget: 12 }
+      { id: 0, name: "FC Lusitano", code: "LUS", color: "#10b981", baseOvr: 78, budget: 35, wageBudget: 260 },
+      { id: 1, name: "North Athletic", code: "NAT", color: "#38bdf8", baseOvr: 76, budget: 30, wageBudget: 230 },
+      { id: 2, name: "Tagus United", code: "TGU", color: "#f59e0b", baseOvr: 73, budget: 25, wageBudget: 195 },
+      { id: 3, name: "Sierra Sporting", code: "SSP", color: "#22c55e", baseOvr: 72, budget: 24, wageBudget: 185 },
+      { id: 4, name: "Riverside FC", code: "RIV", color: "#a78bfa", baseOvr: 70, budget: 20, wageBudget: 165 },
+      { id: 5, name: "Valley Academica", code: "VAC", color: "#2dd4bf", baseOvr: 68, budget: 18, wageBudget: 145 },
+      { id: 6, name: "South Harbor FC", code: "SHF", color: "#60a5fa", baseOvr: 66, budget: 15, wageBudget: 130 },
+      { id: 7, name: "Field Star FC", code: "FSF", color: "#fb923c", baseOvr: 63, budget: 12, wageBudget: 110 }
     ];
 
     const POSITIONS_BLUEPRINT = [
@@ -837,6 +894,7 @@
 
     let options = loadOptions();
     let nextPlayerUid = 1000;
+    let activeContractPlayerId = null;
 
     let state = {
       manager: { name: "Manager", nationality: "Portugal", age: 36 },
@@ -877,6 +935,23 @@
       const base = Math.pow(Math.max(1, ovr - 45), 1.45) * 0.14;
       const ageFactor = age <= 23 ? 1.35 : (age <= 27 ? 1.1 : (age <= 30 ? 0.85 : 0.55));
       return Math.max(1, Math.round(base * ageFactor * 10) / 10);
+    }
+
+    function calcDesiredWage(ovr, age) {
+      const base = Math.max(2, Math.round(Math.pow(Math.max(1, ovr - 42), 1.18) * 0.36));
+      const ageMod = age <= 22 ? 1.1 : (age >= 31 ? 0.85 : 1);
+      return Math.max(2, Math.round(base * ageMod));
+    }
+
+    function inferRole(ovr, isStarter) {
+      if (ovr >= 78) return "Key Player";
+      if (isStarter || ovr >= 71) return "First Team";
+      if (ovr >= 64) return "Rotation";
+      return "Backup";
+    }
+
+    function getClubTotalWages(club) {
+      return club.players.reduce((sum, p) => sum + (p.wage || 0), 0);
     }
 
     function formatMoney(m) { return `€${Number(m).toFixed(1)}M`; }
@@ -977,7 +1052,7 @@
         meta: `S${state.season} • MD ${state.currentRound}`,
         read: false
       });
-      if (state.inbox.length > 35) state.inbox.pop();
+      if (state.inbox.length > 40) state.inbox.pop();
       updateInboxBadge();
     }
 
@@ -995,6 +1070,9 @@
         id: nextPlayerUid++,
         name: `${first} ${last}`,
         pos, age, ovr,
+        wage: calcDesiredWage(ovr, age),
+        contractYears: randInt(1, 4),
+        role: inferRole(ovr, false),
         fitness: 100,
         starter: false,
         injuryRounds: 0,
@@ -1013,17 +1091,13 @@
           p.starter = true;
           counts[p.pos]++;
         }
+        p.role = inferRole(p.ovr, p.starter);
       });
       return players;
     }
 
     function generateFreeAgents() {
-      const list = [];
-      ["GK", "DEF", "DEF", "MID", "MID", "FWD", "FWD", "FWD"].forEach(pos => {
-        const p = createPlayer(pos, 71);
-        list.push(p);
-      });
-      return list;
+      return ["GK", "DEF", "DEF", "MID", "MID", "FWD", "FWD", "FWD"].map(pos => createPlayer(pos, 71));
     }
 
     function createInitialClubs() {
@@ -1067,18 +1141,12 @@
     }
 
     function getClubById(id) { return state.clubs.find(c => c.id === id); }
-
-    function getEffectiveOvr(p) {
-      if (p.fitness >= 75) return p.ovr;
-      return Math.max(40, p.ovr - (75 - p.fitness) * 0.22);
-    }
-
+    function getEffectiveOvr(p) { return p.fitness >= 75 ? p.ovr : Math.max(40, p.ovr - (75 - p.fitness) * 0.22); }
     function getClubAverageXI(club) {
       const starters = club.players.filter(p => p.starter);
       if (!starters.length) return 50;
       return Math.round((starters.reduce((a, p) => a + getEffectiveOvr(p), 0) / starters.length) * 10) / 10;
     }
-
     function isAvailable(p) { return p.injuryRounds === 0 && p.suspendedRounds === 0; }
 
     function showScreen(name) {
@@ -1132,11 +1200,16 @@
 
     function renderHeader() {
       const club = getClubById(state.userClubId);
+      const totalWages = getClubTotalWages(club);
+      const overBudget = totalWages > club.wageBudget;
       document.getElementById("header-manager-name").textContent = state.manager.name;
       document.getElementById("header-manager-meta").textContent = `(${state.manager.nationality}, ${state.manager.age})`;
       document.getElementById("header-club-name").textContent = club.name;
       document.getElementById("header-club-ovr").textContent = getClubAverageXI(club).toFixed(1);
       document.getElementById("header-budget").textContent = formatMoney(club.budget);
+      const hw = document.getElementById("header-wages");
+      hw.textContent = `€${totalWages}/${club.wageBudget}k`;
+      hw.className = overBudget ? "warn" : "accent";
     }
 
     function renderMiniPitch() {
@@ -1165,13 +1238,42 @@
       pitch.innerHTML = html;
     }
 
+    function openContractModal(playerId) {
+      const club = getClubById(state.userClubId);
+      const p = club.players.find(x => x.id === playerId);
+      if (!p) return;
+      activeContractPlayerId = playerId;
+
+      const suggested = calcDesiredWage(p.ovr, p.age);
+      const totalWages = getClubTotalWages(club);
+      const remaining = club.wageBudget - totalWages;
+
+      document.getElementById("contract-summary").innerHTML = `
+        <strong>${p.name}</strong> (${p.pos}, ${p.age} yrs, <strong>${p.ovr} OVR</strong>)<br>
+        Current: <strong>€${p.wage}k/w</strong> • <strong>${p.contractYears} yr${p.contractYears > 1 ? "s" : ""}</strong> left • ${p.role}<br>
+        <span style="color:var(--text-muted);">Expected wage: ~€${suggested}k/w | Wage room: €${remaining}k/w</span>
+      `;
+      document.getElementById("contract-role").value = p.role || inferRole(p.ovr, p.starter);
+      document.getElementById("contract-years").value = String(Math.max(2, p.contractYears));
+      document.getElementById("contract-wage").value = suggested;
+      document.getElementById("contract-feedback").classList.add("hidden");
+      document.getElementById("contract-modal").classList.remove("hidden");
+    }
+
     function renderSquad() {
       const club = getClubById(state.userClubId);
       const startersCount = club.players.filter(p => p.starter).length;
+      const totalWages = getClubTotalWages(club);
+      const overBudget = totalWages > club.wageBudget;
+
       const badge = document.getElementById("starters-badge");
       badge.textContent = `Starters: ${startersCount}/11`;
       badge.className = startersCount === 11 ? "status-badge" : "status-badge warn";
       document.getElementById("avg-ovr-badge").textContent = `Avg XI: ${getClubAverageXI(club).toFixed(1)}`;
+      const wBadge = document.getElementById("wage-badge");
+      wBadge.textContent = `Wages: €${totalWages}/${club.wageBudget}k/w`;
+      wBadge.className = overBudget ? "status-badge danger" : "status-badge info";
+
       renderMiniPitch();
 
       const sorted = [...club.players].sort((a, b) => {
@@ -1189,13 +1291,14 @@
         const val = calcPlayerValue(p.ovr, p.age);
         const chips =
           (p.injuryRounds > 0 ? `<span class="status-chip chip-inj">INJ ${p.injuryRounds}</span>` : "") +
-          (p.suspendedRounds > 0 ? `<span class="status-chip chip-sus">SUS ${p.suspendedRounds}</span>` : "");
+          (p.suspendedRounds > 0 ? `<span class="status-chip chip-sus">SUS ${p.suspendedRounds}</span>` : "") +
+          (p.contractYears <= 1 ? `<span class="status-chip chip-exp">EXP</span>` : "");
         const canSell = club.players.length > 12;
 
         return `
           <tr>
             <td><span class="pos-tag pos-${p.pos}">${p.pos}</span></td>
-            <td style="font-weight:600;">${p.name}${chips}</td>
+            <td style="font-weight:600;">${p.name}${chips}<span class="role-sub">${p.role}</span></td>
             <td class="center" style="color:var(--text-muted);">${p.age}</td>
             <td class="center"><span class="ovr-pill ${ovrClass}">${p.ovr}</span></td>
             <td class="center">
@@ -1205,11 +1308,16 @@
               </div>
             </td>
             <td class="center" style="color:var(--text-muted);">${p.apps}/${p.goals}/${p.yellows}</td>
+            <td class="center" style="white-space:nowrap;">
+              <strong style="color:${p.contractYears <= 1 ? "var(--warn)" : "var(--text-main)"};">${p.contractYears}y</strong>
+              <span style="color:var(--text-muted); font-size:0.75rem;">€${p.wage}k</span>
+            </td>
             <td class="center" style="font-weight:700;">${formatMoney(val)}</td>
             <td class="center" style="white-space:nowrap;">
               <button class="toggle-btn ${!isAvailable(p) && !p.starter ? "unavail" : (p.starter ? "starter" : "bench")}" data-player-id="${p.id}">
-                ${!isAvailable(p) && !p.starter ? "Out" : (p.starter ? "Starter" : "Bench")}
+                ${!isAvailable(p) && !p.starter ? "Out" : (p.starter ? "XI" : "Sub")}
               </button>
+              <button class="contract-btn" data-contract-id="${p.id}">Contract</button>
               <button class="sell-btn" data-sell-id="${p.id}" ${canSell ? "" : "disabled"}>Sell</button>
             </td>
           </tr>
@@ -1230,6 +1338,13 @@
         });
       });
 
+      tbody.querySelectorAll(".contract-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (state.isSimulating) return;
+          openContractModal(Number(btn.dataset.contractId));
+        });
+      });
+
       tbody.querySelectorAll(".sell-btn").forEach(btn => {
         btn.addEventListener("click", () => {
           if (state.isSimulating || club.players.length <= 12) return;
@@ -1241,7 +1356,7 @@
           club.players.splice(idx, 1);
           club.budget = Math.round((club.budget + val) * 10) / 10;
           state.freeAgents.push({ ...p, starter: false, injuryRounds: 0, suspendedRounds: 0 });
-          addInbox("Player Sold", `${p.name} left ${club.name} for ${formatMoney(val)}. Funds added to transfer budget.`, "info");
+          addInbox("Player Sold", `${p.name} left ${club.name} for ${formatMoney(val)}. Wage bill freed: €${p.wage}k/w.`, "info");
           renderAll();
           if (options.autoSave) saveGame(true);
           showToast(`Sold ${p.name} (+${formatMoney(val)})`);
@@ -1319,6 +1434,7 @@
       const tbody = document.getElementById("market-tbody");
       tbody.innerHTML = filtered.map(item => {
         const price = Math.max(0.5, Math.round(calcPlayerValue(item.p.ovr, item.p.age) * item.discount * 10) / 10);
+        const estWage = calcDesiredWage(item.p.ovr, item.p.age);
         const canAfford = userClub.budget >= price;
         return `
           <tr>
@@ -1327,6 +1443,7 @@
             <td style="color:var(--text-muted);">${item.ownerName}</td>
             <td class="center">${item.p.age}</td>
             <td class="center"><span class="ovr-pill ${item.p.ovr >= 75 ? "ovr-high" : "ovr-mid"}">${item.p.ovr}</span></td>
+            <td class="center" style="color:var(--text-muted);">€${estWage}k/w</td>
             <td class="center" style="font-weight:700;">${formatMoney(price)}</td>
             <td class="center">
               <button class="buy-btn" data-buy-id="${item.p.id}" data-owner="${item.ownerId === null ? "FA" : item.ownerId}" data-price="${price}" ${canAfford ? "" : "disabled"}>Sign</button>
@@ -1356,9 +1473,16 @@
             seller.budget += price;
           }
 
+          const newWage = calcDesiredWage(player.ovr, player.age);
           userClub.budget = Math.round((userClub.budget - price) * 10) / 10;
-          userClub.players.push({ ...player, starter: false, fitness: 100, injuryRounds: 0, suspendedRounds: 0 });
-          addInbox("New Signing!", `${player.name} (${player.pos}, ${player.ovr} OVR) joined ${userClub.name} for ${formatMoney(price)}.`, "info");
+          userClub.players.push({
+            ...player,
+            wage: newWage,
+            contractYears: 3,
+            role: inferRole(player.ovr, false),
+            starter: false, fitness: 100, injuryRounds: 0, suspendedRounds: 0
+          });
+          addInbox("New Signing!", `${player.name} (${player.pos}, ${player.ovr} OVR) signed a 3-year deal at €${newWage}k/w for ${formatMoney(price)}.`, "info");
           renderAll();
           if (options.autoSave) saveGame(true);
           showToast(`Signed ${player.name}!`);
@@ -1465,7 +1589,7 @@
         const champ = sorted[0];
         const pos = sorted.findIndex(c => c.id === state.userClubId) + 1;
         document.getElementById("final-title").textContent = champ.id === state.userClubId ? "League Champions!" : `End of Season — #${pos}`;
-        document.getElementById("final-summary").textContent = `${champ.name} won the Season ${state.season} title with ${champ.stats.pts} pts. Proceed to evolve player ratings and start Season ${state.season + 1}.`;
+        document.getElementById("final-summary").textContent = `${champ.name} won the Season ${state.season} title with ${champ.stats.pts} pts. Proceed to process expiring contracts, evolve ratings, and start Season ${state.season + 1}.`;
         return;
       }
 
@@ -1617,7 +1741,7 @@
           if (team.id === state.userClubId) {
             p.yellowAccum++;
             if (p.yellowAccum >= 3) {
-              p.yellowAccum = 0; p.suspendedRounds = 2; // decrements to 1 after round
+              p.yellowAccum = 0; p.suspendedRounds = 2;
               addInbox("Player Suspended", `${p.name} picked up his 3rd yellow card and is suspended for 1 match.`, "warn");
             }
           }
@@ -1627,7 +1751,7 @@
           if (starters.length) {
             const p = starters[randInt(0, starters.length - 1)];
             const dur = randInt(1, 3);
-            p.injuryRounds = dur + 1; // decrements after round
+            p.injuryRounds = dur + 1;
             addFeedItem(min, `INJURY! ${p.name} pulls up injured (${dur} match${dur > 1 ? "es" : ""}).`, "inj");
             addInbox("Injury Report", `${p.name} suffered a knock and will miss ${dur} matchday${dur > 1 ? "s" : ""}.`, "danger");
           }
@@ -1702,22 +1826,50 @@
       userClub.budget = Math.round((userClub.budget + prize) * 10) / 10;
 
       state.season++;
+      const expiredNames = [];
+      const expiringSoonNames = [];
+
       state.clubs.forEach(c => {
         c.stats = { p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0 };
+        const kept = [];
         c.players.forEach(p => {
           p.age++;
           p.fitness = 100; p.injuryRounds = 0; p.suspendedRounds = 0; p.yellowAccum = 0;
           p.apps = 0; p.goals = 0; p.yellows = 0;
           if (p.age <= 23) p.ovr = Math.min(92, p.ovr + randInt(1, 3));
           else if (p.age >= 31) p.ovr = Math.max(50, p.ovr - randInt(1, 2));
+
+          p.contractYears = (p.contractYears || 1) - 1;
+          if (p.contractYears <= 0) {
+            if (c.id === state.userClubId) {
+              expiredNames.push(p.name);
+              state.freeAgents.push({ ...p, starter: false, contractYears: 1 });
+            } else {
+              // AI clubs auto-renew to stay competitive
+              p.contractYears = randInt(1, 3);
+              p.wage = calcDesiredWage(p.ovr, p.age);
+              kept.push(p);
+            }
+          } else {
+            if (c.id === state.userClubId && p.contractYears === 1) expiringSoonNames.push(p.name);
+            kept.push(p);
+          }
         });
+        c.players = kept;
       });
+
+      if (expiredNames.length) {
+        addInbox("Contracts Expired", `${expiredNames.join(", ")} left on a free transfer and joined Free Agents.`, "danger");
+      }
+      if (expiringSoonNames.length) {
+        addInbox("Expiring Contracts Warning", `Entering their final year: ${expiringSoonNames.join(", ")}. Renew them soon!`, "warn");
+      }
 
       state.fixtures = generateSchedule(state.clubs.length);
       state.currentRound = 0;
       state.cup = createCupBracket();
       state.roundCompleted = false;
-      addInbox(`Season ${state.season} Begins`, `You finished #${userPos} last season and received €${prize.toFixed(1)}M prize money. Player ratings have been updated by age!`, "info");
+      addInbox(`Season ${state.season} Begins`, `You finished #${userPos} last season and received €${prize.toFixed(1)}M prize money. Player ratings updated by age.`, "info");
       if (options.autoSave) saveGame(true);
       renderAll();
     }
@@ -1733,6 +1885,7 @@
           <h3>${c.name}</h3>
           <div class="club-meta"><span>XI Rating</span><strong>${getClubAverageXI(c).toFixed(1)} OVR</strong></div>
           <div class="club-meta"><span>Transfer Budget</span><strong>${formatMoney(c.budget)}</strong></div>
+          <div class="club-meta"><span>Wage Budget</span><strong>€${c.wageBudget}k/w</strong></div>
         `;
         btn.onclick = () => {
           state.userClubId = c.id;
@@ -1741,7 +1894,9 @@
           state.currentRound = 0;
           state.cup = createCupBracket();
           state.inbox = [];
-          addInbox(`Welcome to ${c.name}!`, `The board is delighted to appoint ${state.manager.name}. Your transfer budget is ${formatMoney(c.budget)}. Good luck in the League and National Cup!`, "info");
+          const exp = c.players.filter(p => p.contractYears === 1).map(p => p.name);
+          addInbox(`Welcome to ${c.name}!`, `Appointed ${state.manager.name}. Budget: ${formatMoney(c.budget)} • Wage limit: €${c.wageBudget}k/w.`, "info");
+          if (exp.length) addInbox("Expiring Contracts", `Final year of contract: ${exp.join(", ")}.`, "warn");
           if (options.autoSave) saveGame(true);
           showScreen("game");
           syncTacticsUI();
@@ -1784,6 +1939,51 @@
       ab.textContent = options.autoSave ? "ON" : "OFF"; ab.className = `switch-btn ${options.autoSave ? "on" : "off"}`;
     };
     document.getElementById("btn-delete-save").onclick = deleteSavedGame;
+
+    // Contract Modal Events
+    document.getElementById("btn-close-contract").onclick = () => document.getElementById("contract-modal").classList.add("hidden");
+    document.getElementById("btn-suggest-wage").onclick = () => {
+      const club = getClubById(state.userClubId);
+      const p = club.players.find(x => x.id === activeContractPlayerId);
+      if (p) document.getElementById("contract-wage").value = calcDesiredWage(p.ovr, p.age);
+    };
+    document.getElementById("btn-submit-contract").onclick = () => {
+      const club = getClubById(state.userClubId);
+      const p = club.players.find(x => x.id === activeContractPlayerId);
+      if (!p) return;
+
+      const offeredWage = Math.max(1, Math.round(Number(document.getElementById("contract-wage").value) || 0));
+      const years = Number(document.getElementById("contract-years").value);
+      const role = document.getElementById("contract-role").value;
+      const desired = calcDesiredWage(p.ovr, p.age);
+      const minAccept = Math.max(1, Math.floor(desired * (years >= 3 ? 0.88 : 0.94)));
+      const fb = document.getElementById("contract-feedback");
+
+      if (offeredWage < minAccept) {
+        fb.textContent = `${p.name} rejected the offer. He wants at least €${minAccept}k/w for a ${years}-year deal.`;
+        fb.className = "contract-feedback bad";
+        fb.classList.remove("hidden");
+        return;
+      }
+
+      p.wage = offeredWage;
+      p.contractYears = years;
+      p.role = role;
+      const totalWages = getClubTotalWages(club);
+      if (totalWages > club.wageBudget) {
+        addInbox("Wage Budget Exceeded", `Renewing ${p.name} pushed weekly wages to €${totalWages}k/w (limit: €${club.wageBudget}k/w).`, "warn");
+      } else {
+        addInbox("Contract Renewed", `${p.name} signed a new ${years}-year deal at €${offeredWage}k/w (${role}).`, "info");
+      }
+
+      fb.textContent = `Agreed! ${p.name} signed for ${years} years at €${offeredWage}k/w.`;
+      fb.className = "contract-feedback good";
+      fb.classList.remove("hidden");
+
+      renderAll();
+      if (options.autoSave) saveGame(true);
+      setTimeout(() => document.getElementById("contract-modal").classList.add("hidden"), 900);
+    };
 
     document.querySelectorAll("#squad-tactics-selector .seg-btn, #match-tactics-selector .seg-btn").forEach(b => b.onclick = () => {
       state.tactic = b.dataset.tactic; syncTacticsUI();
