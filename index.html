@@ -1254,18 +1254,20 @@
       hc.players.forEach(p => { p.fitness = p.starter ? clamp(p.fitness - hLoss, 45, 100) : clamp(p.fitness + 5 + (hc.trainingLevel || 1), 0, 100); });
       ac.players.forEach(p => { p.fitness = p.starter ? clamp(p.fitness - aLoss, 45, 100) : clamp(p.fitness + 5 + (ac.trainingLevel || 1), 0, 100); });
 
+      const reopen = hc.id === state.userClubId;
       aSt.forEach(p => p.fitness = clamp(p.fitness - travelFatigue(hc, ac), 45, 100));
 
       if (hc.id === state.userClubId) {
         const attPct = clamp(100 - Math.max(0, state.ticketPrice - 15) * 0.9, 35, 100);
         const crowd = Math.min(hc.capacity || 15000, (hc.capacity || 15000) * (attPct / 100) * 0.92 + awayFans(hc, ac));
-        const rev = (crowd * state.ticketPrice) / 1000000;
+        const w = world(), rev = (Math.min(hc.capacity || 15000, crowd * (1 + 0.08 * rivalry(hc, ac))) * (w.closed ? 0.6 : 1) * state.ticketPrice) / 1000000;
         const wage = hc.players.reduce((s, p) => s + p.wage, 0) / 1000;
         hc.budget = Math.round((hc.budget + rev) * 10) / 10;
       } else if (ac.id === state.userClubId) {
         const wage = ac.players.reduce((s, p) => s + p.wage, 0) / 1000;
         ac.budget = Math.max(0, Math.round((ac.budget - distanceKm(hc, ac) * 0.00008) * 10) / 10);
       }
+      if (reopen) world().closed = false;
       afterMatch(hc, hg, ag, hSt, goals, assists);
       afterMatch(ac, ag, hg, aSt, goals, assists);
       return { hg, ag, events };
@@ -1953,6 +1955,10 @@ Holstein Kiel|KSV|#004b91|#fff|Holstein-Stadion|15000|Kiel|54.35|10.12`.split("\
         const y = 200 * (same.indexOf(p) + 1) / (same.length + 1);
         return { x: i ? 320 - line : line, y };
       }
+      const level = rivalry(clubs[0], clubs[1]), flashpoint = randInt(20, 80);
+      const fee = SECURITY[world().security || 0][1];
+      if (fee) { clubs[mine].budget = Math.max(0, round1(clubs[mine].budget - fee)); book("Security", -fee); }
+      function trouble(phase) { const t = crowdTrouble(clubs[0], clubs[1], level, phase); if (t) { say(`⚠️ ${t}`); stadium.trouble(); } }
       function goal(i, s, how) {
         score[i]++; flash = 1.5; side = i; carrier = s; goals[s.id] = (goals[s.id] || 0) + 1;
         const text = `GOAL${how}! ${clubs[i].name}: ${s.name} scores!`;
@@ -1991,6 +1997,8 @@ Holstein Kiel|KSV|#004b91|#fff|Holstein-Stadion|15000|Kiel|54.35|10.12`.split("\
         minute++; held[side]++;
         const [hc, ac] = clubs;
         incidents();
+        if (minute === 1) trouble("before the match");
+        if (minute === flashpoint) trouble("during the match");
         const short = i => (11 - xi(i).length) * 5;
         const diff = (getAvgXI(hc) + 1.2 + captainBonus(hc) - short(0)) - (getAvgXI(ac) + captainBonus(ac) - short(1));
         const [, hf, ha] = styleOf(hc), [, af, aa] = styleOf(ac);
@@ -2051,7 +2059,14 @@ Holstein Kiel|KSV|#004b91|#fff|Holstein-Stadion|15000|Kiel|54.35|10.12`.split("\
           d.x += (clamp(tx, p.pos === "GK" ? (i ? 285 : 8) : 8, p.pos === "GK" ? (i ? 312 : 35) : 312) - d.x) * pace;
           d.y += (clamp(ty, 8, 192) - d.y) * pace; pos.set(p, d);
           if (p === carrier) target = d;
-          g.beginPath(); g.arc(d.x, d.y, 5.5, 0, 7); g.fillStyle = colors[i]; g.fill(); g.strokeStyle = i ? "#000" : "#fff"; g.stroke();
+          const stride = Math.sin(now / 90 + p.id) * Math.min(2.5, Math.hypot(tx - d.x, ty - d.y) / 6);
+          g.fillStyle = "rgba(0,0,0,.3)"; g.beginPath(); g.ellipse(d.x + 2, d.y + 6, 5, 2, 0, 0, 7); g.fill();
+          g.lineCap = "round"; g.strokeStyle = "#e9e9e9"; g.lineWidth = 1.8;
+          g.beginPath(); g.moveTo(d.x - 1.5, d.y + 1); g.lineTo(d.x - 2 - stride, d.y + 6); g.moveTo(d.x + 1.5, d.y + 1); g.lineTo(d.x + 2 + stride, d.y + 6); g.stroke();
+          g.strokeStyle = colors[i]; g.beginPath(); g.moveTo(d.x - 3, d.y - 3); g.lineTo(d.x - 5, d.y + 1 + stride); g.moveTo(d.x + 3, d.y - 3); g.lineTo(d.x + 5, d.y + 1 - stride); g.stroke();
+          g.fillStyle = p.pos === "GK" ? (i ? "#ff8c1a" : "#c6f23a") : colors[i]; g.fillRect(d.x - 3.5, d.y - 5, 7, 7);
+          g.strokeStyle = "rgba(0,0,0,.5)"; g.lineWidth = 0.6; g.strokeRect(d.x - 3.5, d.y - 5, 7, 7);
+          g.fillStyle = "#d9a074"; g.beginPath(); g.arc(d.x, d.y - 7.5, 2.7, 0, 7); g.fill();
           if (cards[p.id]) { g.fillStyle = "#ffd100"; g.fillRect(d.x + 3, d.y - 8, 3, 5); }
           });
         });
@@ -2063,6 +2078,9 @@ Holstein Kiel|KSV|#004b91|#fff|Holstein-Stadion|15000|Kiel|54.35|10.12`.split("\
       }
       function finish() {
         if (done) return; done = true;
+        trouble("after the match");
+        const u = world().ultras, gap = score[mine] - score[1 - mine];
+        u.mood = clamp(u.mood + Math.sign(gap) * level * 5, 0, 100);
         clubs[mine].players.forEach(p => {
           if (p.injury > 0) p.injury--;
           if (p.ban > 0) p.ban--; else if (p.ban < 0) p.ban = 1;
@@ -2137,7 +2155,9 @@ Holstein Kiel|KSV|#004b91|#fff|Holstein-Stadion|15000|Kiel|54.35|10.12`.split("\
       box.innerHTML = `<div class="pm-actions">
           <select id="pre-formation" aria-label="Formation">${opts(["4-3-3", "4-4-2", "3-5-2", "5-3-2"].map(x => [x, x]), state.formation || "4-3-3")}</select>
           <select id="pre-style" aria-label="Playing style">${opts(Object.entries(STYLES).map(([k, v]) => [k, v[0]]), state.style || "balanced")}</select>
-          <button class="secondary-btn" id="pre-best">Best XI</button></div>
+          <button class="secondary-btn" id="pre-best">Best XI</button>
+          <select id="pre-security" aria-label="Security">${opts(SECURITY.map((x, i) => [String(i), `${x[0]}${x[1] ? ` (€${x[1]}M)` : ""}`]), String(world().security || 0))}</select></div>
+        <p>${RIVAL_LABEL[rivalry(getClubById(m.home), getClubById(m.away))]}</p>
         <p>${xi.length}/11 selected${ok ? "" : ". Pick 11 players with exactly one goalkeeper."}</p>`
         + ["GK", "DEF", "MID", "FWD"].flatMap(pos => club.players.filter(p => p.pos === pos)).map(p =>
           `<label class="pm-row"><input type="checkbox" data-pre="${p.id}" ${p.starter ? "checked" : ""} ${out(p) ? "disabled" : ""}><span>${p.pos} ${p.name}</span><strong>${p.injury > 0 ? "Injured" : p.ban > 0 ? "Suspended" : `${p.ovr} · ${Math.round(p.fitness)}%`}</strong></label>`).join("");
@@ -2145,6 +2165,7 @@ Holstein Kiel|KSV|#004b91|#fff|Holstein-Stadion|15000|Kiel|54.35|10.12`.split("\
       const redo = () => { saveGame(true); renderAll(); renderPrematch(m); };
       document.getElementById("pre-formation").onchange = e => { state.formation = e.target.value; pickBestXI(club); redo(); };
       document.getElementById("pre-style").onchange = e => { state.style = e.target.value; saveGame(true); };
+      document.getElementById("pre-security").onchange = e => { world().security = +e.target.value; saveGame(true); };
       document.getElementById("pre-best").onclick = () => { pickBestXI(club); redo(); };
       box.querySelectorAll("[data-pre]").forEach(b => b.onchange = () => { club.players.find(p => p.id === +b.dataset.pre).starter = b.checked; redo(); });
     }
@@ -2295,9 +2316,26 @@ Holstein Kiel|KSV|#004b91|#fff|Holstein-Stadion|15000|Kiel|54.35|10.12`.split("\
     // Returns draw(dt, t, score, side) for a 360x282 canvas; the pitch sits at (20, 34)
     function makeStadium(hc, ac, colors) {
       const mine = hc.id === state.userClubId, u = mine ? world().ultras : { stand: "South", max: 1500, mood: 70, heat: 60, rules: {} };
-      const attendance = mine ? clamp(100 - Math.max(0, state.ticketPrice - 15) * 0.9, 35, 100) / 100 : 0.75;
+      const attendance = mine ? clamp(100 - Math.max(0, state.ticketPrice - 15) * 0.9 + rivalry(hc, ac) * 8, 35, 100) / 100 * (world().closed ? 0.6 : 1) : clamp(0.7 + rivalry(hc, ac) * 0.09, 0, 0.98);
       const awayShare = clamp(awayFans(hc, ac) / (hc.capacity || 15000), 0.03, 0.1);
       const areas = { North: [2, 2, 356, 28], South: [2, 254, 356, 26], West: [1, 34, 17, 200], East: [342, 34, 17, 200] };
+      const sprites = {}, SKIN = ["#f1c9a5", "#d9a074", "#a86f48", "#6e4630"];
+      // small cached drawing of one supporter: head, hair, shirt and arms
+      function person(shirt, skin, up) {
+        const key = shirt + skin + up;
+        if (sprites[key]) return sprites[key];
+        const cv = document.createElement("canvas"); cv.width = 24; cv.height = 32;
+        const p = cv.getContext("2d");
+        p.lineCap = "round"; p.strokeStyle = shirt; p.lineWidth = 4;
+        p.beginPath();
+        if (up) { p.moveTo(7, 19); p.lineTo(3, 6); p.moveTo(17, 19); p.lineTo(21, 6); } else { p.moveTo(7, 19); p.lineTo(4, 28); p.moveTo(17, 19); p.lineTo(20, 28); }
+        p.stroke();
+        p.fillStyle = shirt; p.beginPath(); p.moveTo(5, 32); p.quadraticCurveTo(4, 16, 12, 15); p.quadraticCurveTo(20, 16, 19, 32); p.fill();
+        p.fillStyle = "rgba(0,0,0,.22)"; p.fillRect(13, 18, 5, 14);
+        p.fillStyle = skin; p.beginPath(); p.arc(12, 10, 5.5, 0, 7); p.fill();
+        p.fillStyle = "#2b1d14"; p.beginPath(); p.arc(12, 9, 5.5, Math.PI, 0); p.fill();
+        return sprites[key] = cv;
+      }
       const fans = [];
       Object.entries(areas).forEach(([name, [x, y, w, h]]) => {
         for (let fx = x + 3; fx < x + w - 2; fx += 5) for (let fy = y + 3; fy < y + h - 2; fy += 5) {
@@ -2306,10 +2344,10 @@ Holstein Kiel|KSV|#004b91|#fff|Holstein-Stadion|15000|Kiel|54.35|10.12`.split("\
           const ultra = !away && name === u.stand && Math.abs((w > h ? (fx - x) / w : (fy - y) / h) - 0.5) < size / 2;
           if (!ultra && Math.random() > attendance) continue;
           const c = away ? colors[1] : ultra || Math.random() < 0.6 ? colors[0] : ["#d9d4c7", "#8b93a5", "#5b6172"][randInt(0, 2)];
-          fans.push({ x: fx, y: fy, c, away, ultra, ph: Math.random() * 6.3 });
+          fans.push({ x: fx + (Math.floor(fy / 5) % 2) * 2 - 1, y: fy, c, away, ultra, skin: SKIN[randInt(0, 3)], ph: Math.random() * 6.3 });
         }
       });
-      let party = 0, who = 0, last = "0,0";
+      let party = 0, who = 0, last = "0,0", riot = 0;
       function goalFrame(g, x, dir) {
         g.strokeStyle = "rgba(255,255,255,.45)"; g.lineWidth = 0.5;
         for (let y = 86; y <= 114; y += 4) { g.beginPath(); g.moveTo(x, y); g.lineTo(x + 9 * dir, y); g.stroke(); }
@@ -2317,16 +2355,24 @@ Holstein Kiel|KSV|#004b91|#fff|Holstein-Stadion|15000|Kiel|54.35|10.12`.split("\
         g.strokeStyle = "#fff"; g.lineWidth = 1.8; g.strokeRect(Math.min(x, x + 9 * dir), 86, 9, 28);
       }
       return {
+        trouble() { riot = 6; },
         background(g, dt, t, score) {
           if (score.join() !== last) { who = score[0] > +last.split(",")[0] ? 0 : 1; party = 4; last = score.join(); }
           party = Math.max(0, party - dt);
           g.fillStyle = "#20242d"; g.fillRect(0, 0, 360, 282);
-          g.fillStyle = "#353b48"; Object.values(areas).forEach(a => g.fillRect(...a));
+          Object.values(areas).forEach(([x, y, w, h]) => {
+            // concrete steps of each tier
+            const flat = w > h;
+            for (let i = 0; i < (flat ? h : w); i += 5) {
+              g.fillStyle = i % 10 ? "#3d4452" : "#4a5263";
+              flat ? g.fillRect(x, y + i, w, Math.min(5, h - i)) : g.fillRect(x + i, y, Math.min(5, w - i), h);
+            }
+          });
           const passion = u.mood > 70 ? 1.8 : u.mood < 35 ? 0.3 : 1;
           fans.forEach(f => {
             const cheering = party > 0 && (who === 1) === f.away;
             const jump = cheering ? Math.abs(Math.sin(t / 90 + f.ph)) * 3 : f.ultra ? Math.abs(Math.sin(t / 260 + f.x / 14)) * passion * 1.5 : Math.sin(t / 900 + f.ph) * 0.4;
-            g.fillStyle = f.c; g.fillRect(f.x, f.y - jump, 3.2, 3.2);
+            g.drawImage(person(f.c, f.skin, cheering || (f.ultra && jump > 1)), f.x - 1.5, f.y - 3 - jump, 6, 8);
           });
           // flags and banner of the organised supporters
           const flags = fans.filter((f, i) => (f.ultra && i % 23 === 0) || (f.away && i % 17 === 0));
@@ -2352,6 +2398,19 @@ Holstein Kiel|KSV|#004b91|#fff|Holstein-Stadion|15000|Kiel|54.35|10.12`.split("\
               g.fillStyle = "rgba(220,220,220,.18)"; g.beginPath(); g.arc(f.x + Math.sin(t / 300 + f.ph) * 4, f.y - 4 - (4 - party) * 4, 5 + (4 - party) * 2, 0, 7); g.fill();
             });
           }
+          // trouble: police line in front of the visiting section
+          if (riot > 0) {
+            riot -= dt;
+            g.fillStyle = Math.floor(t / 180) % 2 ? "rgba(255,40,40,.3)" : "rgba(40,90,255,.3)"; g.fillRect(250, 2, 108, 28);
+            for (let x = 254; x < 356; x += 9) { g.drawImage(person("#101828", SKIN[1], false), x, 23, 6, 8); g.fillStyle = "#e8f000"; g.fillRect(x + 1, 28, 4, 1.5); }
+          }
+          // roof shadow and floodlights
+          g.fillStyle = "rgba(0,0,0,.35)"; g.fillRect(0, 0, 360, 6); g.fillRect(0, 276, 360, 6);
+          [[10, 16], [350, 16], [10, 265], [350, 265]].forEach(([x, y]) => {
+            const glow = g.createRadialGradient(x, y, 1, x, y, 34);
+            glow.addColorStop(0, "rgba(255,250,220,.75)"); glow.addColorStop(1, "rgba(255,250,220,0)");
+            g.fillStyle = glow; g.beginPath(); g.arc(x, y, 34, 0, 7); g.fill();
+          });
           // mown grass stripes, advertising boards
           g.fillStyle = "#c9ced8"; g.fillRect(18, 31, 324, 3); g.fillRect(18, 234, 324, 3);
           for (let i = 0; i < 16; i++) { g.fillStyle = i % 2 ? "#2a7d43" : "#328f4d"; g.fillRect(20 + i * 20, 34, 20, 200); }
@@ -2366,6 +2425,33 @@ Holstein Kiel|KSV|#004b91|#fff|Holstein-Stadion|15000|Kiel|54.35|10.12`.split("\
         },
         goals(g) { goalFrame(g, 5, -1); goalFrame(g, 315, 1); }
       };
+    }
+
+    // ===== Rivalries (level 3 historic, 2 strong, 1 local) =====
+    const RIVALS = {
+      3: "SL Benfica+Sporting CP,SL Benfica+FC Porto,FC Porto+Sporting CP,SC Braga+Vitória SC,CS Marítimo+CD Nacional,Real Madrid+FC Barcelona,Real Madrid+Atlético Madrid,Sevilla FC+Real Betis,Athletic Club+Real Sociedad,Arsenal+Tottenham Hotspur,Liverpool+Everton,Manchester United+Manchester City,Manchester United+Liverpool,Paris Saint-Germain+Olympique de Marseille,AS Saint-Étienne+Olympique Lyonnais,Borussia Dortmund+Bayern München",
+      2: "FC Porto+Boavista FC,SL Benfica+Belenenses,FC Famalicão+SC Braga,Moreirense FC+Vitória SC,Gil Vicente FC+SC Braga,FC Barcelona+RCD Espanyol,Valencia CF+Villarreal CF,Chelsea+Arsenal,Chelsea+Tottenham Hotspur,Aston Villa+Wolverhampton,Brighton & Hove Albion+Crystal Palace,Southampton+AFC Bournemouth,Nottingham Forest+Leicester City,Olympique de Marseille+Olympique Lyonnais,RC Lens+Lille OSC,FC Nantes+Stade Rennais,Borussia M'gladbach+Bayern München,SV Werder Bremen+FC St. Pauli,VfB Stuttgart+SC Freiburg"
+    };
+    function rivalry(a, b) {
+      for (const lvl of [3, 2]) if (RIVALS[lvl].split(",").some(x => { const [p, q] = x.split("+"); return (a.name === p && b.name === q) || (a.name === q && b.name === p); })) return lvl;
+      return a.lat != null && b.lat != null && distanceKm(a, b) <= 35 ? 1 : 0;
+    }
+    const RIVAL_LABEL = ["No rivalry", "Local rivalry", "Strong rivalry", "Historic derby"];
+    const SECURITY = [["Standard security", 0, 1], ["Reinforced police", 0.05, 0.5], ["High-risk operation", 0.12, 0.2]];
+    // Rolls for trouble between supporters; returns a description or null
+    function crowdTrouble(hc, ac, level, phase) {
+      const w = world(), u = w.ultras, c = me(), home = hc.id === c.id;
+      const risk = [0.004, 0.03, 0.08, 0.15][level] * (0.4 + u.heat / 100) * (u.mood < 40 ? 1.5 : 1) * SECURITY[w.security || 0][2] * (home ? 1 : 0.8);
+      if (Math.random() >= risk) return null;
+      const severity = randInt(1, 3), fine = round1(0.05 * severity * Math.max(1, level));
+      const what = ["Insults and objects thrown", "Scuffles between rival supporters", "Serious clashes with police intervention"][severity - 1];
+      c.budget = Math.max(0, round1(c.budget - fine)); book("Fines", -fine);
+      state.boardConfidence = clamp(state.boardConfidence - severity * 2, 0, 100);
+      w.strikes = (w.strikes || 0) + severity;
+      let extra = "";
+      if (w.strikes >= 6) { w.strikes = 0; w.closed = true; extra = " Part of your stadium will be closed for the next home game."; }
+      addInbox("Federation", "Disciplinary ruling", `${what} ${phase} (${hc.name} vs ${ac.name}). Fine: €${fine}M.${extra}`);
+      return `${what} ${phase}.`;
     }
 
   </script>
