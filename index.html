@@ -44,7 +44,6 @@
     .topbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .pill { display: flex; align-items: center; gap: 6px; background: var(--bg-elevated); border: 1px solid var(--border); padding: 5px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; }
     .pill .accent { color: var(--accent); font-weight: 800; }
-    .pill .warn { color: var(--warn); font-weight: 800; }
     .pill .muted { color: var(--text-muted); font-weight: 600; }
     .nav-mini-btn { background: var(--bg-elevated); color: var(--text-main); border: 1px solid var(--border); padding: 6px 12px; border-radius: 8px; font-size: 0.82rem; font-weight: 700; }
     .nav-mini-btn:hover { border-color: var(--accent); color: var(--accent); }
@@ -93,18 +92,18 @@
     .clubs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
     .club-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; text-align: left; color: var(--text-main); display: flex; flex-direction: column; gap: 8px; }
     .club-card:hover { border-color: var(--accent); background: var(--bg-elevated); }
-    .club-badge { width: 44px; height: 44px; border-radius: 12px; background: var(--bg-elevated); border: 2px solid var(--border); display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 0.9rem; overflow: hidden; }
+    .club-badge { width: 44px; height: 44px; border-radius: 12px; background: var(--bg-elevated); border: 2px solid var(--border); display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 0.85rem; overflow: hidden; }
     .club-badge img { width: 100%; height: 100%; object-fit: contain; padding: 4px; }
     .club-meta { display: flex; justify-content: space-between; color: var(--text-muted); font-size: 0.8rem; }
     .club-meta strong { color: var(--accent); }
 
     /* Tabs */
-    .tabs { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; background: var(--bg-card); border: 1px solid var(--border); padding: 6px; border-radius: var(--radius); margin-bottom: 16px; overflow-x: auto; }
-    .tab-btn { background: transparent; color: var(--text-muted); padding: 11px 8px; border-radius: 10px; font-size: 0.8rem; font-weight: 700; white-space: nowrap; }
+    .tabs { display: flex; gap: 6px; background: var(--bg-card); border: 1px solid var(--border); padding: 6px; border-radius: var(--radius); margin-bottom: 16px; overflow-x: auto; }
+    .tab-btn { background: transparent; color: var(--text-muted); padding: 10px 12px; border-radius: 10px; font-size: 0.8rem; font-weight: 700; white-space: nowrap; flex: 1; min-width: 82px; }
     .tab-btn.active { background: var(--accent); color: #062118; }
     .unread-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--danger); margin-left: 4px; }
 
-    /* Panels & Tables */
+    /* Panels & Grids */
     .panel { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin-bottom: 14px; }
     .panel-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
     .panel-title { font-size: 1.06rem; font-weight: 800; }
@@ -113,8 +112,13 @@
     .status-badge.info { background: var(--info-soft); color: var(--info); }
     .status-badge.danger { background: var(--danger-soft); color: var(--danger); }
 
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .kpi-card { background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+    .kpi-label { font-size: 0.74rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700; margin-bottom: 4px; }
+    .kpi-val { font-size: 1.35rem; font-weight: 900; color: var(--accent); }
+
     .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; min-width: 650px; }
+    table { width: 100%; border-collapse: collapse; min-width: 620px; }
     th, td { padding: 9px 7px; text-align: left; border-bottom: 1px solid var(--border); font-size: 0.83rem; }
     th { color: var(--text-muted); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 700; }
     tr.user-row { background: rgba(16, 185, 129, 0.12); }
@@ -136,7 +140,6 @@
     .toggle-btn.bench { background: var(--bg-elevated); color: var(--text-muted); border: 1px solid var(--border); }
     .buy-btn { padding: 6px 12px; border-radius: 7px; font-size: 0.78rem; font-weight: 800; background: var(--accent); color: #062118; }
     .buy-btn:disabled { opacity: 0.35; cursor: not-allowed; }
-    .sell-btn { padding: 6px 9px; border-radius: 7px; font-size: 0.74rem; font-weight: 700; background: var(--warn-soft); color: var(--warn); border: 1px solid rgba(245, 158, 11, 0.35); margin-left: 4px; }
 
     /* Match View */
     .match-card { background: linear-gradient(180deg, #16222f 0%, #111922 100%); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px 16px; text-align: center; margin-bottom: 14px; }
@@ -201,7 +204,7 @@
       <div class="intro-card">
         <div class="intro-emblem">CM</div>
         <h1>Classic Manager</h1>
-        <p class="intro-sub">5 Countries • 10 Divisions • Promotion &amp; Relegation • Real Data API</p>
+        <p class="intro-sub">5 Countries • 10 Divisions • National Cups • Finances &amp; Stadium</p>
         <div class="intro-menu">
           <button id="btn-new-game" class="menu-btn primary">New Career</button>
           <button id="btn-load-game" class="menu-btn secondary" disabled>
@@ -209,8 +212,8 @@
             <small id="load-game-info">No saved game found</small>
           </button>
           <button id="btn-open-import" class="menu-btn secondary">
-            <span>Import Real Data (5 Countries)</span>
-            <small id="import-summary">Download real clubs, badges &amp; squads</small>
+            <span>Import Real Badges &amp; Squads</span>
+            <small id="import-summary">Real club names built-in offline</small>
           </button>
         </div>
       </div>
@@ -226,11 +229,11 @@
           <div class="field">
             <label for="mgr-nationality">Nationality</label>
             <select id="mgr-nationality">
-              <option value="Portugal">Portugal</option>
-              <option value="Spain">Spain</option>
-              <option value="France">France</option>
-              <option value="Germany">Germany</option>
-              <option value="England">England</option>
+              <option value="PT">Portugal</option>
+              <option value="ES">Spain</option>
+              <option value="FR">France</option>
+              <option value="DE">Germany</option>
+              <option value="EN">England</option>
             </select>
           </div>
           <div class="field"><label for="mgr-age">Age</label><input type="number" id="mgr-age" min="25" max="75" value="36" required></div>
@@ -243,7 +246,7 @@
     <section id="screen-select" class="hidden">
       <div class="hero">
         <h1>Select Country, Division &amp; Club</h1>
-        <p id="select-subtitle">Real promotion &amp; relegation rules enabled for all 5 countries.</p>
+        <p id="select-subtitle">Real club names, divisions, promotion &amp; relegation rules enabled.</p>
       </div>
       <div class="filter-bar" id="country-selector"></div>
       <div class="filter-bar" id="division-selector" style="margin-top:0;"></div>
@@ -256,8 +259,11 @@
         <button class="tab-btn active" data-tab="squad">Squad</button>
         <button class="tab-btn" data-tab="table">Standings</button>
         <button class="tab-btn" data-tab="match">Next Match</button>
+        <button class="tab-btn" data-tab="cup">National Cup</button>
         <button class="tab-btn" data-tab="transfers">Transfers</button>
-        <button class="tab-btn" data-tab="rules">League Rules</button>
+        <button class="tab-btn" data-tab="finances">Finances</button>
+        <button class="tab-btn" data-tab="stats">Stats</button>
+        <button class="tab-btn" data-tab="rules">Rules</button>
         <button class="tab-btn" data-tab="inbox">Inbox<span id="inbox-dot" class="unread-dot hidden"></span></button>
       </nav>
 
@@ -277,7 +283,7 @@
           <div class="table-wrap">
             <table>
               <thead>
-                <tr><th>Pos</th><th>Player</th><th class="center">Age</th><th class="center">OVR</th><th class="center">Fit</th><th class="center">G</th><th class="center">Action</th></tr>
+                <tr><th>Pos</th><th>Player</th><th class="center">Age</th><th class="center">OVR</th><th class="center">Fit</th><th class="center">G</th><th class="center">A</th><th class="center">Action</th></tr>
               </thead>
               <tbody id="squad-tbody"></tbody>
             </table>
@@ -286,7 +292,7 @@
       </div>
 
       <!-- Standings -->
-      <div id="tab-table" class="tab-content">
+      <div id="tab-table" class="tab-content hidden">
         <div class="panel">
           <div class="panel-header">
             <div>
@@ -311,7 +317,7 @@
       </div>
 
       <!-- Next Match -->
-      <div id="tab-match" class="tab-content">
+      <div id="tab-match" class="tab-content hidden">
         <div id="season-active-view">
           <div class="match-card">
             <div id="match-round-label" class="matchday-label">Matchday 1</div>
@@ -331,7 +337,6 @@
             </div>
             <div style="display:flex; flex-direction:column; align-items:center; gap:10px;">
               <button id="btn-play-round" class="primary-btn">Play Matchday</button>
-              <button id="btn-next-round" class="primary-btn hidden">Next Matchday</button>
             </div>
           </div>
           <div class="panel">
@@ -347,8 +352,22 @@
         </div>
       </div>
 
+      <!-- National Cup -->
+      <div id="tab-cup" class="tab-content hidden">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <div class="panel-title" id="cup-title">National Cup</div>
+              <div style="color:var(--text-muted); font-size:0.8rem;" id="cup-stage-label">Knockout Tournament</div>
+            </div>
+            <button id="btn-play-cup" class="buy-btn" style="padding:8px 16px;">Play Cup Round</button>
+          </div>
+          <div id="cup-bracket-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+        </div>
+      </div>
+
       <!-- Transfers -->
-      <div id="tab-transfers" class="tab-content">
+      <div id="tab-transfers" class="tab-content hidden">
         <div class="panel">
           <div class="panel-header">
             <div class="panel-title">Transfer Market</div>
@@ -363,8 +382,56 @@
         </div>
       </div>
 
+      <!-- Finances & Stadium -->
+      <div id="tab-finances" class="tab-content hidden">
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">Finances &amp; Stadium</div>
+            <span class="status-badge info" id="stadium-level-badge">Stadium Level 1</span>
+          </div>
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label">Transfer Budget</div>
+              <div class="kpi-val" id="fin-budget">€0.0M</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Stadium Capacity</div>
+              <div class="kpi-val" id="fin-capacity">15,000</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Home Ticket Revenue</div>
+              <div class="kpi-val" id="fin-ticket">€0.3M / game</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Wage Bill (per round)</div>
+              <div class="kpi-val" style="color:var(--warn);" id="fin-wages">-€0.1M</div>
+            </div>
+          </div>
+          <div class="panel" style="background:var(--bg-elevated); margin-bottom:0;">
+            <div class="panel-title" style="margin-bottom:6px;">Expand Stadium</div>
+            <p style="font-size:0.84rem; color:var(--text-muted); margin-bottom:12px;">
+              Upgrading your stadium increases seating capacity and boosts your home matchday ticket revenue every round.
+            </p>
+            <button id="btn-upgrade-stadium" class="primary-btn" style="max-width:280px;">Upgrade (+5,000 seats)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stats -->
+      <div id="tab-stats" class="tab-content hidden">
+        <div class="panel">
+          <div class="panel-header"><div class="panel-title">Top Scorers</div></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th class="center">#</th><th>Player</th><th>Club</th><th class="center">Pos</th><th class="center">Goals</th><th class="center">Assists</th></tr></thead>
+              <tbody id="stats-scorers-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
       <!-- Rules -->
-      <div id="tab-rules" class="tab-content">
+      <div id="tab-rules" class="tab-content hidden">
         <div class="panel">
           <div class="panel-header"><div class="panel-title">Real League Rules (2026)</div></div>
           <div id="rules-content" style="font-size:0.9rem; color:#cbd5e1; line-height:1.6;"></div>
@@ -372,7 +439,7 @@
       </div>
 
       <!-- Inbox -->
-      <div id="tab-inbox" class="tab-content">
+      <div id="tab-inbox" class="tab-content hidden">
         <div class="panel">
           <div class="panel-header"><div class="panel-title">Club Inbox</div></div>
           <div id="inbox-list" class="inbox-list"></div>
@@ -385,60 +452,90 @@
   <div id="import-modal" class="modal-backdrop hidden">
     <div class="modal-card">
       <div class="modal-header">
-        <h2>Import Real Data (TheSportsDB)</h2>
+        <h2>Import Real Badges &amp; Squads</h2>
         <button id="btn-close-import" class="close-btn">×</button>
       </div>
       <p style="font-size:0.84rem; color:var(--text-muted); margin-bottom:12px;">
-        Download real club names, badges and squads for both <strong>1st &amp; 2nd Divisions</strong> of each country. Data is saved locally in your browser so the game works offline.
+        Real club names are already built-in offline. Use this option to download official <strong>club badges (logos)</strong> and <strong>real player names</strong> from TheSportsDB API.
       </p>
       <div id="import-list"></div>
       <div id="import-feedback" class="feedback-box hidden"></div>
-      <button id="btn-clear-real" class="secondary-btn" style="width:100%; margin-top:12px; color:var(--danger); border-color:rgba(239,68,68,0.35);">Clear All Imported Data</button>
+      <button id="btn-clear-real" class="secondary-btn" style="width:100%; margin-top:12px; color:var(--danger); border-color:rgba(239,68,68,0.35);">Clear All Imported API Data</button>
     </div>
   </div>
 
   <div id="toast" class="toast hidden">Saved!</div>
 
   <script>
-    const SAVE_KEY = "classic_manager_5c_save_v1";
+    const SAVE_KEY = "classic_manager_5c_save_v2";
     const REAL_DATA_PREFIX = "cm_real_country_";
 
-    /* Current 2026 Real-World Formats for the 5 Countries */
+    /* Real built-in club names for all 5 countries (1st & 2nd divisions) */
     const COUNTRIES = {
       PT: {
-        name: "Portugal", flag: "PT",
-        div1: { name: "Liga Portugal", size: 18, apiName: "Portuguese Primeira Liga", relegateDirect: 2, playoff: 1 },
-        div2: { name: "Liga Portugal 2", size: 18, apiName: "Portuguese Segunda Liga", promoteDirect: 2, playoff: 1 },
-        rulesText: "18 clubs in Liga Portugal and 18 in Liga Portugal 2. Every season, the bottom 2 clubs from the 1st Division are relegated directly, while the 16th-placed team faces a playoff spot (simulated). Top 2 from the 2nd Division are promoted directly."
+        name: "Portugal", flag: "PT", cupName: "Taça de Portugal",
+        div1: {
+          name: "Liga Portugal", size: 18, apiName: "Portuguese Primeira Liga", relegateDirect: 2, playoff: 1,
+          clubs: ["Sporting CP","FC Porto","SL Benfica","SC Braga","Vitória SC","FC Famalicão","Casa Pia AC","Moreirense FC","Rio Ave FC","Gil Vicente FC","FC Arouca","GD Estoril Praia","CF Estrela Amadora","CD Santa Clara","Boavista FC","AVS Futebol","CD Nacional","SC Farense"]
+        },
+        div2: {
+          name: "Liga Portugal 2", size: 18, apiName: "Portuguese Segunda Liga", promoteDirect: 2, playoff: 1,
+          clubs: ["CD Tondela","FC Vizela","GD Chaves","FC Alverca","FC Paços de Ferreira","SCU Torreense","Académico de Viseu","UD Leiria","CS Marítimo","CD Feirense","FC Penafiel","Portimonense SC","Leixões SC","CD Mafra","UD Oliveirense","SL Benfica B","FC Porto B","FC Felgueiras"]
+        },
+        rulesText: "18 clubs in Liga Portugal and 18 in Liga Portugal 2. Bottom 2 drop directly, 16th plays a relegation playoff. Top 2 in Liga Portugal 2 are promoted directly."
       },
       ES: {
-        name: "Spain", flag: "ES",
-        div1: { name: "La Liga", size: 20, apiName: "Spanish La Liga", relegateDirect: 3, playoff: 0 },
-        div2: { name: "Segunda División", size: 22, apiName: "Spanish Segunda Division", promoteDirect: 2, playoff: 1 },
-        rulesText: "20 clubs in La Liga and 22 in Segunda División. The bottom 3 clubs in La Liga are relegated directly. In Segunda División, the top 2 are promoted directly and the 3rd spot is decided via promotion playoff (simulated from 3rd–6th)."
+        name: "Spain", flag: "ES", cupName: "Copa del Rey",
+        div1: {
+          name: "La Liga", size: 20, apiName: "Spanish La Liga", relegateDirect: 3, playoff: 0,
+          clubs: ["Real Madrid","FC Barcelona","Atlético Madrid","Athletic Club","Real Sociedad","Real Betis","Villarreal CF","Girona FC","Sevilla FC","Valencia CF","CA Osasuna","RC Celta","Getafe CF","Rayo Vallecano","RCD Mallorca","UD Las Palmas","Deportivo Alavés","CD Leganés","Real Valladolid","RCD Espanyol"]
+        },
+        div2: {
+          name: "Segunda División", size: 22, apiName: "Spanish Segunda Division", promoteDirect: 2, playoff: 1,
+          clubs: ["UD Almería","Granada CF","Cádiz CF","SD Eibar","Real Oviedo","Sporting Gijón","Real Zaragoza","Levante UD","Racing Santander","Elche CF","Burgos CF","SD Huesca","CD Tenerife","Albacete BP","CD Mirandés","CD Eldense","FC Cartagena","Racing Ferrol","CD Castellón","Deportivo La Coruña","Málaga CF","Córdoba CF"]
+        },
+        rulesText: "20 clubs in La Liga and 22 in Segunda División. Bottom 3 in La Liga are relegated directly. Top 2 in Segunda División go up directly plus 1 playoff winner."
       },
       FR: {
-        name: "France", flag: "FR",
-        div1: { name: "Ligue 1", size: 18, apiName: "French Ligue 1", relegateDirect: 2, playoff: 1 },
-        div2: { name: "Ligue 2", size: 18, apiName: "French Ligue 2", promoteDirect: 2, playoff: 1 },
-        rulesText: "18 clubs in Ligue 1 and 18 in Ligue 2. The bottom 2 clubs in Ligue 1 drop directly, while 16th enters the relegation playoff. Top 2 in Ligue 2 go up directly."
+        name: "France", flag: "FR", cupName: "Coupe de France",
+        div1: {
+          name: "Ligue 1", size: 18, apiName: "French Ligue 1", relegateDirect: 2, playoff: 1,
+          clubs: ["Paris Saint-Germain","AS Monaco","Stade Brestois","Lille OSC","OGC Nice","Olympique Lyonnais","RC Lens","Olympique de Marseille","Stade de Reims","Stade Rennais","Toulouse FC","Montpellier HSC","RC Strasbourg","FC Nantes","Le Havre AC","AJ Auxerre","Angers SCO","AS Saint-Étienne"]
+        },
+        div2: {
+          name: "Ligue 2", size: 18, apiName: "French Ligue 2", promoteDirect: 2, playoff: 1,
+          clubs: ["FC Lorient","FC Metz","Clermont Foot","Rodez AF","Paris FC","SM Caen","Stade Lavallois","Amiens SC","EA Guingamp","Pau FC","Grenoble Foot","SC Bastia","FC Annecy","AC Ajaccio","USL Dunkerque","ESTAC Troyes","Red Star FC","FC Martigues"]
+        },
+        rulesText: "18 clubs in Ligue 1 and 18 in Ligue 2. Bottom 2 in Ligue 1 drop directly, 16th enters relegation playoff. Top 2 in Ligue 2 go up directly."
       },
       DE: {
-        name: "Germany", flag: "DE",
-        div1: { name: "Bundesliga", size: 18, apiName: "German Bundesliga", relegateDirect: 2, playoff: 1 },
-        div2: { name: "2. Bundesliga", size: 18, apiName: "German 2. Bundesliga", promoteDirect: 2, playoff: 1 },
-        rulesText: "18 clubs in Bundesliga and 18 in 2. Bundesliga. The bottom 2 in Bundesliga are relegated directly, and 16th plays the classic relegation/promotion playoff against 3rd in 2. Bundesliga."
+        name: "Germany", flag: "DE", cupName: "DFB-Pokal",
+        div1: {
+          name: "Bundesliga", size: 18, apiName: "German Bundesliga", relegateDirect: 2, playoff: 1,
+          clubs: ["Bayer Leverkusen","Bayern München","VfB Stuttgart","RB Leipzig","Borussia Dortmund","Eintracht Frankfurt","TSG Hoffenheim","1. FC Heidenheim","SV Werder Bremen","SC Freiburg","FC Augsburg","VfL Wolfsburg","1. FSV Mainz 05","Borussia M'gladbach","1. FC Union Berlin","VfL Bochum","FC St. Pauli","Holstein Kiel"]
+        },
+        div2: {
+          name: "2. Bundesliga", size: 18, apiName: "German 2. Bundesliga", promoteDirect: 2, playoff: 1,
+          clubs: ["1. FC Köln","SV Darmstadt 98","Fortuna Düsseldorf","Hamburger SV","Karlsruher SC","Hannover 96","SC Paderborn","SpVgg Greuther Fürth","Hertha BSC","FC Schalke 04","SV Elversberg","1. FC Nürnberg","1. FC Kaiserslautern","1. FC Magdeburg","Eintracht Braunschweig","SSV Ulm 1846","Preußen Münster","Jahn Regensburg"]
+        },
+        rulesText: "18 clubs in Bundesliga and 18 in 2. Bundesliga. Bottom 2 drop directly, 16th plays the relegation/promotion playoff against 3rd in 2. Bundesliga."
       },
       EN: {
-        name: "England", flag: "EN",
-        div1: { name: "Premier League", size: 20, apiName: "English Premier League", relegateDirect: 3, playoff: 0 },
-        div2: { name: "EFL Championship", size: 24, apiName: "English League Championship", promoteDirect: 2, playoff: 1 },
-        rulesText: "20 clubs in the Premier League and 24 in the EFL Championship. Bottom 3 in the Premier League are relegated directly. Top 2 in the Championship go up automatically, plus 1 playoff winner (3rd–6th)."
+        name: "England", flag: "EN", cupName: "FA Cup",
+        div1: {
+          name: "Premier League", size: 20, apiName: "English Premier League", relegateDirect: 3, playoff: 0,
+          clubs: ["Manchester City","Arsenal","Liverpool","Aston Villa","Tottenham Hotspur","Chelsea","Newcastle United","Manchester United","West Ham United","Crystal Palace","Brighton & Hove Albion","AFC Bournemouth","Fulham","Wolverhampton","Everton","Brentford","Nottingham Forest","Leicester City","Ipswich Town","Southampton"]
+        },
+        div2: {
+          name: "EFL Championship", size: 24, apiName: "English League Championship", promoteDirect: 2, playoff: 1,
+          clubs: ["Leeds United","Burnley","Sheffield United","Luton Town","West Bromwich Albion","Norwich City","Hull City","Middlesbrough","Coventry City","Preston North End","Bristol City","Cardiff City","Millwall","Swansea City","Watford","Sunderland","Stoke City","Queens Park Rangers","Blackburn Rovers","Sheffield Wednesday","Plymouth Argyle","Portsmouth","Derby County","Oxford United"]
+        },
+        rulesText: "20 clubs in the Premier League and 24 in the EFL Championship. Bottom 3 drop directly. Top 2 in the Championship go up automatically, plus 1 playoff winner."
       }
     };
 
-    const FIRST_NAMES = ["Diogo","Tiago","Ruben","Tomas","Afonso","Andre","Pedro","Miguel","Joao","Rafael","Lucas","Mateus","Gabriel","David","Marco","Rui","Hugo","Bruno","Carlos","Daniel","Luis","Alex","Paul","Max","Leo"];
-    const LAST_NAMES = ["Silva","Santos","Ferreira","Pereira","Oliveira","Costa","Martins","Sousa","Fernandes","Gomes","Lopes","Alves","Ribeiro","Pinto","Carvalho","Mendes","Rocha","Neves","Smith","Jones","Brown","Garcia","Lopez","Muller","Schmidt","Martin"];
+    const FIRST_NAMES = ["Diogo","Tiago","Ruben","Tomas","Afonso","Andre","Pedro","Miguel","Joao","Rafael","Lucas","Mateus","Gabriel","David","Marco","Rui","Hugo","Bruno","Carlos","Daniel","Luis","Alex","Paul","Max","Leo","Harry","Jack","Liam","Noah","Hugo","Felix"];
+    const LAST_NAMES = ["Silva","Santos","Ferreira","Pereira","Oliveira","Costa","Martins","Sousa","Fernandes","Gomes","Lopes","Alves","Ribeiro","Pinto","Carvalho","Mendes","Rocha","Neves","Smith","Jones","Brown","Garcia","Lopez","Muller","Schmidt","Martin","Kane","Walker","Taylor"];
 
     let nextUid = 1000;
     let selectedCountryKey = "PT";
@@ -446,7 +543,7 @@
     let viewingStandingsDiv = 1;
 
     let state = {
-      manager: { name: "Manager", nationality: "Portugal", age: 36 },
+      manager: { name: "João Pedro", nationality: "PT", age: 36 },
       countryKey: "PT",
       season: 1,
       currentDate: "2026-08-01",
@@ -457,8 +554,7 @@
       currentRound: 0,
       userClubId: null,
       inbox: [],
-      isSimulating: false,
-      roundCompleted: false
+      cup: { roundName: "Round of 32", matches: [], winner: null }
     };
 
     function randInt(a, b) { return Math.floor(Math.random() * (b - a + 1)) + a; }
@@ -476,14 +572,20 @@
       setTimeout(() => el.classList.add("hidden"), 2500);
     }
 
-    /* Fallback realistic club generator if a country hasn't been imported yet */
+    function makeCode(name) {
+      const clean = name.replace(/\b(FC|CF|CD|SC|AC|UD|RC|SD|SV|VfL|VfB|TSG|1\.)\b/gi, "").trim();
+      const parts = clean.split(/\s+/);
+      if (parts.length >= 2) return (parts[0][0] + parts[1].slice(0, 2)).toUpperCase();
+      return clean.slice(0, 3).toUpperCase();
+    }
+
     function createPlayer(pos, baseOvr) {
       return {
         id: nextUid++,
         name: `${FIRST_NAMES[randInt(0, FIRST_NAMES.length - 1)]} ${LAST_NAMES[randInt(0, LAST_NAMES.length - 1)]}`,
         pos, age: randInt(18, 33),
-        ovr: clamp(baseOvr + randInt(-8, 8), 52, 89),
-        fitness: 100, starter: false, apps: 0, goals: 0
+        ovr: clamp(baseOvr + randInt(-8, 8), 52, 91),
+        fitness: 100, starter: false, apps: 0, goals: 0, assists: 0
       };
     }
 
@@ -532,7 +634,7 @@
       return clamp(Math.floor((Date.now() - b.getTime()) / (1000 * 60 * 60 * 24 * 365.25)), 17, 38);
     }
 
-    async function fetchDivisionTeams(apiLeagueName, targetCount, divNum, idOffset) {
+    async function fetchDivisionTeams(apiLeagueName, fallbackNames, divNum, idOffset) {
       const url = `https://www.thesportsdb.com/api/v1/json/3/search_all_teams.php?l=${encodeURIComponent(apiLeagueName)}`;
       const res = await fetch(url);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -540,12 +642,11 @@
       const rawTeams = data.teams || [];
 
       const clubs = [];
-      for (let i = 0; i < targetCount; i++) {
+      for (let i = 0; i < fallbackNames.length; i++) {
         const t = rawTeams[i];
-        const baseOvr = divNum === 1 ? clamp(79 - Math.floor(i * 0.6), 66, 84) : clamp(67 - Math.floor(i * 0.4), 56, 72);
+        const baseOvr = divNum === 1 ? clamp(82 - Math.floor(i * 0.7), 66, 86) : clamp(68 - Math.floor(i * 0.4), 56, 72);
         if (t) {
           let realPlayers = [];
-          // Fetch real players for top clubs to stay fast & respect free API limits
           if (i < 6) {
             try {
               const pRes = await fetch(`https://www.thesportsdb.com/api/v1/json/3/lookup_all_players.php?id=${t.idTeam}`);
@@ -562,22 +663,26 @@
           clubs.push({
             id: idOffset + i,
             name: t.strTeam,
-            code: (t.strTeamShort || t.strTeam.slice(0, 3)).toUpperCase(),
+            code: (t.strTeamShort || makeCode(t.strTeam)).toUpperCase(),
             badgeUrl: t.strBadge || t.strTeamBadge || "",
             color: divNum === 1 ? "#10b981" : "#38bdf8",
             baseOvr,
-            budget: divNum === 1 ? Math.max(10, 45 - i * 2) : Math.max(3, 12 - Math.floor(i * 0.4)),
+            budget: divNum === 1 ? Math.max(10, 50 - i * 2) : Math.max(3, 12 - Math.floor(i * 0.4)),
+            stadiumLevel: divNum === 1 ? clamp(4 - Math.floor(i / 5), 1, 4) : 1,
+            capacity: divNum === 1 ? Math.max(15000, 60000 - i * 2000) : 12000,
             realPlayers
           });
         } else {
           clubs.push({
             id: idOffset + i,
-            name: `${apiLeagueName.split(" ")[0]} Club ${i + 1}`,
-            code: `C${divNum}${i + 1}`,
+            name: fallbackNames[i],
+            code: makeCode(fallbackNames[i]),
             badgeUrl: "",
             color: divNum === 1 ? "#10b981" : "#38bdf8",
             baseOvr,
             budget: divNum === 1 ? 15 : 5,
+            stadiumLevel: 1,
+            capacity: divNum === 1 ? 20000 : 10000,
             realPlayers: []
           });
         }
@@ -589,12 +694,12 @@
       const cfg = COUNTRIES[cKey];
       const fb = document.getElementById("import-feedback");
       fb.className = "feedback-box good";
-      fb.textContent = `Downloading ${cfg.name} (${cfg.div1.name} & ${cfg.div2.name})...`;
+      fb.textContent = `Downloading ${cfg.name} badges & squads...`;
       fb.classList.remove("hidden");
 
       try {
-        const div1 = await fetchDivisionTeams(cfg.div1.apiName, cfg.div1.size, 1, 100);
-        const div2 = await fetchDivisionTeams(cfg.div2.apiName, cfg.div2.size, 2, 200);
+        const div1 = await fetchDivisionTeams(cfg.div1.apiName, cfg.div1.clubs, 1, 100);
+        const div2 = await fetchDivisionTeams(cfg.div2.apiName, cfg.div2.clubs, 2, 200);
         localStorage.setItem(REAL_DATA_PREFIX + cKey, JSON.stringify({ country: cKey, div1, div2, savedAt: new Date().toISOString() }));
         fb.textContent = `Success! ${cfg.name} saved (${div1.length} + ${div2.length} clubs).`;
         renderImportList();
@@ -609,8 +714,8 @@
     function updateImportSummary() {
       const count = Object.keys(COUNTRIES).filter(k => !!getRealCountryCache(k)).length;
       document.getElementById("import-summary").textContent = count > 0
-        ? `${count}/5 countries downloaded offline`
-        : "Download real clubs, badges & squads";
+        ? `${count}/5 countries with API badges & squads`
+        : "Real club names built-in offline";
     }
 
     function renderImportList() {
@@ -640,19 +745,23 @@
       const cached = getRealCountryCache(cKey);
       const sourceList = cached ? (divNum === 1 ? cached.div1 : cached.div2) : null;
 
-      return Array.from({ length: divCfg.size }, (_, i) => {
+      return divCfg.clubs.map((clubName, i) => {
         const tpl = sourceList && sourceList[i] ? sourceList[i] : {
           id: (divNum * 100) + i,
-          name: `${cfg.name} ${divNum === 1 ? "FC" : "B"} ${i + 1}`,
-          code: `${cKey}${divNum}${i + 1}`,
+          name: clubName,
+          code: makeCode(clubName),
           badgeUrl: "",
           color: divNum === 1 ? "#10b981" : "#38bdf8",
-          baseOvr: divNum === 1 ? clamp(78 - Math.floor(i * 0.6), 65, 82) : clamp(66 - Math.floor(i * 0.4), 55, 70),
-          budget: divNum === 1 ? Math.max(10, 40 - i * 1.5) : Math.max(3, 10 - i * 0.3),
+          baseOvr: divNum === 1 ? clamp(82 - Math.floor(i * 0.7), 66, 86) : clamp(68 - Math.floor(i * 0.4), 56, 72),
+          budget: divNum === 1 ? Math.max(10, 48 - i * 1.8) : Math.max(3, 12 - i * 0.3),
+          stadiumLevel: divNum === 1 ? clamp(4 - Math.floor(i / 5), 1, 4) : 1,
+          capacity: divNum === 1 ? Math.max(15000, 58000 - i * 2000) : 12000,
           realPlayers: []
         };
         return {
           ...tpl,
+          stadiumLevel: tpl.stadiumLevel || 1,
+          capacity: tpl.capacity || (divNum === 1 ? 25000 : 12000),
           players: generateSquad(tpl.baseOvr, tpl.realPlayers),
           stats: { p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0 }
         };
@@ -676,6 +785,16 @@
       return [...firstHalf, ...firstHalf.map(r => r.map(m => ({ home: m.away, away: m.home })))];
     }
 
+    function initCup() {
+      const all = [...state.div1Clubs, ...state.div2Clubs].slice(0, 16);
+      const shuffled = all.sort(() => Math.random() - 0.5);
+      const matches = [];
+      for (let i = 0; i < shuffled.length; i += 2) {
+        matches.push({ home: shuffled[i].id, away: shuffled[i+1].id, hg: null, ag: null, winner: null });
+      }
+      state.cup = { roundName: "Round of 16", matches, winner: null };
+    }
+
     function getAllClubs() { return [...state.div1Clubs, ...state.div2Clubs]; }
     function getClubById(id) { return getAllClubs().find(c => c.id === id); }
     function getUserDivision() { return state.div1Clubs.some(c => c.id === state.userClubId) ? 1 : 2; }
@@ -697,10 +816,12 @@
       const cSel = document.getElementById("country-selector");
       cSel.innerHTML = Object.keys(COUNTRIES).map(k => `
         <button class="filter-pill ${selectedCountryKey === k ? "active" : ""}" data-ckey="${k}">
-          ${COUNTRIES[k].name} ${getRealCountryCache(k) ? "✓" : ""}
+          ${COUNTRIES[k].name} ${getRealCountryCache(k) ? "★" : ""}
         </button>`).join("");
       cSel.querySelectorAll("[data-ckey]").forEach(b => b.onclick = () => {
         selectedCountryKey = b.dataset.ckey;
+        selectedDivFilter = 1;
+        state.countryKey = selectedCountryKey;
         state.div1Clubs = buildLeagueClubs(selectedCountryKey, 1);
         state.div2Clubs = buildLeagueClubs(selectedCountryKey, 2);
         renderSelectionScreen();
@@ -734,9 +855,10 @@
       state.currentDate = "2026-08-01";
       state.div1Fixtures = generateSchedule(state.div1Clubs);
       state.div2Fixtures = generateSchedule(state.div2Clubs);
+      initCup();
       state.inbox = [{
         title: `Welcome to ${COUNTRIES[state.countryKey].name}!`,
-        body: `Your career begins with ${getClubById(clubId).name}. Check the League Rules tab for promotion & relegation details.`
+        body: `Your career begins with ${getClubById(clubId).name} in ${getUserDivision() === 1 ? COUNTRIES[state.countryKey].div1.name : COUNTRIES[state.countryKey].div2.name}.`
       }];
       viewingStandingsDiv = getUserDivision();
       saveGame(true);
@@ -746,7 +868,9 @@
 
     function renderAll() {
       const club = getClubById(state.userClubId);
+      if (!club) return;
       const cfg = COUNTRIES[state.countryKey];
+
       document.getElementById("header-date").textContent = state.currentDate;
       document.getElementById("header-club-name").textContent = club.name;
       document.getElementById("header-club-ovr").textContent = getAvgXI(club);
@@ -757,7 +881,7 @@
       const stCount = club.players.filter(p => p.starter).length;
       document.getElementById("starters-badge").textContent = `Starters: ${stCount}/11`;
       document.getElementById("avg-ovr-badge").textContent = `Avg XI: ${getAvgXI(club)}`;
-      document.getElementById("squad-tbody").innerHTML = club.players.sort((a,b) => b.starter - a.starter || b.ovr - a.ovr).map(p => `
+      document.getElementById("squad-tbody").innerHTML = [...club.players].sort((a,b) => b.starter - a.starter || b.ovr - a.ovr).map(p => `
         <tr>
           <td><span class="pos-tag pos-${p.pos}">${p.pos}</span></td>
           <td style="font-weight:600;">${p.name}</td>
@@ -765,6 +889,7 @@
           <td class="center"><span class="ovr-pill ${p.ovr >= 75 ? "ovr-high" : "ovr-mid"}">${p.ovr}</span></td>
           <td class="center">${Math.round(p.fitness)}%</td>
           <td class="center">${p.goals}</td>
+          <td class="center">${p.assists}</td>
           <td class="center"><button class="toggle-btn ${p.starter ? "starter" : "bench"}" data-tog="${p.id}">${p.starter ? "XI" : "Sub"}</button></td>
         </tr>`).join("");
       document.querySelectorAll("[data-tog]").forEach(b => b.onclick = () => {
@@ -774,14 +899,14 @@
         p.starter = !p.starter; renderAll();
       });
 
-      // Standings
       renderStandings();
+      renderNextMatch();
+      renderCup();
+      renderFinances(club);
+      renderStats();
 
       // Rules
-      document.getElementById("rules-content").innerHTML = `<p><strong>${cfg.name}:</strong> ${cfg.rulesText}</p>`;
-
-      // Next Match
-      renderNextMatch();
+      document.getElementById("rules-content").innerHTML = `<p><strong>${cfg.name} (${cfg.div1.name} & ${cfg.div2.name}):</strong> ${cfg.rulesText}</p>`;
 
       // Transfers
       document.getElementById("market-budget").textContent = formatMoney(club.budget);
@@ -810,8 +935,104 @@
 
       // Inbox
       document.getElementById("inbox-list").innerHTML = state.inbox.map(m => `
-        <div class="inbox-item"><strong>${m.title}</strong><div style="font-size:0.84rem; color:#cbd5e1; margin-top:4px;">${m.body}</div></div>
+        <div class="inbox-item"><strong>${m.title}</strong><div style="font-size:0.84rem; color:#cbd5e1; margin-top:4px; white-space:pre-line;">${m.body}</div></div>
       `).join("");
+    }
+
+    function renderFinances(club) {
+      const cap = club.capacity || 15000;
+      const ticketRev = Math.round((cap / 50000) * 10) / 10;
+      const wageBill = Math.round(club.players.reduce((s, p) => s + (p.ovr * 0.002), 0) * 10) / 10;
+      const upgradeCost = (club.stadiumLevel || 1) * 5.0;
+
+      document.getElementById("stadium-level-badge").textContent = `Stadium Level ${club.stadiumLevel || 1}`;
+      document.getElementById("fin-budget").textContent = formatMoney(club.budget);
+      document.getElementById("fin-capacity").textContent = cap.toLocaleString();
+      document.getElementById("fin-ticket").textContent = `${formatMoney(ticketRev)} / home game`;
+      document.getElementById("fin-wages").textContent = `-${formatMoney(wageBill)}`;
+
+      const btn = document.getElementById("btn-upgrade-stadium");
+      btn.textContent = `Upgrade (+5,000 seats) — ${formatMoney(upgradeCost)}`;
+      btn.disabled = club.budget < upgradeCost;
+      btn.onclick = () => {
+        if (club.budget < upgradeCost) return;
+        club.budget = Math.round((club.budget - upgradeCost) * 10) / 10;
+        club.stadiumLevel = (club.stadiumLevel || 1) + 1;
+        club.capacity = (club.capacity || 15000) + 5000;
+        showToast("Stadium upgraded!");
+        renderAll();
+      };
+    }
+
+    function renderCup() {
+      const cfg = COUNTRIES[state.countryKey];
+      document.getElementById("cup-title").textContent = `${cfg.cupName} — Season ${state.season}`;
+      document.getElementById("cup-stage-label").textContent = state.cup.winner
+        ? `Winner: ${getClubById(state.cup.winner)?.name || "—"}`
+        : state.cup.roundName;
+
+      const btn = document.getElementById("btn-play-cup");
+      btn.disabled = !!state.cup.winner;
+
+      document.getElementById("cup-bracket-list").innerHTML = state.cup.matches.map(m => {
+        const hc = getClubById(m.home), ac = getClubById(m.away);
+        const score = m.hg !== null ? `${m.hg} - ${m.ag}` : "vs";
+        return `<div class="import-row">
+          <strong style="flex:1; text-align:right;">${hc ? hc.name : "TBD"}</strong>
+          <span class="ovr-pill" style="min-width:60px;">${score}</span>
+          <strong style="flex:1;">${ac ? ac.name : "TBD"}</strong>
+        </div>`;
+      }).join("");
+    }
+
+    function playCupRound() {
+      if (state.cup.winner) return;
+      const winners = [];
+      state.cup.matches.forEach(m => {
+        const hc = getClubById(m.home), ac = getClubById(m.away);
+        const diff = getAvgXI(hc) - getAvgXI(ac);
+        let hg = Math.max(0, Math.round(randInt(0, 3) + diff * 0.05));
+        let ag = Math.max(0, Math.round(randInt(0, 3) - diff * 0.05));
+        if (hg === ag) hg++; // Simple tie-breaker (extra time/pens)
+        m.hg = hg; m.ag = ag;
+        m.winner = hg > ag ? m.home : m.away;
+        winners.push(m.winner);
+      });
+
+      if (winners.length === 1) {
+        state.cup.winner = winners[0];
+        const winClub = getClubById(winners[0]);
+        state.inbox.unshift({
+          title: `${COUNTRIES[state.countryKey].cupName} Champion!`,
+          body: `${winClub.name} won the ${COUNTRIES[state.countryKey].cupName}!`
+        });
+        showToast(`${winClub.name} won the cup!`);
+      } else {
+        const nextMatches = [];
+        for (let i = 0; i < winners.length; i += 2) {
+          nextMatches.push({ home: winners[i], away: winners[i+1], hg: null, ag: null, winner: null });
+        }
+        const names = { 4: "Quarter-Finals", 2: "Semi-Finals", 1: "Final" };
+        state.cup = { roundName: names[nextMatches.length] || "Next Round", matches: nextMatches, winner: null };
+        showToast(`Advanced to ${state.cup.roundName}!`);
+      }
+      saveGame(true);
+      renderAll();
+    }
+
+    function renderStats() {
+      const list = getAllClubs().flatMap(c => c.players.map(p => ({ p, club: c.name })))
+        .sort((a, b) => b.p.goals - a.p.goals || b.p.assists - a.p.assists)
+        .slice(0, 15);
+      document.getElementById("stats-scorers-tbody").innerHTML = list.map((x, i) => `
+        <tr>
+          <td class="center" style="font-weight:800;">${i + 1}</td>
+          <td style="font-weight:600;">${x.p.name}</td>
+          <td style="color:var(--text-muted);">${x.club}</td>
+          <td class="center"><span class="pos-tag pos-${x.p.pos}">${x.p.pos}</span></td>
+          <td class="center" style="font-weight:900; color:var(--accent);">${x.p.goals}</td>
+          <td class="center">${x.p.assists}</td>
+        </tr>`).join("");
     }
 
     function renderStandings() {
@@ -877,40 +1098,55 @@
     function simMatch(hc, ac) {
       const diff = (getAvgXI(hc) + 1.2) - getAvgXI(ac);
       let hg = 0, ag = 0;
+      const hSt = hc.players.filter(p => p.starter);
+      const aSt = ac.players.filter(p => p.starter);
       for (let i = 0; i < 90; i++) {
-        if (Math.random() < clamp(0.015 + diff * 0.0008, 0.005, 0.03)) { hg++; const s = hc.players.filter(p => p.starter)[randInt(0,10)]; if (s) s.goals++; }
-        if (Math.random() < clamp(0.013 - diff * 0.0008, 0.005, 0.028)) { ag++; const s = ac.players.filter(p => p.starter)[randInt(0,10)]; if (s) s.goals++; }
+        if (Math.random() < clamp(0.015 + diff * 0.0008, 0.005, 0.03)) {
+          hg++;
+          const s = hSt[randInt(0, hSt.length - 1)]; if (s) s.goals++;
+          const ast = hSt[randInt(0, hSt.length - 1)]; if (ast && ast !== s) ast.assists++;
+        }
+        if (Math.random() < clamp(0.013 - diff * 0.0008, 0.005, 0.028)) {
+          ag++;
+          const s = aSt[randInt(0, aSt.length - 1)]; if (s) s.goals++;
+          const ast = aSt[randInt(0, aSt.length - 1)]; if (ast && ast !== s) ast.assists++;
+        }
       }
       hc.stats.p++; ac.stats.p++; hc.stats.gf += hg; hc.stats.ga += ag; ac.stats.gf += ag; ac.stats.ga += hg;
       if (hg > ag) { hc.stats.w++; hc.stats.pts += 3; ac.stats.l++; }
       else if (hg < ag) { ac.stats.w++; ac.stats.pts += 3; hc.stats.l++; }
       else { hc.stats.d++; ac.stats.d++; hc.stats.pts++; ac.stats.pts++; }
+
+      // Finances for user club
+      if (hc.id === state.userClubId) {
+        const ticketRev = Math.round(((hc.capacity || 15000) / 50000) * 10) / 10;
+        const wageBill = Math.round(hc.players.reduce((s, p) => s + (p.ovr * 0.002), 0) * 10) / 10;
+        hc.budget = Math.max(0, Math.round((hc.budget + ticketRev - wageBill) * 10) / 10);
+      } else if (ac.id === state.userClubId) {
+        const wageBill = Math.round(ac.players.reduce((s, p) => s + (p.ovr * 0.002), 0) * 10) / 10;
+        ac.budget = Math.max(0, Math.round((ac.budget - wageBill) * 10) / 10);
+      }
       return { hg, ag };
     }
 
     function playMatchday() {
-      const userDiv = getUserDivision();
       const d1Round = state.div1Fixtures[state.currentRound];
       const d2Round = state.div2Fixtures[state.currentRound];
       const feed = document.getElementById("match-feed");
       feed.innerHTML = "";
 
-      if (d1Round) d1Round.forEach(m => {
-        const hc = getClubById(m.home), ac = getClubById(m.away);
-        const res = simMatch(hc, ac);
-        if (m.home === state.userClubId || m.away === state.userClubId) {
-          document.getElementById("scoreboard").textContent = `${res.hg} - ${res.ag}`;
-          feed.innerHTML = `<div class="feed-item goal"><span class="feed-min">FT</span><span><strong>${hc.name} ${res.hg} - ${res.ag} ${ac.name}</strong></span></div>`;
-        }
-      });
-      if (d2Round) d2Round.forEach(m => {
-        const hc = getClubById(m.home), ac = getClubById(m.away);
-        const res = simMatch(hc, ac);
-        if (m.home === state.userClubId || m.away === state.userClubId) {
-          document.getElementById("scoreboard").textContent = `${res.hg} - ${res.ag}`;
-          feed.innerHTML = `<div class="feed-item goal"><span class="feed-min">FT</span><span><strong>${hc.name} ${res.hg} - ${res.ag} ${ac.name}</strong></span></div>`;
-        }
-      });
+      const runRound = r => {
+        if (!r) return;
+        r.forEach(m => {
+          const hc = getClubById(m.home), ac = getClubById(m.away);
+          const res = simMatch(hc, ac);
+          if (m.home === state.userClubId || m.away === state.userClubId) {
+            document.getElementById("scoreboard").textContent = `${res.hg} - ${res.ag}`;
+            feed.innerHTML = `<div class="feed-item goal"><span class="feed-min">FT</span><span><strong>${hc.name} ${res.hg} - ${res.ag} ${ac.name}</strong></span></div>`;
+          }
+        });
+      };
+      runRound(d1Round); runRound(d2Round);
 
       state.currentRound++;
       saveGame(true);
@@ -932,13 +1168,14 @@
 
       getAllClubs().forEach(c => {
         c.stats = { p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0 };
-        c.players.forEach(p => { p.goals = 0; p.fitness = 100; });
+        c.players.forEach(p => { p.goals = 0; p.assists = 0; p.fitness = 100; });
       });
 
       state.season++;
       state.currentRound = 0;
       state.div1Fixtures = generateSchedule(state.div1Clubs);
       state.div2Fixtures = generateSchedule(state.div2Clubs);
+      initCup();
       state.inbox.unshift({
         title: `Season ${state.season} — Promotion & Relegation Complete`,
         body: `Promoted to ${cfg.div1.name}: ${promoted.map(c => c.name).join(", ")}.\nRelegated to ${cfg.div2.name}: ${relegated.map(c => c.name).join(", ")}.`
@@ -973,16 +1210,21 @@
       if (!raw) return;
       const d = JSON.parse(raw);
       state = d.state; nextUid = d.nextUid || 2000;
+      selectedCountryKey = state.countryKey;
       viewingStandingsDiv = getUserDivision();
       showScreen("game"); renderAll();
     };
     document.getElementById("manager-form").onsubmit = e => {
       e.preventDefault();
+      const nat = document.getElementById("mgr-nationality").value;
       state.manager = {
         name: document.getElementById("mgr-name").value,
-        nationality: document.getElementById("mgr-nationality").value,
+        nationality: nat,
         age: Number(document.getElementById("mgr-age").value)
       };
+      selectedCountryKey = COUNTRIES[nat] ? nat : "PT";
+      state.countryKey = selectedCountryKey;
+      selectedDivFilter = 1;
       state.div1Clubs = buildLeagueClubs(selectedCountryKey, 1);
       state.div2Clubs = buildLeagueClubs(selectedCountryKey, 2);
       renderSelectionScreen();
@@ -997,12 +1239,13 @@
     document.getElementById("btn-close-import").onclick = () => document.getElementById("import-modal").classList.add("hidden");
     document.getElementById("btn-clear-real").onclick = () => {
       Object.keys(COUNTRIES).forEach(k => localStorage.removeItem(REAL_DATA_PREFIX + k));
-      renderImportList(); updateImportSummary(); showToast("Cleared all imported data");
+      renderImportList(); updateImportSummary(); showToast("Cleared all imported API data");
     };
 
     document.getElementById("btn-view-div1").onclick = () => { viewingStandingsDiv = 1; renderStandings(); };
     document.getElementById("btn-view-div2").onclick = () => { viewingStandingsDiv = 2; renderStandings(); };
     document.getElementById("btn-play-round").onclick = playMatchday;
+    document.getElementById("btn-play-cup").onclick = playCupRound;
     document.getElementById("btn-new-season").onclick = startNextSeason;
     document.getElementById("btn-save-game").onclick = () => saveGame(false);
     document.getElementById("btn-open-menu").onclick = () => showScreen("intro");
