@@ -17,6 +17,7 @@
       --accent-soft: rgba(16, 185, 129, 0.15);
       --warn: #f59e0b;
       --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.14);
       --info: #38bdf8;
       --radius: 14px;
     }
@@ -42,10 +43,10 @@
       cursor: pointer;
       border: none;
       outline: none;
-      transition: transform 0.08s ease, background-color 0.2s ease, opacity 0.2s ease;
+      transition: transform 0.08s ease, background-color 0.2s ease, opacity 0.2s ease, border-color 0.2s ease;
     }
 
-    button:active {
+    button:active:not(:disabled) {
       transform: scale(0.98);
     }
 
@@ -53,6 +54,10 @@
       max-width: 980px;
       margin: 0 auto;
       padding: 16px;
+    }
+
+    .hidden {
+      display: none !important;
     }
 
     /* Header */
@@ -92,6 +97,13 @@
       box-shadow: 0 0 12px var(--accent);
     }
 
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
     .club-pill {
       display: flex;
       align-items: center;
@@ -109,26 +121,296 @@
       font-weight: 800;
     }
 
-    /* Screens */
-    .hidden {
-      display: none !important;
+    .nav-mini-btn {
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .nav-mini-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* Intro / Title Screen */
+    .intro-wrap {
+      min-height: calc(100vh - 80px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 12px;
+    }
+
+    .intro-card {
+      width: 100%;
+      max-width: 460px;
+      background: linear-gradient(180deg, #16202b 0%, #10161e 100%);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 36px 26px 28px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    .intro-emblem {
+      width: 68px;
+      height: 68px;
+      margin: 0 auto 18px;
+      border-radius: 18px;
+      background: var(--accent-soft);
+      border: 2px solid var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      font-weight: 900;
+      color: var(--accent);
+      letter-spacing: 1px;
+      box-shadow: 0 0 28px rgba(16, 185, 129, 0.2);
+    }
+
+    .intro-card h1 {
+      font-size: 2.1rem;
+      font-weight: 900;
+      letter-spacing: -0.5px;
+      margin-bottom: 6px;
+    }
+
+    .intro-sub {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      margin-bottom: 28px;
+    }
+
+    .intro-menu {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .menu-btn {
+      width: 100%;
+      padding: 16px 20px;
+      border-radius: 12px;
+      font-size: 1.02rem;
+      font-weight: 800;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+    }
+
+    .menu-btn.primary {
+      background: var(--accent);
+      color: #062118;
+      box-shadow: 0 6px 20px rgba(16, 185, 129, 0.25);
+    }
+
+    .menu-btn.primary:hover {
+      background: #34d399;
+    }
+
+    .menu-btn.secondary {
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+    }
+
+    .menu-btn.secondary:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: #202c39;
+    }
+
+    .menu-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .menu-btn small {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .intro-version {
+      margin-top: 22px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      letter-spacing: 0.5px;
+    }
+
+    /* Options Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 12, 0.75);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .modal-header h2 {
+      font-size: 1.25rem;
+      font-weight: 800;
+    }
+
+    .close-btn {
+      background: var(--bg-elevated);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .option-group {
+      margin-bottom: 18px;
+    }
+
+    .option-label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      margin-bottom: 8px;
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      padding: 4px;
+      border-radius: 10px;
+    }
+
+    .seg-btn {
+      background: transparent;
+      color: var(--text-muted);
+      padding: 10px 6px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .seg-btn.active {
+      background: var(--accent);
+      color: #062118;
+    }
+
+    .toggle-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      padding: 12px 14px;
+      border-radius: 10px;
+    }
+
+    .toggle-row span {
+      font-weight: 600;
+      font-size: 0.92rem;
+    }
+
+    .switch-btn {
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      min-width: 64px;
+    }
+
+    .switch-btn.on {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+    }
+
+    .switch-btn.off {
+      background: var(--bg-main);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .danger-btn {
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    .danger-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #101822;
+      border: 1px solid var(--accent);
+      color: var(--text-main);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      z-index: 200;
     }
 
     /* Selection Screen */
     .hero {
       text-align: center;
-      padding: 28px 16px 24px;
+      padding: 20px 16px 20px;
     }
 
     .hero h1 {
-      font-size: 1.9rem;
+      font-size: 1.8rem;
       font-weight: 800;
       margin-bottom: 8px;
     }
 
     .hero p {
       color: var(--text-muted);
-      font-size: 1rem;
+      font-size: 0.98rem;
     }
 
     .clubs-grid {
@@ -248,7 +530,7 @@
       color: var(--warn);
     }
 
-    /* Squad Table */
+    /* Squad & Standings Tables */
     .table-wrap {
       overflow-x: auto;
     }
@@ -515,22 +797,44 @@
 </head>
 <body>
 
-  <header class="topbar">
+  <header id="topbar" class="topbar hidden">
     <div class="topbar-inner">
       <div class="brand">
         <span class="brand-dot"></span>
         <span>Classic Manager</span>
       </div>
-      <div id="header-club" class="club-pill hidden">
-        <span id="header-club-name">—</span>
-        <span class="ovr">OVR <span id="header-club-ovr">--</span></span>
+      <div class="topbar-actions">
+        <div id="header-club" class="club-pill hidden">
+          <span id="header-club-name">—</span>
+          <span class="ovr">OVR <span id="header-club-ovr">--</span></span>
+        </div>
+        <button id="btn-save-game" class="nav-mini-btn hidden">Save</button>
+        <button id="btn-open-menu" class="nav-mini-btn">Menu</button>
       </div>
     </div>
   </header>
 
   <main class="container">
+    <!-- Intro / Title Screen -->
+    <section id="screen-intro" class="intro-wrap">
+      <div class="intro-card">
+        <div class="intro-emblem">CM</div>
+        <h1>Classic Manager</h1>
+        <p class="intro-sub">Build your starting XI. Conquer the league.</p>
+        <div class="intro-menu">
+          <button id="btn-new-game" class="menu-btn primary">New Game</button>
+          <button id="btn-load-game" class="menu-btn secondary" disabled>
+            <span>Load Game</span>
+            <small id="load-game-info">No saved game found</small>
+          </button>
+          <button id="btn-options" class="menu-btn secondary">Options</button>
+        </div>
+        <div class="intro-version">v0.2 • Offline Browser Edition</div>
+      </div>
+    </section>
+
     <!-- Club Selection Screen -->
-    <section id="screen-select">
+    <section id="screen-select" class="hidden">
       <div class="hero">
         <h1>Choose Your Club</h1>
         <p>Take charge, pick your starting XI, and fight for the National League title.</p>
@@ -661,7 +965,50 @@
     </section>
   </main>
 
+  <!-- Options Modal -->
+  <div id="options-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>Options</h2>
+        <button id="btn-close-options" class="close-btn">×</button>
+      </div>
+
+      <div class="option-group">
+        <span class="option-label">Match Simulation Speed</span>
+        <div class="segmented" id="speed-selector">
+          <button class="seg-btn" data-speed="fast">Fast</button>
+          <button class="seg-btn active" data-speed="normal">Normal</button>
+          <button class="seg-btn" data-speed="slow">Slow</button>
+        </div>
+      </div>
+
+      <div class="option-group">
+        <span class="option-label">Save Preferences</span>
+        <div class="toggle-row">
+          <span>Auto-Save after each matchday</span>
+          <button id="btn-toggle-autosave" class="switch-btn on">ON</button>
+        </div>
+      </div>
+
+      <div class="option-group" style="margin-bottom: 0;">
+        <span class="option-label">Data Management</span>
+        <button id="btn-delete-save" class="danger-btn">Delete Saved Game</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden">Saved!</div>
+
   <script>
+    const SAVE_KEY = "classic_manager_save_v1";
+    const OPTIONS_KEY = "classic_manager_options_v1";
+
+    const SPEED_MS = {
+      fast: 30,    // ~2.7s per match
+      normal: 55,  // ~5s per match
+      slow: 100    // ~9s per match
+    };
+
     const FIRST_NAMES = [
       "Diogo", "Tiago", "Ruben", "Tomas", "Goncalo", "Afonso", "Andre", "Pedro",
       "Miguel", "Joao", "Rafael", "Duarte", "Bernardo", "Fabio", "Vasco", "Bruno",
@@ -694,6 +1041,8 @@
       "FWD", "FWD", "FWD"
     ];
 
+    let options = loadOptions();
+
     let state = {
       clubs: [],
       userClubId: null,
@@ -703,6 +1052,153 @@
       roundCompleted: false,
       lastOtherResults: []
     };
+
+    let toastTimer = null;
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add("hidden"), 2200);
+    }
+
+    function loadOptions() {
+      try {
+        const raw = localStorage.getItem(OPTIONS_KEY);
+        if (raw) return { speed: "normal", autoSave: true, ...JSON.parse(raw) };
+      } catch (e) {}
+      return { speed: "normal", autoSave: true };
+    }
+
+    function saveOptions() {
+      try {
+        localStorage.setItem(OPTIONS_KEY, JSON.stringify(options));
+      } catch (e) {}
+    }
+
+    function saveGame(silent = false) {
+      if (state.userClubId === null) return;
+      try {
+        const payload = {
+          clubs: state.clubs,
+          userClubId: state.userClubId,
+          fixtures: state.fixtures,
+          currentRound: state.currentRound,
+          savedAt: new Date().toISOString()
+        };
+        localStorage.setItem(SAVE_KEY, JSON.stringify(payload));
+        refreshIntroSaveInfo();
+        if (!silent) showToast("Game saved!");
+      } catch (e) {
+        if (!silent) showToast("Could not save game");
+      }
+    }
+
+    function readSaveData() {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function loadGameFromStorage() {
+      const data = readSaveData();
+      if (!data) return;
+
+      state.clubs = data.clubs;
+      state.userClubId = data.userClubId;
+      state.fixtures = data.fixtures;
+      state.currentRound = data.currentRound;
+      state.isSimulating = false;
+      state.roundCompleted = false;
+
+      showScreen("game");
+      renderHeader();
+      renderSquad();
+      renderStandings();
+      renderNextMatch();
+      showToast("Game loaded!");
+    }
+
+    function deleteSavedGame() {
+      try {
+        localStorage.removeItem(SAVE_KEY);
+      } catch (e) {}
+      refreshIntroSaveInfo();
+      showToast("Saved game deleted");
+    }
+
+    function refreshIntroSaveInfo() {
+      const data = readSaveData();
+      const loadBtn = document.getElementById("btn-load-game");
+      const infoEl = document.getElementById("load-game-info");
+      const delBtn = document.getElementById("btn-delete-save");
+
+      if (data && data.clubs && data.userClubId !== null) {
+        const club = data.clubs.find(c => c.id === data.userClubId);
+        const total = data.fixtures ? data.fixtures.length : 14;
+        loadBtn.disabled = false;
+        delBtn.disabled = false;
+        infoEl.textContent = club
+          ? `${club.name} • Matchday ${data.currentRound}/${total}`
+          : "Saved game available";
+      } else {
+        loadBtn.disabled = true;
+        delBtn.disabled = true;
+        infoEl.textContent = "No saved game found";
+      }
+    }
+
+    function showScreen(name) {
+      const intro = document.getElementById("screen-intro");
+      const select = document.getElementById("screen-select");
+      const game = document.getElementById("screen-game");
+      const topbar = document.getElementById("topbar");
+      const headerClub = document.getElementById("header-club");
+      const saveBtn = document.getElementById("btn-save-game");
+
+      intro.classList.add("hidden");
+      select.classList.add("hidden");
+      game.classList.add("hidden");
+
+      if (name === "intro") {
+        intro.classList.remove("hidden");
+        topbar.classList.add("hidden");
+        refreshIntroSaveInfo();
+      } else if (name === "select") {
+        select.classList.remove("hidden");
+        topbar.classList.remove("hidden");
+        headerClub.classList.add("hidden");
+        saveBtn.classList.add("hidden");
+      } else if (name === "game") {
+        game.classList.remove("hidden");
+        topbar.classList.remove("hidden");
+        headerClub.classList.remove("hidden");
+        saveBtn.classList.remove("hidden");
+      }
+    }
+
+    function openOptionsModal() {
+      syncOptionsUI();
+      document.getElementById("options-modal").classList.remove("hidden");
+    }
+
+    function closeOptionsModal() {
+      document.getElementById("options-modal").classList.add("hidden");
+    }
+
+    function syncOptionsUI() {
+      document.querySelectorAll("#speed-selector .seg-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.speed === options.speed);
+      });
+      const autoBtn = document.getElementById("btn-toggle-autosave");
+      autoBtn.textContent = options.autoSave ? "ON" : "OFF";
+      autoBtn.className = `switch-btn ${options.autoSave ? "on" : "off"}`;
+      refreshIntroSaveInfo();
+    }
 
     function randInt(min, max) {
       return Math.floor(Math.random() * (max - min + 1)) + min;
@@ -824,7 +1320,7 @@
     }
 
     function simulateInstantMatch(homeClub, awayClub) {
-      const homeOvr = getClubAverageXI(homeClub) + 1.5; // slight home advantage
+      const homeOvr = getClubAverageXI(homeClub) + 1.5;
       const awayOvr = getClubAverageXI(awayClub);
       let hg = 0;
       let ag = 0;
@@ -844,7 +1340,6 @@
       return { home: homeClub.id, away: awayClub.id, hg, ag };
     }
 
-    // UI Rendering
     function renderClubSelection() {
       const grid = document.getElementById("clubs-grid");
       grid.innerHTML = "";
@@ -873,10 +1368,9 @@
       state.isSimulating = false;
       state.lastOtherResults = [];
 
-      document.getElementById("screen-select").classList.add("hidden");
-      document.getElementById("screen-game").classList.remove("hidden");
-      document.getElementById("header-club").classList.remove("hidden");
+      if (options.autoSave) saveGame(true);
 
+      showScreen("game");
       renderHeader();
       renderSquad();
       renderStandings();
@@ -933,9 +1427,7 @@
 
           if (!player.starter) {
             const currentStarters = userClub.players.filter(p => p.starter).length;
-            if (currentStarters >= 11) {
-              return;
-            }
+            if (currentStarters >= 11) return;
           }
           player.starter = !player.starter;
           renderSquad();
@@ -1100,6 +1592,8 @@
       const minEl = document.getElementById("match-minute");
       scoreEl.textContent = "0 - 0";
 
+      const tickMs = SPEED_MS[options.speed] || 55;
+
       const interval = setInterval(() => {
         minute++;
         minEl.textContent = `${minute}'`;
@@ -1158,6 +1652,8 @@
           state.currentRound++;
 
           renderStandings();
+          if (options.autoSave) saveGame(true);
+
           playBtn.classList.add("hidden");
           const nextBtn = document.getElementById("btn-next-round");
           nextBtn.classList.remove("hidden");
@@ -1165,7 +1661,7 @@
             ? "View Final Standings"
             : "Next Matchday";
         }
-      }, 55); // ~5 seconds for 90 minutes
+      }, tickMs);
     }
 
     function advanceToNextRound() {
@@ -1182,12 +1678,50 @@
       state.currentRound = 0;
       state.roundCompleted = false;
       state.isSimulating = false;
+      if (options.autoSave) saveGame(true);
       renderStandings();
       renderNextMatch();
       renderSquad();
     }
 
-    // Tabs Navigation
+    // Event Bindings
+    document.getElementById("btn-new-game").addEventListener("click", () => {
+      state.clubs = createInitialClubs();
+      state.userClubId = null;
+      renderClubSelection();
+      showScreen("select");
+    });
+
+    document.getElementById("btn-load-game").addEventListener("click", loadGameFromStorage);
+    document.getElementById("btn-options").addEventListener("click", openOptionsModal);
+    document.getElementById("btn-close-options").addEventListener("click", closeOptionsModal);
+
+    document.getElementById("options-modal").addEventListener("click", (e) => {
+      if (e.target.id === "options-modal") closeOptionsModal();
+    });
+
+    document.querySelectorAll("#speed-selector .seg-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        options.speed = btn.dataset.speed;
+        saveOptions();
+        syncOptionsUI();
+      });
+    });
+
+    document.getElementById("btn-toggle-autosave").addEventListener("click", () => {
+      options.autoSave = !options.autoSave;
+      saveOptions();
+      syncOptionsUI();
+    });
+
+    document.getElementById("btn-delete-save").addEventListener("click", deleteSavedGame);
+
+    document.getElementById("btn-save-game").addEventListener("click", () => saveGame(false));
+    document.getElementById("btn-open-menu").addEventListener("click", () => {
+      if (state.isSimulating) return;
+      showScreen("intro");
+    });
+
     document.querySelectorAll(".tab-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         const target = btn.dataset.tab;
@@ -1203,9 +1737,7 @@
     document.getElementById("btn-new-season").addEventListener("click", startNewSeason);
 
     // Boot
-    state.clubs = createInitialClubs();
-    renderClubSelection();
+    showScreen("intro");
   </script>
 </body>
 </html>
-
