@@ -151,8 +151,9 @@
     .club-badge {
       width: 44px; height: 44px; border-radius: 12px; background: var(--bg-elevated);
       border: 2px solid var(--border); display: flex; align-items: center; justify-content: center;
-      font-weight: 900; font-size: 0.98rem;
+      font-weight: 900; font-size: 0.98rem; overflow: hidden;
     }
+    .club-badge img { width: 100%; height: 100%; object-fit: contain; padding: 4px; }
     .club-meta { display: flex; justify-content: space-between; color: var(--text-muted); font-size: 0.82rem; }
     .club-meta strong { color: var(--accent); }
 
@@ -550,9 +551,13 @@
             <span>Load Game</span>
             <small id="load-game-info">No saved game found</small>
           </button>
+          <button id="btn-import-real" class="menu-btn secondary">
+            <span>Import Real Data</span>
+            <small id="import-status">Load real clubs, badges &amp; squads</small>
+          </button>
           <button id="btn-options" class="menu-btn secondary">Options</button>
         </div>
-        <div class="intro-version">v1.0 • Full Finances, Ticketing & Marketing • Offline</div>
+        <div class="intro-version">v1.1 • Real Data Importer &amp; Full Finances • Offline Ready</div>
       </div>
     </section>
 
@@ -618,7 +623,7 @@
         <div class="panel">
           <div class="panel-header">
             <div>
-              <div class="panel-title">Squad, Contracts & Tactics</div>
+              <div class="panel-title">Squad, Contracts &amp; Tactics</div>
               <div style="color:var(--text-muted); font-size:0.82rem;">Manage XI selection, renewals, signing bonuses and release clauses.</div>
             </div>
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
@@ -647,7 +652,7 @@
                 </div>
               </div>
               <div style="font-size:0.8rem; color:var(--text-muted); background:var(--bg-elevated); padding:10px 12px; border-radius:10px; border:1px solid var(--border);">
-                Players with <strong style="color:var(--warn);">1y</strong> left are expiring. High <strong>Squad Morale</strong> (from press conferences & results) gives your XI an edge on matchday.
+                Players with <strong style="color:var(--warn);">1y</strong> left are expiring. High <strong>Squad Morale</strong> (from press conferences &amp; results) gives your XI an edge on matchday.
               </div>
             </div>
             <div class="pitch" id="mini-pitch"></div>
@@ -679,8 +684,8 @@
       <div id="tab-club" class="tab-content hidden">
         <div class="panel">
           <div class="panel-header">
-            <div class="panel-title">Club Atmosphere & Relationships</div>
-            <span class="status-badge info">Affected by Press Conferences, Tickets & Marketing</span>
+            <div class="panel-title">Club Atmosphere &amp; Relationships</div>
+            <span class="status-badge info">Affected by Press Conferences, Tickets &amp; Marketing</span>
           </div>
           <div class="meters-grid" id="club-meters-grid"></div>
         </div>
@@ -696,15 +701,15 @@
         <div class="panel">
           <div class="panel-header">
             <div>
-              <div class="panel-title">Club Complex & Facility Expansions</div>
-              <div style="color:var(--text-muted); font-size:0.82rem;">Build permanent upgrades across the Stadium, Training Center, Youth Academy & Club Complex.</div>
+              <div class="panel-title">Club Complex &amp; Facility Expansions</div>
+              <div style="color:var(--text-muted); font-size:0.82rem;">Build permanent upgrades across the Stadium, Training Center, Youth Academy &amp; Club Complex.</div>
             </div>
           </div>
           <div id="expansions-container"></div>
         </div>
 
         <div class="panel">
-          <div class="panel-header"><div class="panel-title">Coaching & Backroom Staff</div></div>
+          <div class="panel-header"><div class="panel-title">Coaching &amp; Backroom Staff</div></div>
           <div id="staff-grid" class="struct-grid"></div>
         </div>
 
@@ -769,8 +774,8 @@
         <div class="panel">
           <div class="panel-header">
             <div>
-              <div class="panel-title">Department Budgets & Marketing</div>
-              <div style="color:var(--text-muted); font-size:0.82rem;">Per-matchday investment paid automatically every round. Marketing boosts Fans & commercial sales.</div>
+              <div class="panel-title">Department Budgets &amp; Marketing</div>
+              <div style="color:var(--text-muted); font-size:0.82rem;">Per-matchday investment paid automatically every round. Marketing boosts Fans &amp; commercial sales.</div>
             </div>
             <span class="status-badge warn" id="dept-total-badge">Total: €0.00M / matchday</span>
           </div>
@@ -779,7 +784,7 @@
 
         <div class="panel">
           <div class="panel-header">
-            <div class="panel-title">Income & Expense Ledger</div>
+            <div class="panel-title">Income &amp; Expense Ledger</div>
             <span class="status-badge info">Latest 40 transactions</span>
           </div>
           <div class="table-wrap">
@@ -979,6 +984,32 @@
     </section>
   </main>
 
+  <!-- Real Data Import Modal -->
+  <div id="import-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>Import Real Football Data</h2>
+        <button id="btn-close-import" class="close-btn">×</button>
+      </div>
+      <p style="font-size:0.86rem; color:var(--text-muted); margin-bottom:14px;">
+        Fetches real club names, badges and squads via <strong>TheSportsDB</strong> and saves them locally so the game stays fast and offline.
+      </p>
+      <div class="field">
+        <label for="import-league-select">Select League</label>
+        <select id="import-league-select">
+          <option value="Portuguese Primeira Liga">Primeira Liga (Portugal)</option>
+          <option value="English Premier League">Premier League (England)</option>
+          <option value="Spanish La Liga">La Liga (Spain)</option>
+          <option value="Italian Serie A">Serie A (Italy)</option>
+          <option value="German Bundesliga">Bundesliga (Germany)</option>
+        </select>
+      </div>
+      <button id="btn-run-import" class="primary-btn" style="max-width:100%;">Download &amp; Save League</button>
+      <div id="import-feedback" class="contract-feedback hidden"></div>
+      <button id="btn-clear-real-data" class="danger-btn" style="margin-top:12px;">Revert to Default Fictional Clubs</button>
+    </div>
+  </div>
+
   <!-- Inbox Message Reader Modal -->
   <div id="inbox-modal" class="modal-backdrop hidden">
     <div class="modal-card">
@@ -1114,6 +1145,7 @@
   <script>
     const SAVE_KEY = "classic_manager_save_v10";
     const OPTIONS_KEY = "classic_manager_options_v1";
+    const REAL_DATA_KEY = "classic_manager_real_data_v1";
     const SPEED_MS = { fast: 30, normal: 60, slow: 110 };
 
     const TACTIC_MODS = {
@@ -1308,6 +1340,13 @@
     function formatMoney(m) { return `€${Number(m).toFixed(2).replace(/\.00$/, ".0")}M`; }
     function upgradeCost(baseCost, level) { return Math.round(baseCost * Math.pow(1.65, level - 1) * 10) / 10; }
     function hasExpansion(club, id) { return club && Array.isArray(club.expansions) && club.expansions.includes(id); }
+
+    function renderBadgeContent(club) {
+      if (club.badgeUrl) {
+        return `<img src="${club.badgeUrl}" alt="${club.code}">`;
+      }
+      return club.code;
+    }
 
     /* Ticket & Capacity Projections */
     function getZoneCapacity(club, zoneMeta) {
@@ -1519,7 +1558,7 @@
       state.currentDate = data.currentDate || `${2025 + state.season}-08-01`;
       state.fixtures = data.fixtures;
       state.matchDates = data.matchDates || generateMatchDates(state.fixtures.length, 2025 + state.season);
-      state.clubs = (data.clubs || []).map(c => ({ expansions: [], ...c }));
+      state.clubs = (data.clubs || []).map(c => ({ expansions: [], badgeUrl: "", ...c }));
       state.freeAgents = data.freeAgents || [];
       state.userClubId = data.userClubId;
       state.tactic = data.tactic || "balanced";
@@ -1632,10 +1671,170 @@
       return ["GK", "DEF", "DEF", "MID", "MID", "FWD", "FWD", "FWD"].map(pos => createPlayer(pos, 71));
     }
 
+    function loadRealDataCache() {
+      try {
+        const raw = localStorage.getItem(REAL_DATA_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) { return null; }
+    }
+
+    function updateImportStatusLabel() {
+      const cached = loadRealDataCache();
+      const el = document.getElementById("import-status");
+      if (!el) return;
+      if (cached && cached.clubs && cached.clubs.length) {
+        el.textContent = `Loaded: ${cached.league} (${cached.clubs.length} clubs)`;
+      } else {
+        el.textContent = "Load real clubs, badges & squads";
+      }
+    }
+
+    function mapPosition(strPos) {
+      const s = (strPos || "").toLowerCase();
+      if (s.includes("goalkeeper")) return "GK";
+      if (s.includes("back") || s.includes("defend")) return "DEF";
+      if (s.includes("midfield") || s.includes("wing")) return "MID";
+      return "FWD";
+    }
+
+    function calcAgeFromDob(dob) {
+      if (!dob) return randInt(20, 30);
+      const birth = new Date(dob);
+      if (isNaN(birth)) return randInt(20, 30);
+      const diff = Date.now() - birth.getTime();
+      return clamp(Math.floor(diff / (1000 * 60 * 60 * 24 * 365.25)), 17, 38);
+    }
+
+    async function importLeagueFromAPI(leagueName) {
+      const fb = document.getElementById("import-feedback");
+      const btn = document.getElementById("btn-run-import");
+      btn.disabled = true;
+      fb.className = "contract-feedback good";
+      fb.textContent = `Fetching teams for ${leagueName}...`;
+      fb.classList.remove("hidden");
+
+      try {
+        const teamsUrl = `https://www.thesportsdb.com/api/v1/json/3/search_all_teams.php?l=${encodeURIComponent(leagueName)}`;
+        const teamsRes = await fetch(teamsUrl);
+        if (!teamsRes.ok) throw new Error("Failed to fetch teams");
+        const teamsData = await teamsRes.json();
+
+        if (!teamsData.teams || teamsData.teams.length < 8) {
+          throw new Error("Not enough clubs returned by API.");
+        }
+
+        const selectedTeams = teamsData.teams.slice(0, 8);
+        const importedClubs = [];
+
+        for (let i = 0; i < selectedTeams.length; i++) {
+          const t = selectedTeams[i];
+          fb.textContent = `Loading squad (${i + 1}/${selectedTeams.length}): ${t.strTeam}...`;
+
+          const players = [];
+          try {
+            const pUrl = `https://www.thesportsdb.com/api/v1/json/3/lookup_all_players.php?id=${t.idTeam}`;
+            const pRes = await fetch(pUrl);
+            if (pRes.ok) {
+              const pData = await pRes.json();
+              if (pData.player && Array.isArray(pData.player)) {
+                pData.player.slice(0, 14).forEach(pl => {
+                  players.push({
+                    name: pl.strPlayer,
+                    pos: mapPosition(pl.strPosition),
+                    age: calcAgeFromDob(pl.dateBorn)
+                  });
+                });
+              }
+            }
+          } catch (e) {}
+
+          const baseOvr = clamp(78 - i * 2 + randInt(-2, 2), 63, 82);
+          const colors = ["#10b981", "#38bdf8", "#f59e0b", "#22c55e", "#a78bfa", "#2dd4bf", "#60a5fa", "#fb923c"];
+
+          importedClubs.push({
+            id: i,
+            name: t.strTeam,
+            code: (t.strTeamShort || t.strTeam.slice(0, 3)).toUpperCase(),
+            color: colors[i % colors.length],
+            badgeUrl: t.strBadge || t.strTeamBadge || "",
+            baseOvr,
+            budget: Math.max(12, 38 - i * 3),
+            wageBudget: Math.max(110, 260 - i * 18),
+            realPlayers: players
+          });
+        }
+
+        localStorage.setItem(REAL_DATA_KEY, JSON.stringify({
+          league: leagueName,
+          importedAt: new Date().toISOString(),
+          clubs: importedClubs
+        }));
+
+        updateImportStatusLabel();
+        fb.textContent = `Success! ${importedClubs.length} clubs saved. Start a New Game to use them!`;
+        showToast(`Imported ${leagueName}!`);
+      } catch (err) {
+        fb.className = "contract-feedback bad";
+        fb.textContent = `Error: ${err.message}. Check your internet connection and try again.`;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
     function createInitialClubs() {
+      const cached = loadRealDataCache();
+      if (cached && cached.clubs && cached.clubs.length >= 8) {
+        return cached.clubs.map(tpl => {
+          let players = [];
+          if (tpl.realPlayers && tpl.realPlayers.length >= 11) {
+            players = tpl.realPlayers.map(rp => {
+              const p = createPlayer(rp.pos, tpl.baseOvr);
+              p.name = rp.name;
+              p.age = rp.age;
+              p.wage = calcDesiredWage(p.ovr, p.age);
+              return p;
+            });
+          } else {
+            players = generatePlayersForClub(tpl.baseOvr);
+          }
+
+          const needs = { GK: 1, DEF: 4, MID: 3, FWD: 3 };
+          const counts = { GK: 0, DEF: 0, MID: 0, FWD: 0 };
+          players.forEach(p => {
+            if (counts[p.pos] < needs[p.pos]) { p.starter = true; counts[p.pos]++; }
+            p.role = inferRole(p.ovr, p.starter);
+          });
+          while (players.filter(p => p.starter).length < 11) {
+            const sub = players.find(p => !p.starter);
+            if (!sub) break;
+            sub.starter = true;
+          }
+
+          const club = {
+            id: tpl.id,
+            name: tpl.name,
+            code: tpl.code,
+            color: tpl.color,
+            badgeUrl: tpl.badgeUrl || "",
+            baseOvr: tpl.baseOvr,
+            budget: tpl.budget,
+            wageBudget: tpl.wageBudget,
+            infra: { stadium: 1, training: 1, academy: 1 },
+            expansions: [],
+            staff: { assistant: 1, physio: 1, scout: 1 },
+            players,
+            youth: [],
+            stats: { p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0 }
+          };
+          club.youth = generateYouthIntake(club);
+          return club;
+        });
+      }
+
       return CLUB_TEMPLATES.map(tpl => {
         const club = {
           ...tpl,
+          badgeUrl: "",
           infra: { stadium: 1, training: 1, academy: 1 },
           expansions: [],
           staff: { assistant: 1, physio: 1, scout: 1 },
@@ -1706,7 +1905,7 @@
 
       if (name === "intro") {
         document.getElementById("screen-intro").classList.remove("hidden");
-        topbar.classList.add("hidden"); refreshIntroSaveInfo();
+        topbar.classList.add("hidden"); refreshIntroSaveInfo(); updateImportStatusLabel();
       } else if (name === "profile") {
         document.getElementById("screen-profile").classList.remove("hidden");
         topbar.classList.remove("hidden");
@@ -1781,7 +1980,6 @@
         <div class="kpi-card"><div class="kpi-label">Net Cashflow</div><div class="kpi-val" style="color:${net >= 0 ? "var(--accent)" : "var(--danger)"};">${net >= 0 ? "+" : ""}${formatMoney(net)}</div></div>
       `;
 
-      // Ticket Zones
       const homeEst = getEstimatedHomeGateRevenue(club);
       document.getElementById("fin-home-est-badge").textContent = `Est. Home Gate: ${formatMoney(homeEst)}`;
       document.getElementById("ticket-zones-grid").innerHTML = TICKET_ZONES_META.map(z => {
@@ -1815,7 +2013,6 @@
         };
       });
 
-      // Season Tickets
       const stEst = getEstimatedSeasonTicketSales(club);
       const stBadge = document.getElementById("st-status-badge");
       stBadge.textContent = fin.seasonTicketsSold ? `Sold (${fin.seasonTicketsCount.toLocaleString()})` : "Open";
@@ -1859,7 +2056,6 @@
         };
       }
 
-      // Departments & Marketing
       const deptTotal = Object.values(fin.departments).reduce((a, b) => a + b, 0);
       document.getElementById("dept-total-badge").textContent = `Total: €${deptTotal.toFixed(2)}M / matchday`;
       document.getElementById("departments-grid").innerHTML = DEPT_META.map(d => {
@@ -1885,7 +2081,6 @@
         };
       });
 
-      // Ledger
       const lBody = document.getElementById("ledger-tbody");
       lBody.innerHTML = fin.ledger.length
         ? fin.ledger.map(item => `
@@ -2564,8 +2759,8 @@
       const matchDateStr = state.matchDates[displayRound] ? ` • ${formatDateNice(state.matchDates[displayRound])}` : "";
       liveMatch.homeClubId = hc.id; liveMatch.awayClubId = ac.id;
       document.getElementById("match-round-label").textContent = `Matchday ${displayRound + 1} of ${state.fixtures.length}${matchDateStr}`;
-      const hb = document.getElementById("home-badge"); hb.textContent = hc.code; hb.style.borderColor = hc.color; hb.style.color = hc.color;
-      const ab = document.getElementById("away-badge"); ab.textContent = ac.code; ab.style.borderColor = ac.color; ab.style.color = ac.color;
+      const hb = document.getElementById("home-badge"); hb.innerHTML = renderBadgeContent(hc); hb.style.borderColor = hc.color; hb.style.color = hc.color;
+      const ab = document.getElementById("away-badge"); ab.innerHTML = renderBadgeContent(ac); ab.style.borderColor = ac.color; ab.style.color = ac.color;
       document.getElementById("home-name").textContent = hc.name; document.getElementById("away-name").textContent = ac.name;
       updateMatchRatingsUI();
 
@@ -2650,11 +2845,9 @@
           logFinance("Commercial", `Megastore & matchday sponsors vs ${oppName}`, commBonus + mktBonus, true);
         }
       }
-      // Wages (2 weeks per matchday)
       const wageCost = Math.round(((getClubTotalWages(userClub) * 2) / 1000) * 100) / 100;
       logFinance("Wages", `Squad payroll (MD ${state.currentRound + 1})`, -wageCost, true);
 
-      // Department investments
       const deptCost = Math.round(Object.values(state.finances.departments).reduce((a, b) => a + b, 0) * 100) / 100;
       if (deptCost > 0) logFinance("Departments", `Club departments & marketing (MD ${state.currentRound + 1})`, -deptCost, true);
 
@@ -2792,7 +2985,6 @@
       const startYear = 2025 + state.season;
       state.currentDate = `${startYear}-08-01`;
 
-      // Reset season financials
       state.finances.seasonIncome = 0;
       state.finances.seasonExpense = 0;
       state.finances.seasonTicketsSold = false;
@@ -2837,7 +3029,7 @@
       const grid = document.getElementById("clubs-grid"); grid.innerHTML = "";
       state.clubs.forEach(c => {
         const btn = document.createElement("button"); btn.className = "club-card";
-        btn.innerHTML = `<div class="club-badge" style="border-color:${c.color}; color:${c.color};">${c.code}</div><h3>${c.name}</h3>
+        btn.innerHTML = `<div class="club-badge" style="border-color:${c.color}; color:${c.color};">${renderBadgeContent(c)}</div><h3>${c.name}</h3>
           <div class="club-meta"><span>XI Rating</span><strong>${getClubAverageXI(c).toFixed(1)} OVR</strong></div>
           <div class="club-meta"><span>Transfer Budget</span><strong>${formatMoney(c.budget)}</strong></div>
           <div class="club-meta"><span>Wage Budget</span><strong>€${c.wageBudget}k/w</strong></div>`;
@@ -2872,6 +3064,28 @@
     document.getElementById("btn-post-press").onclick = () => { if (!state.postPressDone) openPressConference("post"); };
     document.getElementById("btn-close-press").onclick = () => document.getElementById("press-modal").classList.add("hidden");
     document.getElementById("btn-close-inbox-modal").onclick = () => document.getElementById("inbox-modal").classList.add("hidden");
+
+    // Import Modal Bindings
+    document.getElementById("btn-import-real").onclick = () => {
+      document.getElementById("import-feedback").classList.add("hidden");
+      document.getElementById("import-modal").classList.remove("hidden");
+    };
+    document.getElementById("btn-close-import").onclick = () => {
+      document.getElementById("import-modal").classList.add("hidden");
+    };
+    document.getElementById("btn-run-import").onclick = () => {
+      const league = document.getElementById("import-league-select").value;
+      importLeagueFromAPI(league);
+    };
+    document.getElementById("btn-clear-real-data").onclick = () => {
+      localStorage.removeItem(REAL_DATA_KEY);
+      updateImportStatusLabel();
+      const fb = document.getElementById("import-feedback");
+      fb.className = "contract-feedback good";
+      fb.textContent = "Reverted to default fictional clubs.";
+      fb.classList.remove("hidden");
+      showToast("Real data cleared");
+    };
 
     document.getElementById("btn-options").onclick = () => {
       document.querySelectorAll("#speed-selector .seg-btn").forEach(b => b.classList.toggle("active", b.dataset.speed === options.speed));
