@@ -158,14 +158,14 @@
 
     /* Navigation Tabs */
     .tabs {
-      display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px;
+      display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px;
       background: var(--bg-card); border: 1px solid var(--border);
       padding: 6px; border-radius: var(--radius); margin-bottom: 16px;
       overflow-x: auto;
     }
     .tab-btn {
       background: transparent; color: var(--text-muted); padding: 11px 6px;
-      border-radius: 10px; font-size: 0.8rem; font-weight: 700; white-space: nowrap;
+      border-radius: 10px; font-size: 0.78rem; font-weight: 700; white-space: nowrap;
       position: relative;
     }
     .tab-btn.active { background: var(--accent); color: #062118; }
@@ -190,17 +190,37 @@
     .status-badge.info { background: var(--info-soft); color: var(--info); }
     .status-badge.danger { background: var(--danger-soft); color: var(--danger); }
 
-    /* Morale Meters */
-    .meters-grid {
+    /* Morale Meters & Finance KPIs */
+    .meters-grid, .kpi-grid {
       display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 6px;
     }
-    @media (max-width: 640px) { .meters-grid { grid-template-columns: 1fr; } }
-    .meter-card {
+    .kpi-grid-4 {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;
+    }
+    @media (max-width: 780px) { .kpi-grid-4 { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 640px) { .meters-grid, .kpi-grid { grid-template-columns: 1fr; } }
+    .meter-card, .kpi-card {
       background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px;
     }
+    .kpi-label { font-size: 0.74rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
+    .kpi-val { font-size: 1.25rem; font-weight: 900; }
     .meter-top { display: flex; justify-content: space-between; align-items: center; font-size: 0.82rem; font-weight: 700; margin-bottom: 6px; }
     .meter-bar { height: 8px; border-radius: 999px; background: var(--bg-main); overflow: hidden; border: 1px solid var(--border); }
     .meter-fill { height: 100%; border-radius: 999px; transition: width 0.25s ease; }
+
+    /* Finance Controls */
+    .fin-row {
+      background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 12px;
+      padding: 13px 14px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .fin-row.locked { opacity: 0.55; }
+    .fin-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .fin-title { font-weight: 800; font-size: 0.94rem; }
+    .fin-sub { font-size: 0.78rem; color: var(--text-muted); }
+    .fin-slider { width: 100%; accent-color: var(--accent); cursor: pointer; }
+    .fin-stats { display: flex; justify-content: space-between; font-size: 0.78rem; font-weight: 700; color: var(--text-muted); }
+    .ledger-pos { color: var(--accent); font-weight: 800; }
+    .ledger-neg { color: var(--danger); font-weight: 800; }
 
     /* Club Structure Grid */
     .struct-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
@@ -268,7 +288,7 @@
 
     /* Tables */
     .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; min-width: 740px; }
+    table { width: 100%; border-collapse: collapse; min-width: 720px; }
     th, td { padding: 9px 7px; text-align: left; border-bottom: 1px solid var(--border); font-size: 0.83rem; }
     th { color: var(--text-muted); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 700; }
     tr:last-child td { border-bottom: none; }
@@ -479,7 +499,7 @@
     .champion-box h2 { font-size: 1.5rem; margin-bottom: 8px; color: var(--accent); }
     .champion-box p { color: var(--text-muted); margin-bottom: 18px; }
 
-    @media (max-width: 720px) {
+    @media (max-width: 780px) {
       .tabs { grid-template-columns: repeat(4, 1fr); }
       .sub-grid, .field-row { grid-template-columns: 1fr; }
     }
@@ -523,7 +543,7 @@
       <div class="intro-card">
         <div class="intro-emblem">CM</div>
         <h1>Classic Manager</h1>
-        <p class="intro-sub">Build your club. Develop youth. Win the Double.</p>
+        <p class="intro-sub">Build your club. Control the finances. Win the Double.</p>
         <div class="intro-menu">
           <button id="btn-new-game" class="menu-btn primary">New Game</button>
           <button id="btn-load-game" class="menu-btn secondary" disabled>
@@ -532,7 +552,7 @@
           </button>
           <button id="btn-options" class="menu-btn secondary">Options</button>
         </div>
-        <div class="intro-version">v0.9 • Press Conferences & Complex Expansions • Offline</div>
+        <div class="intro-version">v1.0 • Full Finances, Ticketing & Marketing • Offline</div>
       </div>
     </section>
 
@@ -585,6 +605,7 @@
       <nav class="tabs">
         <button class="tab-btn active" data-tab="squad">Squad</button>
         <button class="tab-btn" data-tab="club">Club</button>
+        <button class="tab-btn" data-tab="finances">Finances</button>
         <button class="tab-btn" data-tab="table">Standings</button>
         <button class="tab-btn" data-tab="match">Next Match</button>
         <button class="tab-btn" data-tab="transfers">Transfers</button>
@@ -659,7 +680,7 @@
         <div class="panel">
           <div class="panel-header">
             <div class="panel-title">Club Atmosphere & Relationships</div>
-            <span class="status-badge info">Affected by Press Conferences & Results</span>
+            <span class="status-badge info">Affected by Press Conferences, Tickets & Marketing</span>
           </div>
           <div class="meters-grid" id="club-meters-grid"></div>
         </div>
@@ -705,6 +726,73 @@
                 </tr>
               </thead>
               <tbody id="youth-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab: Finances -->
+      <div id="tab-finances" class="tab-content hidden">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <div class="panel-title">Financial Overview — Season <span id="fin-season-num">1</span></div>
+              <div style="color:var(--text-muted); font-size:0.82rem;">Track every euro earned and spent across the club.</div>
+            </div>
+            <span class="status-badge" id="fin-balance-badge">Balance: €0.0M</span>
+          </div>
+          <div class="kpi-grid-4" id="fin-kpi-grid"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <div class="panel-title">Stadium Ticket Pricing (by Zone)</div>
+              <div style="color:var(--text-muted); font-size:0.82rem;">Balance ticket prices with fan support to maximize home matchday revenue.</div>
+            </div>
+            <span class="status-badge info" id="fin-home-est-badge">Est. Home Gate: €0.0M</span>
+          </div>
+          <div id="ticket-zones-grid" class="struct-grid"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <div class="panel-title">Season Tickets Campaign</div>
+              <div style="color:var(--text-muted); font-size:0.82rem;">Set annual pass pricing and lock in upfront season ticket revenue once per season.</div>
+            </div>
+            <span class="status-badge" id="st-status-badge">Open</span>
+          </div>
+          <div id="season-tickets-box"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <div class="panel-title">Department Budgets & Marketing</div>
+              <div style="color:var(--text-muted); font-size:0.82rem;">Per-matchday investment paid automatically every round. Marketing boosts Fans & commercial sales.</div>
+            </div>
+            <span class="status-badge warn" id="dept-total-badge">Total: €0.00M / matchday</span>
+          </div>
+          <div id="departments-grid" class="struct-grid"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">Income & Expense Ledger</div>
+            <span class="status-badge info">Latest 40 transactions</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Category</th>
+                  <th>Description</th>
+                  <th class="center">Amount</th>
+                </tr>
+              </thead>
+              <tbody id="ledger-tbody"></tbody>
             </table>
           </div>
         </div>
@@ -1024,7 +1112,7 @@
   <div id="toast" class="toast hidden">Saved!</div>
 
   <script>
-    const SAVE_KEY = "classic_manager_save_v9";
+    const SAVE_KEY = "classic_manager_save_v10";
     const OPTIONS_KEY = "classic_manager_options_v1";
     const SPEED_MS = { fast: 30, normal: 60, slow: 110 };
 
@@ -1041,30 +1129,42 @@
     };
 
     const INFRA_META = [
-      { key: "stadium",  name: "Stadium",         desc: "+€0.5M ticket revenue per home match per level.", baseCost: 8 },
+      { key: "stadium",  name: "Stadium",         desc: "+5,000 capacity & higher matchday gate revenue per level.", baseCost: 8 },
       { key: "training", name: "Training Center", desc: "Faster daily fitness recovery and better player growth.", baseCost: 6 },
       { key: "academy",  name: "Youth Academy",   desc: "Higher OVR & potential for annual U19 youth intake.", baseCost: 6 }
     ];
 
     const EXPANSIONS_META = [
-      // Stadium Complex
-      { id: "stands",    cat: "Stadium Complex",             name: "North & South Stands",    cost: 12, desc: "+€0.6M home match revenue and +5% Fans Support." },
-      { id: "vip_boxes", cat: "Stadium Complex",             name: "Corporate VIP Boxes",     cost: 18, desc: "+€0.9M home match revenue and +6% Board Confidence." },
-      { id: "hybrid",    cat: "Stadium Complex",             name: "Hybrid Turf Pitch",       cost: 9,  desc: "Better playing surface reduces injury chance in home games." },
-      // Training Center & Medical
-      { id: "gym",       cat: "Training Center & Medical",   name: "Gym & Conditioning Lab",  cost: 10, desc: "+1.2 extra daily fitness recovery for the whole squad." },
-      { id: "video",     cat: "Training Center & Medical",   name: "Video Analysis Suite",    cost: 11, desc: "+0.8 permanent XI tactical matchday rating bonus." },
-      { id: "medical",   cat: "Training Center & Medical",   name: "Cryo Medical Wing",       cost: 14, desc: "Significantly reduces live match injury probability." },
-      // Youth Academy & Full Club Complex
-      { id: "dorms",     cat: "Youth Academy & Club Complex", name: "U19 Academy Dorms",      cost: 12, desc: "+1 extra youth prospect and +2 OVR in annual intake." },
-      { id: "scouting",  cat: "Youth Academy & Club Complex", name: "Global Scouting Hub",    cost: 15, desc: "Higher youth potential ceiling across all U19 prospects." },
-      { id: "megastore", cat: "Youth Academy & Club Complex", name: "Clubhouse & Megastore",  cost: 20, desc: "+€1.0M commercial bonus every home matchday & +8% Fans." }
+      { id: "stands",    cat: "Stadium Complex",              name: "North & South Stands",    cost: 12, desc: "+6,000 extra seats and +5% Fans Support." },
+      { id: "vip_boxes", cat: "Stadium Complex",              name: "Corporate VIP Boxes",     cost: 18, desc: "Unlocks Corporate VIP ticket zone & +6% Board Confidence." },
+      { id: "hybrid",    cat: "Stadium Complex",              name: "Hybrid Turf Pitch",       cost: 9,  desc: "Better playing surface reduces injury chance in home games." },
+      { id: "gym",       cat: "Training Center & Medical",    name: "Gym & Conditioning Lab",  cost: 10, desc: "+1.2 extra daily fitness recovery for the whole squad." },
+      { id: "video",     cat: "Training Center & Medical",    name: "Video Analysis Suite",    cost: 11, desc: "+0.8 permanent XI tactical matchday rating bonus." },
+      { id: "medical",   cat: "Training Center & Medical",    name: "Cryo Medical Wing",       cost: 14, desc: "Significantly reduces live match injury probability." },
+      { id: "dorms",     cat: "Youth Academy & Club Complex", name: "U19 Academy Dorms",       cost: 12, desc: "+1 extra youth prospect and +2 OVR in annual intake." },
+      { id: "scouting",  cat: "Youth Academy & Club Complex", name: "Global Scouting Hub",     cost: 15, desc: "Higher youth potential ceiling across all U19 prospects." },
+      { id: "megastore", cat: "Youth Academy & Club Complex", name: "Clubhouse & Megastore",   cost: 20, desc: "+€0.8M commercial bonus every home matchday & +8% Fans." }
     ];
 
     const STAFF_META = [
       { key: "assistant", name: "Assistant Manager", desc: "+0.6 XI matchday rating bonus per level.", baseCost: 4 },
       { key: "physio",    name: "Head Physio",       desc: "Reduces injury chance during live matches.", baseCost: 3.5 },
       { key: "scout",     name: "Chief Scout",       desc: "Improves youth intake quality each season.", baseCost: 3.5 }
+    ];
+
+    const TICKET_ZONES_META = [
+      { key: "goals",   name: "Behind Goals (Curva)", baseSeats: 6000, fairPrice: 18, min: 8,  max: 45 },
+      { key: "lateral", name: "Lateral Stands",       baseSeats: 5500, fairPrice: 30, min: 15, max: 75 },
+      { key: "main",    name: "Main Stand (Central)", baseSeats: 3500, fairPrice: 48, min: 25, max: 110 },
+      { key: "vip",     name: "Corporate VIP Boxes",  baseSeats: 900,  fairPrice: 180, min: 80, max: 360, requiresExpansion: "vip_boxes" }
+    ];
+
+    const DEPT_META = [
+      { key: "firstTeam", name: "First Team Ops",    desc: "Travel, nutrition & match prep (boosts Morale).", min: 0.05, max: 0.60, step: 0.05 },
+      { key: "youth",     name: "Youth Academy",     desc: "Daily youth funding & coaching.", min: 0.02, max: 0.40, step: 0.02 },
+      { key: "medical",   name: "Medical & Physio",  desc: "Extra recovery boost per matchday.", min: 0.02, max: 0.35, step: 0.02 },
+      { key: "scouting",  name: "Scouting Network",  desc: "Improves market & youth scouting reports.", min: 0.02, max: 0.30, step: 0.02 },
+      { key: "marketing", name: "Marketing & Media", desc: "Drives Fans Support, ticket demand & merch sales.", min: 0.00, max: 0.80, step: 0.05 }
     ];
 
     const FIRST_NAMES = [
@@ -1098,10 +1198,22 @@
       "FWD", "FWD", "FWD"
     ];
 
+    function defaultFinances() {
+      return {
+        tickets: { goals: 18, lateral: 30, main: 48, vip: 180 },
+        seasonTicketPrice: 240,
+        seasonTicketsSold: false,
+        seasonTicketsCount: 0,
+        departments: { firstTeam: 0.15, youth: 0.08, medical: 0.06, scouting: 0.05, marketing: 0.10 },
+        seasonIncome: 0,
+        seasonExpense: 0,
+        ledger: []
+      };
+    }
+
     let options = loadOptions();
     let nextPlayerUid = 1000;
     let activeContractPlayerId = null;
-
     let pressState = { type: "pre", questions: [], index: 0, total: { morale: 0, fans: 0, board: 0 } };
 
     let state = {
@@ -1121,6 +1233,7 @@
       morale: 72,
       fans: 70,
       board: 75,
+      finances: defaultFinances(),
       prePressDone: false,
       postPressDone: false,
       lastResult: null,
@@ -1153,6 +1266,25 @@
       state.board = clamp(Math.round(state.board + dBoard), 10, 100);
     }
 
+    function logFinance(category, description, amountM, applyToBudget = false) {
+      const rounded = Math.round(amountM * 100) / 100;
+      if (rounded === 0) return;
+      if (applyToBudget) {
+        const userClub = getClubById(state.userClubId);
+        if (userClub) userClub.budget = Math.round((userClub.budget + rounded) * 100) / 100;
+      }
+      if (!state.finances) state.finances = defaultFinances();
+      if (rounded > 0) state.finances.seasonIncome = Math.round((state.finances.seasonIncome + rounded) * 100) / 100;
+      else state.finances.seasonExpense = Math.round((state.finances.seasonExpense + Math.abs(rounded)) * 100) / 100;
+      state.finances.ledger.unshift({
+        date: formatDateNice(state.currentDate),
+        category,
+        description,
+        amount: rounded
+      });
+      if (state.finances.ledger.length > 40) state.finances.ledger.pop();
+    }
+
     function calcPlayerValue(ovr, age) {
       const base = Math.pow(Math.max(1, ovr - 45), 1.45) * 0.14;
       const ageFactor = age <= 23 ? 1.35 : (age <= 27 ? 1.1 : (age <= 30 ? 0.85 : 0.55));
@@ -1173,9 +1305,51 @@
     }
 
     function getClubTotalWages(club) { return club.players.reduce((sum, p) => sum + (p.wage || 0), 0); }
-    function formatMoney(m) { return `€${Number(m).toFixed(1)}M`; }
+    function formatMoney(m) { return `€${Number(m).toFixed(2).replace(/\.00$/, ".0")}M`; }
     function upgradeCost(baseCost, level) { return Math.round(baseCost * Math.pow(1.65, level - 1) * 10) / 10; }
     function hasExpansion(club, id) { return club && Array.isArray(club.expansions) && club.expansions.includes(id); }
+
+    /* Ticket & Capacity Projections */
+    function getZoneCapacity(club, zoneMeta) {
+      if (zoneMeta.requiresExpansion && !hasExpansion(club, zoneMeta.requiresExpansion)) return 0;
+      const stadMult = 1 + (club.infra.stadium - 1) * 0.35;
+      const standsMult = hasExpansion(club, "stands") && zoneMeta.key !== "vip" ? 1.3 : 1;
+      return Math.round(zoneMeta.baseSeats * stadMult * standsMult);
+    }
+
+    function getZoneOccupancy(price, fairPrice) {
+      const fanFactor = 0.65 + (state.fans / 100) * 0.55;
+      const mktFactor = 1 + ((state.finances.departments.marketing || 0) * 0.35);
+      const priceRatio = price / fairPrice;
+      const priceElasticity = priceRatio <= 1 ? 1 + (1 - priceRatio) * 0.35 : Math.max(0.15, 1 - (priceRatio - 1) * 0.95);
+      return clamp(Math.round(72 * fanFactor * mktFactor * priceElasticity), 12, 100);
+    }
+
+    function getEstimatedHomeGateRevenue(club) {
+      let total = 0;
+      TICKET_ZONES_META.forEach(z => {
+        const cap = getZoneCapacity(club, z);
+        if (cap <= 0) return;
+        const price = state.finances.tickets[z.key] ?? z.fairPrice;
+        const occ = getZoneOccupancy(price, z.fairPrice) / 100;
+        total += (cap * occ * price) / 1000000;
+      });
+      return Math.round(total * 100) / 100;
+    }
+
+    function getEstimatedSeasonTicketSales(club) {
+      const totalCap = TICKET_ZONES_META.reduce((s, z) => s + getZoneCapacity(club, z), 0);
+      const maxPasses = Math.round(totalCap * 0.55);
+      const price = state.finances.seasonTicketPrice || 240;
+      const fair = 240;
+      const fanFactor = 0.55 + (state.fans / 100) * 0.7;
+      const mktFactor = 1 + ((state.finances.departments.marketing || 0) * 0.4);
+      const ratio = price / fair;
+      const elast = ratio <= 1 ? 1 + (1 - ratio) * 0.35 : Math.max(0.18, 1 - (ratio - 1) * 0.9);
+      const sold = clamp(Math.round(maxPasses * 0.62 * fanFactor * mktFactor * elast), 500, maxPasses);
+      const rev = Math.round((sold * price) / 1000000 * 100) / 100;
+      return { sold, maxPasses, rev };
+    }
 
     /* Calendar Helpers */
     function parseDate(iso) {
@@ -1226,8 +1400,9 @@
       const userClub = getClubById(state.userClubId);
       const trainBonus = (userClub.infra.training - 1) * 0.4;
       const gymBonus = hasExpansion(userClub, "gym") ? 1.2 : 0;
+      const medFundBonus = (state.finances.departments.medical || 0) * 3;
       userClub.players.forEach(p => {
-        p.fitness = Math.min(100, Math.round((p.fitness + (1.8 + trainBonus + gymBonus) * days) * 10) / 10);
+        p.fitness = Math.min(100, Math.round((p.fitness + (1.8 + trainBonus + gymBonus + medFundBonus) * days) * 10) / 10);
       });
     }
 
@@ -1254,7 +1429,7 @@
       applyDailyRecovery(1);
 
       if (isMatchdayToday()) {
-        addInbox("Matchday Briefing", `Today (${formatDateNice(state.currentDate)}) is Matchday ${state.currentRound + 1}.\n\nDon't forget to attend the Pre-Match Press Conference before kick-off to boost team morale and fan support!`, "info");
+        addInbox("Matchday Briefing", `Today (${formatDateNice(state.currentDate)}) is Matchday ${state.currentRound + 1}.\n\nDon't forget to attend the Pre-Match Press Conference before kick-off!`, "info");
         showToast("Matchday has arrived!");
       }
 
@@ -1282,7 +1457,7 @@
       state.postPressDone = false;
       applyDailyRecovery(diff);
 
-      addInbox("Matchday Briefing", `Advanced ${diff} day${diff > 1 ? "s" : ""} to Matchday ${state.currentRound + 1} (${formatDateNice(state.currentDate)}).\n\nAll players recovered fitness during the break. Head to Next Match to speak to the press and kick off!`, "info");
+      addInbox("Matchday Briefing", `Advanced ${diff} day${diff > 1 ? "s" : ""} to Matchday ${state.currentRound + 1} (${formatDateNice(state.currentDate)}).\n\nAll players recovered fitness during the break.`, "info");
       document.querySelector('[data-tab="match"]').click();
       renderAll();
       if (options.autoSave) saveGame(true);
@@ -1318,6 +1493,7 @@
           morale: state.morale,
           fans: state.fans,
           board: state.board,
+          finances: state.finances,
           nextPlayerUid
         };
         localStorage.setItem(SAVE_KEY, JSON.stringify(payload));
@@ -1354,6 +1530,7 @@
       state.morale = data.morale ?? 72;
       state.fans = data.fans ?? 70;
       state.board = data.board ?? 75;
+      state.finances = { ...defaultFinances(), ...(data.finances || {}) };
       state.prePressDone = false;
       state.postPressDone = false;
       nextPlayerUid = data.nextPlayerUid || 2000;
@@ -1508,7 +1685,7 @@
       if (club.id === state.userClubId) {
         const staffBonus = club.staff ? (club.staff.assistant - 1) * 0.6 : 0;
         const videoBonus = hasExpansion(club, "video") ? 0.8 : 0;
-        const moraleBonus = (state.morale - 65) * 0.04; // -2.2 to +1.4
+        const moraleBonus = (state.morale - 65) * 0.04;
         return Math.round((base + staffBonus + videoBonus + moraleBonus) * 10) / 10;
       }
       return Math.round(base * 10) / 10;
@@ -1563,6 +1740,7 @@
       renderHeader();
       renderSquad();
       renderClubStructure();
+      renderFinances();
       renderStandings();
       renderNextMatch();
       renderTransfers();
@@ -1589,11 +1767,142 @@
       hw.className = totalWages > club.wageBudget ? "warn" : "accent";
     }
 
+    function renderFinances() {
+      const club = getClubById(state.userClubId);
+      const fin = state.finances;
+      const net = Math.round((fin.seasonIncome - fin.seasonExpense) * 100) / 100;
+
+      document.getElementById("fin-season-num").textContent = state.season;
+      document.getElementById("fin-balance-badge").textContent = `Budget: ${formatMoney(club.budget)}`;
+      document.getElementById("fin-kpi-grid").innerHTML = `
+        <div class="kpi-card"><div class="kpi-label">Club Budget</div><div class="kpi-val" style="color:var(--accent);">${formatMoney(club.budget)}</div></div>
+        <div class="kpi-card"><div class="kpi-label">Season Income</div><div class="kpi-val" style="color:var(--accent);">+${formatMoney(fin.seasonIncome)}</div></div>
+        <div class="kpi-card"><div class="kpi-label">Season Expenses</div><div class="kpi-val" style="color:var(--danger);">-${formatMoney(fin.seasonExpense)}</div></div>
+        <div class="kpi-card"><div class="kpi-label">Net Cashflow</div><div class="kpi-val" style="color:${net >= 0 ? "var(--accent)" : "var(--danger)"};">${net >= 0 ? "+" : ""}${formatMoney(net)}</div></div>
+      `;
+
+      // Ticket Zones
+      const homeEst = getEstimatedHomeGateRevenue(club);
+      document.getElementById("fin-home-est-badge").textContent = `Est. Home Gate: ${formatMoney(homeEst)}`;
+      document.getElementById("ticket-zones-grid").innerHTML = TICKET_ZONES_META.map(z => {
+        const unlocked = !z.requiresExpansion || hasExpansion(club, z.requiresExpansion);
+        const cap = getZoneCapacity(club, z);
+        const price = fin.tickets[z.key] ?? z.fairPrice;
+        const occ = unlocked ? getZoneOccupancy(price, z.fairPrice) : 0;
+        const rev = unlocked ? ((cap * (occ / 100) * price) / 1000000) : 0;
+        return `
+          <div class="fin-row ${unlocked ? "" : "locked"}">
+            <div class="fin-top">
+              <div>
+                <div class="fin-title">${z.name}</div>
+                <div class="fin-sub">${unlocked ? `Capacity: ${cap.toLocaleString()} seats` : "Build Corporate VIP Boxes in Club tab to unlock"}</div>
+              </div>
+              <span class="lvl-badge ${unlocked ? "" : "done"}" style="${unlocked ? "" : "background:var(--warn-soft); color:var(--warn);"}">${unlocked ? `€${price}` : "Locked"}</span>
+            </div>
+            <input type="range" class="fin-slider" data-ticket-zone="${z.key}" min="${z.min}" max="${z.max}" step="1" value="${price}" ${unlocked ? "" : "disabled"}>
+            <div class="fin-stats">
+              <span>Est. Occupancy: ${occ}%</span>
+              <span style="color:var(--accent);">Est. €${rev.toFixed(2)}M / home</span>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      document.querySelectorAll("[data-ticket-zone]").forEach(inp => {
+        inp.oninput = () => {
+          state.finances.tickets[inp.dataset.ticketZone] = Number(inp.value);
+          renderFinances();
+        };
+      });
+
+      // Season Tickets
+      const stEst = getEstimatedSeasonTicketSales(club);
+      const stBadge = document.getElementById("st-status-badge");
+      stBadge.textContent = fin.seasonTicketsSold ? `Sold (${fin.seasonTicketsCount.toLocaleString()})` : "Open";
+      stBadge.className = fin.seasonTicketsSold ? "status-badge info" : "status-badge";
+
+      document.getElementById("season-tickets-box").innerHTML = `
+        <div class="fin-row">
+          <div class="fin-top">
+            <div>
+              <div class="fin-title">Annual Season Ticket Price: <span style="color:var(--accent);">€${fin.seasonTicketPrice}</span></div>
+              <div class="fin-sub">Est. Demand: ${stEst.sold.toLocaleString()} / ${stEst.maxPasses.toLocaleString()} passes • Projected Revenue: <strong style="color:var(--accent);">${formatMoney(stEst.rev)}</strong></div>
+            </div>
+            <button id="btn-sell-st" class="buy-btn" ${fin.seasonTicketsSold ? "disabled" : ""}>
+              ${fin.seasonTicketsSold ? "Campaign Complete" : `Launch & Collect (${formatMoney(stEst.rev)})`}
+            </button>
+          </div>
+          <input type="range" class="fin-slider" id="st-price-slider" min="120" max="450" step="10" value="${fin.seasonTicketPrice}" ${fin.seasonTicketsSold ? "disabled" : ""}>
+        </div>
+      `;
+      const stSlider = document.getElementById("st-price-slider");
+      if (stSlider) {
+        stSlider.oninput = () => {
+          state.finances.seasonTicketPrice = Number(stSlider.value);
+          renderFinances();
+        };
+      }
+      const stBtn = document.getElementById("btn-sell-st");
+      if (stBtn) {
+        stBtn.onclick = () => {
+          if (state.finances.seasonTicketsSold) return;
+          const res = getEstimatedSeasonTicketSales(club);
+          state.finances.seasonTicketsSold = true;
+          state.finances.seasonTicketsCount = res.sold;
+          logFinance("Season Tickets", `Sold ${res.sold.toLocaleString()} annual passes @ €${state.finances.seasonTicketPrice}`, res.rev, true);
+          if (state.finances.seasonTicketPrice <= 200) adjustRelations(0, 5, 1);
+          else if (state.finances.seasonTicketPrice >= 340) adjustRelations(0, -6, 3);
+          addInbox("Season Tickets Sold!", `Your Season Tickets campaign closed with ${res.sold.toLocaleString()} passes sold, generating ${formatMoney(res.rev)} in upfront revenue.`, "info");
+          renderAll();
+          if (options.autoSave) saveGame(true);
+          showToast(`Season tickets collected (+${formatMoney(res.rev)})!`);
+        };
+      }
+
+      // Departments & Marketing
+      const deptTotal = Object.values(fin.departments).reduce((a, b) => a + b, 0);
+      document.getElementById("dept-total-badge").textContent = `Total: €${deptTotal.toFixed(2)}M / matchday`;
+      document.getElementById("departments-grid").innerHTML = DEPT_META.map(d => {
+        const val = fin.departments[d.key] ?? 0.05;
+        return `
+          <div class="fin-row">
+            <div class="fin-top">
+              <div>
+                <div class="fin-title">${d.name}</div>
+                <div class="fin-sub">${d.desc}</div>
+              </div>
+              <span class="lvl-badge">€${val.toFixed(2)}M</span>
+            </div>
+            <input type="range" class="fin-slider" data-dept-key="${d.key}" min="${d.min}" max="${d.max}" step="${d.step}" value="${val}">
+          </div>
+        `;
+      }).join("");
+
+      document.querySelectorAll("[data-dept-key]").forEach(inp => {
+        inp.oninput = () => {
+          state.finances.departments[inp.dataset.deptKey] = Number(inp.value);
+          renderFinances();
+        };
+      });
+
+      // Ledger
+      const lBody = document.getElementById("ledger-tbody");
+      lBody.innerHTML = fin.ledger.length
+        ? fin.ledger.map(item => `
+          <tr>
+            <td style="color:var(--text-muted); white-space:nowrap;">${item.date}</td>
+            <td style="font-weight:700;">${item.category}</td>
+            <td>${item.description}</td>
+            <td class="center ${item.amount >= 0 ? "ledger-pos" : "ledger-neg"}">${item.amount >= 0 ? "+" : ""}${formatMoney(item.amount)}</td>
+          </tr>
+        `).join("")
+        : `<tr><td colspan="4" class="center" style="color:var(--text-muted); padding:16px;">No financial transactions recorded yet.</td></tr>`;
+    }
+
     function renderClubStructure() {
       const club = getClubById(state.userClubId);
       document.getElementById("club-budget-badge").textContent = formatMoney(club.budget);
 
-      // Morale / Fans / Board Meters
       const meterColor = val => val >= 70 ? "#10b981" : (val >= 45 ? "#f59e0b" : "#ef4444");
       document.getElementById("club-meters-grid").innerHTML = [
         { label: "Squad Morale", val: state.morale },
@@ -1630,7 +1939,6 @@
       document.getElementById("infra-grid").innerHTML = renderCards(INFRA_META, club.infra, "infra");
       document.getElementById("staff-grid").innerHTML = renderCards(STAFF_META, club.staff, "staff");
 
-      // Expansions grouped by category
       const cats = [...new Set(EXPANSIONS_META.map(e => e.cat))];
       document.getElementById("expansions-container").innerHTML = cats.map(cat => {
         const items = EXPANSIONS_META.filter(e => e.cat === cat);
@@ -1662,7 +1970,7 @@
         btn.onclick = () => {
           const ex = EXPANSIONS_META.find(x => x.id === btn.dataset.expId);
           if (!ex || hasExpansion(club, ex.id) || club.budget < ex.cost) return;
-          club.budget = Math.round((club.budget - ex.cost) * 10) / 10;
+          logFinance("Construction", `Built ${ex.name}`, -ex.cost, true);
           if (!Array.isArray(club.expansions)) club.expansions = [];
           club.expansions.push(ex.id);
           if (ex.id === "stands") adjustRelations(0, 5, 0);
@@ -1679,7 +1987,7 @@
         btn.onclick = () => {
           const type = btn.dataset.type, key = btn.dataset.key, cost = Number(btn.dataset.cost);
           if (club.budget < cost || club[type][key] >= 5) return;
-          club.budget = Math.round((club.budget - cost) * 10) / 10;
+          logFinance("Infrastructure", `Upgraded ${key.toUpperCase()} to Level ${club[type][key] + 1}`, -cost, true);
           club[type][key]++;
           addInbox("Club Upgrade Complete", `Upgraded ${key.toUpperCase()} to Level ${club[type][key]} for ${formatMoney(cost)}.`, "info");
           renderAll();
@@ -2002,7 +2310,7 @@
         if (idx === -1) return;
         const p = club.players.splice(idx, 1)[0];
         const val = calcPlayerValue(p.ovr, p.age);
-        club.budget = Math.round((club.budget + val) * 10) / 10;
+        logFinance("Transfer Sale", `Sold ${p.name}`, val, true);
         state.freeAgents.push({ ...p, starter: false, injuryRounds: 0, suspendedRounds: 0 });
         addInbox("Player Sold", `${p.name} left ${club.name} for ${formatMoney(val)}.\n\nThe funds have been added to your transfer budget.`, "info");
         renderAll(); if (options.autoSave) saveGame(true); showToast(`Sold ${p.name} (+${formatMoney(val)})`);
@@ -2086,7 +2394,7 @@
           player = seller.players.splice(idx, 1)[0]; seller.budget += price;
         }
         const w = calcDesiredWage(player.ovr, player.age);
-        userClub.budget = Math.round((userClub.budget - price) * 10) / 10;
+        logFinance("Transfer Signing", `Signed ${player.name} (${player.pos})`, -price, true);
         userClub.players.push({
           ...player, wage: w, contractYears: 3, releaseClause: Math.max(5, Math.round(price * 2)),
           role: inferRole(player.ovr, false), starter: false, fitness: 100, injuryRounds: 0, suspendedRounds: 0
@@ -2148,7 +2456,7 @@
             const p = userClub.players.splice(idx, 1)[0];
             const buyer = getClubById(msg.offer.buyerId);
             if (buyer) buyer.players.push({ ...p, starter: false });
-            userClub.budget = Math.round((userClub.budget + msg.offer.fee) * 10) / 10;
+            logFinance("Transfer Sale", `Accepted offer for ${p.name}`, msg.offer.fee, true);
             msg.offer.status = "accepted";
             addInbox("Transfer Completed", `${p.name} completed his move to ${buyer ? buyer.name : "another club"} for ${formatMoney(msg.offer.fee)}.`, "info");
             showToast(`Sold ${p.name} (+${formatMoney(msg.offer.fee)})`);
@@ -2208,7 +2516,9 @@
         addInbox("National Cup SF Complete", "The finalists have been decided! Visit the Cup tab.", "info");
       } else if (stage === "final") {
         const champ = getClubById(winners[0]);
-        state.cup.championId = champ.id; champ.budget = Math.round((champ.budget + 15) * 10) / 10;
+        state.cup.championId = champ.id;
+        if (champ.id === state.userClubId) logFinance("Prize Money", "Won the National Cup!", 15, true);
+        else champ.budget = Math.round((champ.budget + 15) * 10) / 10;
         addInbox(champ.id === state.userClubId ? "CUP CHAMPIONS!" : "National Cup Final", `${champ.name} won the National Cup and earned €15.0M in prize money!`, champ.id === state.userClubId ? "info" : "warn");
       }
       renderCup();
@@ -2242,7 +2552,7 @@
         const sorted = [...state.clubs].sort((a, b) => b.stats.pts - a.stats.pts || (b.stats.gf - b.stats.ga) - (a.stats.gf - a.stats.ga));
         const champ = sorted[0], pos = sorted.findIndex(c => c.id === state.userClubId) + 1;
         document.getElementById("final-title").textContent = champ.id === state.userClubId ? "League Champions!" : `End of Season — #${pos}`;
-        document.getElementById("final-summary").textContent = `${champ.name} won Season ${state.season} (${champ.stats.pts} pts). Start next season for youth intake, contract expiry & player evolution.`;
+        document.getElementById("final-summary").textContent = `${champ.name} won Season ${state.season} (${champ.stats.pts} pts). Start next season for youth intake, contract expiry & fresh budgets.`;
         return;
       }
 
@@ -2330,6 +2640,28 @@
       });
     }
 
+    function processMatchdayFinances(userClub, isHome, oppName) {
+      if (isHome) {
+        const gateRev = getEstimatedHomeGateRevenue(userClub);
+        logFinance("Matchday Gate", `Tickets vs ${oppName}`, gateRev, true);
+        const commBonus = hasExpansion(userClub, "megastore") ? 0.8 : 0;
+        const mktBonus = (state.finances.departments.marketing || 0) * 0.45;
+        if (commBonus + mktBonus > 0) {
+          logFinance("Commercial", `Megastore & matchday sponsors vs ${oppName}`, commBonus + mktBonus, true);
+        }
+      }
+      // Wages (2 weeks per matchday)
+      const wageCost = Math.round(((getClubTotalWages(userClub) * 2) / 1000) * 100) / 100;
+      logFinance("Wages", `Squad payroll (MD ${state.currentRound + 1})`, -wageCost, true);
+
+      // Department investments
+      const deptCost = Math.round(Object.values(state.finances.departments).reduce((a, b) => a + b, 0) * 100) / 100;
+      if (deptCost > 0) logFinance("Departments", `Club departments & marketing (MD ${state.currentRound + 1})`, -deptCost, true);
+
+      if ((state.finances.departments.marketing || 0) >= 0.35) adjustRelations(0, 1, 0);
+      if ((state.finances.departments.firstTeam || 0) >= 0.30) adjustRelations(1, 0, 0);
+    }
+
     function updateLiveControlsUI() {
       document.getElementById("btn-pause-match").textContent = state.isPaused ? "Resume" : "Pause";
       const sb = document.getElementById("btn-open-subs");
@@ -2350,13 +2682,7 @@
       const um = rm.find(m => m.home === state.userClubId || m.away === state.userClubId);
       const hc = getClubById(um.home), ac = getClubById(um.away), isHome = hc.id === state.userClubId;
 
-      if (isHome) {
-        const expBonus = (hasExpansion(userClub, "stands") ? 0.6 : 0) +
-                         (hasExpansion(userClub, "vip_boxes") ? 0.9 : 0) +
-                         (hasExpansion(userClub, "megastore") ? 1.0 : 0);
-        const rev = Math.round((0.4 + userClub.infra.stadium * 0.5 + expBonus) * 10) / 10;
-        userClub.budget = Math.round((userClub.budget + rev) * 10) / 10;
-      }
+      processMatchdayFinances(userClub, isHome, isHome ? ac.name : hc.name);
 
       hc.players.filter(p => p.starter).forEach(p => p.apps++);
       ac.players.filter(p => p.starter).forEach(p => p.apps++);
@@ -2461,12 +2787,17 @@
       const sorted = [...state.clubs].sort((a, b) => b.stats.pts - a.stats.pts || (b.stats.gf - b.stats.ga) - (a.stats.gf - a.stats.ga));
       const userPos = sorted.findIndex(c => c.id === state.userClubId) + 1;
       const prize = Math.max(5, 22 - (userPos - 1) * 2);
-      const userClub = getClubById(state.userClubId);
-      userClub.budget = Math.round((userClub.budget + prize) * 10) / 10;
 
       state.season++;
       const startYear = 2025 + state.season;
       state.currentDate = `${startYear}-08-01`;
+
+      // Reset season financials
+      state.finances.seasonIncome = 0;
+      state.finances.seasonExpense = 0;
+      state.finances.seasonTicketsSold = false;
+      state.finances.seasonTicketsCount = 0;
+      logFinance("Prize Money", `Finished #${userPos} in Season ${state.season - 1}`, prize, true);
 
       const expired = [], expiring = [];
       state.clubs.forEach(c => {
@@ -2493,7 +2824,7 @@
 
       if (expired.length) addInbox("Contracts Expired", `The following players left as Free Agents:\n${expired.join(", ")}`, "danger");
       if (expiring.length) addInbox("Expiring Contracts", `These players entered the final year of their contracts:\n${expiring.join(", ")}`, "warn");
-      addInbox(`Season ${state.season} Begins`, `You finished #${userPos} last season and received ${formatMoney(prize)} in prize money.\n\nA fresh Youth Academy intake is now available in the Club tab!`, "info");
+      addInbox(`Season ${state.season} Begins`, `You finished #${userPos} last season and received ${formatMoney(prize)} in prize money.\n\nVisit the Finances tab to launch your new Season Tickets campaign!`, "info");
 
       state.fixtures = generateSchedule(state.clubs.length);
       state.matchDates = generateMatchDates(state.fixtures.length, startYear);
@@ -2517,7 +2848,8 @@
           state.matchDates = generateMatchDates(state.fixtures.length, 2026);
           state.currentRound = 0; state.cup = createCupBracket(); state.inbox = [];
           state.morale = 72; state.fans = 70; state.board = 75;
-          addInbox(`Welcome to ${c.name}!`, `Dear ${state.manager.name},\n\nWelcome aboard! The board and supporters are excited to see what you can achieve this season.\n\n• Use "Continue" or "To Matchday" at the top to advance the calendar.\n• Visit the Club tab to upgrade facilities and build expansions across the complex.\n• Hold Pre- & Post-Match Press Conferences to manage morale, fans, and board confidence.`, "info");
+          state.finances = defaultFinances();
+          addInbox(`Welcome to ${c.name}!`, `Dear ${state.manager.name},\n\nWelcome aboard!\n\n• Visit the Finances tab to set ticket prices, department budgets, marketing spend, and launch your Season Tickets campaign.\n• Upgrade the stadium & complex in the Club tab.\n• Hold Pre- & Post-Match Press Conferences on Matchdays.`, "info");
           if (options.autoSave) saveGame(true); showScreen("game"); syncTacticsUI(); renderAll();
         };
         grid.appendChild(btn);
@@ -2580,7 +2912,7 @@
         fb.className = "contract-feedback bad"; fb.classList.remove("hidden"); return;
       }
 
-      club.budget = Math.round((club.budget - bonus) * 10) / 10;
+      if (bonus > 0) logFinance("Signing Bonus", `Renewal bonus for ${p.name}`, -bonus, true);
       p.wage = wage; p.contractYears = years; p.role = role; p.releaseClause = clause;
       addInbox("Contract Renewed", `${p.name} signed a new ${years}-year deal at €${wage}k/w.\n\nSigning Bonus: ${formatMoney(bonus)}\nRelease Clause: €${clause}M\nSquad Role: ${role}`, "info");
       fb.textContent = `Agreed! ${p.name} renewed for ${years} years.`;
