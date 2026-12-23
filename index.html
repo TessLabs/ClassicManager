@@ -1934,13 +1934,14 @@ Holstein Kiel|KSV|#004b91|#fff|Holstein-Stadion|15000|Kiel|54.35|10.12`.split("\
       const feed = document.getElementById("modal-match-feed");
       const say = (text, goal) => feed.insertAdjacentHTML("afterbegin", `<div class="feed-item ${goal ? "goal" : ""}"><strong>${minute}'</strong><span>${text}</span></div>`);
       const box = document.getElementById("live-box");
-      box.innerHTML = `<canvas id="pitch" width="640" height="400" style="width:100%;border-radius:10px" role="img" aria-label="2D pitch"></canvas>
+      box.innerHTML = `<canvas id="pitch" width="720" height="564" style="width:100%;border-radius:10px" role="img" aria-label="2D pitch"></canvas>
         <div id="live-stats" style="text-align:center;font-size:0.82rem"></div>
         <div class="pm-actions"><button class="secondary-btn" id="lv-pause">Pause</button><button class="secondary-btn" id="lv-speed">Speed 1x</button><button class="secondary-btn" id="lv-skip">Skip</button>
           <select id="lv-style" aria-label="Playing style">${Object.entries(STYLES).map(([k, v]) => `<option value="${k}" ${k === (state.style || "balanced") ? "selected" : ""}>${v[0]}</option>`).join("")}</select></div>
         <div class="pm-actions"><select id="lv-out" aria-label="Player off"></select><select id="lv-in" aria-label="Player on"></select><button class="secondary-btn" id="lv-sub">Substitute (5)</button></div>`;
       const $ = id => document.getElementById(id), g = $("pitch").getContext("2d");
       g.scale(2, 2);
+      const stadium = makeStadium(clubs[0], clubs[1], colors);
 
       function fillSubs() {
         const o = p => `<option value="${p.id}">${p.pos} ${p.name} (${p.ovr}, ${Math.round(p.fitness)}%)</option>`;
@@ -2017,10 +2018,14 @@ Holstein Kiel|KSV|#004b91|#fff|Holstein-Stadion|15000|Kiel|54.35|10.12`.split("\
       }
       function dist(p) { const d = pos.get(p); return d ? Math.hypot(d.x - ball.x, d.y - ball.y) : 999; }
       function draw(dt) {
-        g.fillStyle = "#1f6b3a"; g.fillRect(0, 0, 320, 200);
+        stadium.background(g, dt, performance.now(), score);
+        g.save(); g.translate(20, 34);
         g.strokeStyle = "rgba(255,255,255,.55)"; g.lineWidth = 1;
         g.strokeRect(5, 5, 310, 190); g.strokeRect(5, 50, 45, 100); g.strokeRect(270, 50, 45, 100);
         g.beginPath(); g.moveTo(160, 5); g.lineTo(160, 195); g.moveTo(188, 100); g.arc(160, 100, 28, 0, 7); g.stroke();
+        g.strokeRect(5, 76, 17, 48); g.strokeRect(298, 76, 17, 48);
+        [[5, 5, 0], [315, 5, 1], [315, 195, 2], [5, 195, 3]].forEach(([x, y, q]) => { g.beginPath(); g.arc(x, y, 5, q * Math.PI / 2, (q + 1) * Math.PI / 2); g.stroke(); });
+        stadium.goals(g);
         const k = Math.min(1, dt * 3 * speed);
         let target = { x: 160, y: 100 };
         const now = performance.now();
@@ -2054,6 +2059,7 @@ Holstein Kiel|KSV|#004b91|#fff|Holstein-Stadion|15000|Kiel|54.35|10.12`.split("\
         ball.x += (target.x - ball.x) * Math.min(1, k * 3); ball.y += (target.y - ball.y) * Math.min(1, k * 3);
         g.beginPath(); g.arc(ball.x + 4, ball.y + 3, 2.8, 0, 7); g.fillStyle = "#fff"; g.fill(); g.strokeStyle = "#000"; g.stroke();
         if (flash > 0) { flash -= dt; g.fillStyle = "#fff"; g.font = "bold 34px sans-serif"; g.textAlign = "center"; g.fillText("GOAL!", 160, 45); }
+        g.restore();
       }
       function finish() {
         if (done) return; done = true;
@@ -2284,6 +2290,83 @@ Holstein Kiel|KSV|#004b91|#fff|Holstein-Stadion|15000|Kiel|54.35|10.12`.split("\
       const c = getClubById(id);
       if (c && c.id !== state.userClubId) { const i = identityOf(c); document.getElementById("club-modal-name").textContent = `${c.name} (${c.code}) · ${i.label} · Coach ${i.coach}`; }
     };
+
+    // ===== Stadium view =====
+    // Returns draw(dt, t, score, side) for a 360x282 canvas; the pitch sits at (20, 34)
+    function makeStadium(hc, ac, colors) {
+      const mine = hc.id === state.userClubId, u = mine ? world().ultras : { stand: "South", max: 1500, mood: 70, heat: 60, rules: {} };
+      const attendance = mine ? clamp(100 - Math.max(0, state.ticketPrice - 15) * 0.9, 35, 100) / 100 : 0.75;
+      const awayShare = clamp(awayFans(hc, ac) / (hc.capacity || 15000), 0.03, 0.1);
+      const areas = { North: [2, 2, 356, 28], South: [2, 254, 356, 26], West: [1, 34, 17, 200], East: [342, 34, 17, 200] };
+      const fans = [];
+      Object.entries(areas).forEach(([name, [x, y, w, h]]) => {
+        for (let fx = x + 3; fx < x + w - 2; fx += 5) for (let fy = y + 3; fy < y + h - 2; fy += 5) {
+          const away = name === "North" && fx > 358 - 356 * awayShare * 2.5;
+          const size = Math.min(0.9, u.max / 5500);
+          const ultra = !away && name === u.stand && Math.abs((w > h ? (fx - x) / w : (fy - y) / h) - 0.5) < size / 2;
+          if (!ultra && Math.random() > attendance) continue;
+          const c = away ? colors[1] : ultra || Math.random() < 0.6 ? colors[0] : ["#d9d4c7", "#8b93a5", "#5b6172"][randInt(0, 2)];
+          fans.push({ x: fx, y: fy, c, away, ultra, ph: Math.random() * 6.3 });
+        }
+      });
+      let party = 0, who = 0, last = "0,0";
+      function goalFrame(g, x, dir) {
+        g.strokeStyle = "rgba(255,255,255,.45)"; g.lineWidth = 0.5;
+        for (let y = 86; y <= 114; y += 4) { g.beginPath(); g.moveTo(x, y); g.lineTo(x + 9 * dir, y); g.stroke(); }
+        for (let i = 0; i <= 9; i += 3) { g.beginPath(); g.moveTo(x + i * dir, 86); g.lineTo(x + i * dir, 114); g.stroke(); }
+        g.strokeStyle = "#fff"; g.lineWidth = 1.8; g.strokeRect(Math.min(x, x + 9 * dir), 86, 9, 28);
+      }
+      return {
+        background(g, dt, t, score) {
+          if (score.join() !== last) { who = score[0] > +last.split(",")[0] ? 0 : 1; party = 4; last = score.join(); }
+          party = Math.max(0, party - dt);
+          g.fillStyle = "#20242d"; g.fillRect(0, 0, 360, 282);
+          g.fillStyle = "#353b48"; Object.values(areas).forEach(a => g.fillRect(...a));
+          const passion = u.mood > 70 ? 1.8 : u.mood < 35 ? 0.3 : 1;
+          fans.forEach(f => {
+            const cheering = party > 0 && (who === 1) === f.away;
+            const jump = cheering ? Math.abs(Math.sin(t / 90 + f.ph)) * 3 : f.ultra ? Math.abs(Math.sin(t / 260 + f.x / 14)) * passion * 1.5 : Math.sin(t / 900 + f.ph) * 0.4;
+            g.fillStyle = f.c; g.fillRect(f.x, f.y - jump, 3.2, 3.2);
+          });
+          // flags and banner of the organised supporters
+          const flags = fans.filter((f, i) => (f.ultra && i % 23 === 0) || (f.away && i % 17 === 0));
+          flags.forEach(f => {
+            const wave = Math.sin(t / 180 + f.ph) * 3;
+            g.strokeStyle = "#ddd"; g.lineWidth = 0.7; g.beginPath(); g.moveTo(f.x, f.y); g.lineTo(f.x, f.y - 10); g.stroke();
+            g.fillStyle = f.c; g.beginPath(); g.moveTo(f.x, f.y - 10); g.lineTo(f.x + 9, f.y - 8 + wave); g.lineTo(f.x, f.y - 4); g.fill();
+          });
+          const lead = fans.filter(f => f.ultra);
+          if (lead.length) {
+            const mid = lead[lead.length >> 1], text = u.mood < 35 ? "RESPEITEM A CAMISOLA" : `FORÇA ${hc.code}`;
+            const vertical = u.stand === "West" || u.stand === "East";
+            g.save(); g.translate(mid.x, vertical ? 134 : mid.y); if (vertical) g.rotate(Math.PI / 2);
+            g.font = "bold 8px sans-serif"; g.textAlign = "center";
+            const bw = g.measureText(text)?.width || 60;
+            g.fillStyle = "#fff"; g.fillRect(-bw / 2 - 4, -5, bw + 8, 10); g.fillStyle = "#111"; g.fillText(text, 0, 3); g.restore();
+          }
+          // flares after a goal, unless the club banned them for its own ultras
+          if (party > 0) {
+            const source = fans.filter((f, i) => (who ? f.away : f.ultra && !u.rules.flares) && i % 9 === 0);
+            source.forEach(f => {
+              g.fillStyle = "rgba(255,90,30,.9)"; g.beginPath(); g.arc(f.x, f.y - 4, 2 + Math.random(), 0, 7); g.fill();
+              g.fillStyle = "rgba(220,220,220,.18)"; g.beginPath(); g.arc(f.x + Math.sin(t / 300 + f.ph) * 4, f.y - 4 - (4 - party) * 4, 5 + (4 - party) * 2, 0, 7); g.fill();
+            });
+          }
+          // mown grass stripes, advertising boards
+          g.fillStyle = "#c9ced8"; g.fillRect(18, 31, 324, 3); g.fillRect(18, 234, 324, 3);
+          for (let i = 0; i < 16; i++) { g.fillStyle = i % 2 ? "#2a7d43" : "#328f4d"; g.fillRect(20 + i * 20, 34, 20, 200); }
+          // dugouts with substitutes and coaches
+          [[hc, 95, colors[0]], [ac, 205, colors[1]]].forEach(([c, x, col]) => {
+            g.fillStyle = "#11151d"; g.fillRect(x, 239, 60, 13); g.fillStyle = "rgba(160,200,255,.3)"; g.fillRect(x, 239, 60, 3);
+            const bench = Math.min(7, c.players.filter(p => !p.starter).length);
+            for (let i = 0; i < bench; i++) { g.fillStyle = col; g.beginPath(); g.arc(x + 6 + i * 8, 247, 2.8, 0, 7); g.fill(); }
+            const step = Math.sin(t / 700 + x) * 12;
+            g.fillStyle = "#000"; g.beginPath(); g.arc(x + 30 + step, 237, 3, 0, 7); g.fill(); g.strokeStyle = col; g.lineWidth = 1; g.stroke();
+          });
+        },
+        goals(g) { goalFrame(g, 5, -1); goalFrame(g, 315, 1); }
+      };
+    }
 
   </script>
 </body>
