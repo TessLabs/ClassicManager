@@ -180,6 +180,7 @@
     .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 0.76rem; color: var(--text-muted); margin-top: 10px; }
     .legend span { display: inline-flex; align-items: center; gap: 5px; }
     .legend i { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+    .pm-row select { max-width: 55vw; padding: 6px; background: var(--bg-elevated); color: var(--text-main); border: 1px solid var(--border); border-radius: 8px; }
     .pm-row { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--border); font-size: 0.85rem; }
     .pm-row > span:first-child { flex: 1; color: var(--text-muted); }
     .pm-bar { width: 40%; height: 6px; background: var(--bg-elevated); border-radius: 3px; overflow: hidden; }
@@ -265,7 +266,7 @@
     <!-- Main Game (No Next Match tab — opens as Matchday event on Continue) -->
     <section id="screen-game" class="hidden">
       <nav class="tabs">
-        <button class="tab-btn active" data-tab="squad">Squad</button>
+        <button class="tab-btn active" data-tab="squad">Office</button>
         <button class="tab-btn" data-tab="training">Training</button>
         <button class="tab-btn" data-tab="table">Standings</button>
         <button class="tab-btn" data-tab="cup">Cup</button>
@@ -273,11 +274,13 @@
         <button class="tab-btn" data-tab="finances">Finances</button>
         <button class="tab-btn" data-tab="press">Press</button>
         <button class="tab-btn" data-tab="stats">Stats</button>
+        <button class="tab-btn" data-tab="club">Club</button>
         <button class="tab-btn" data-tab="inbox">Inbox<span id="inbox-dot" class="unread-dot hidden"></span></button>
       </nav>
 
       <!-- Squad & Contracts -->
       <div id="tab-squad" class="tab-content">
+        <div id="office"></div>
         <div class="panel">
           <div class="panel-header">
             <div>
@@ -304,6 +307,8 @@
           </div>
         </div>
       </div>
+
+      <div id="tab-club" class="tab-content hidden"></div>
 
       <!-- Training -->
       <div id="tab-training" class="tab-content hidden">
@@ -734,7 +739,7 @@
           players: generateSquad(baseOvr),
           stats: { p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0 }
         };
-      });
+      }).map(applyIdentity);
     }
 
     function generateSchedule(clubs) {
@@ -831,6 +836,7 @@
       state.ticketPrice = 25;
       state.seasonTicketPrice = 300;
       state.inbox = [];
+      state.world = null;
       state.div1Fixtures = generateSchedule(state.div1Clubs);
       state.div2Fixtures = generateSchedule(state.div2Clubs);
       initCup();
@@ -849,7 +855,8 @@
       const club = getClubById(state.userClubId);
       if (!club) return;
       const cfg = COUNTRIES[state.countryKey];
-      getAllClubs().forEach(c => c.players.forEach(ensurePlayer));
+      getAllClubs().forEach(c => { applyIdentity(c); c.players.forEach(ensurePlayer); });
+      renderOffice(club);
 
       document.getElementById("header-date").textContent = state.currentDate;
       document.getElementById("header-club-name").textContent = club.name;
@@ -1180,8 +1187,8 @@
       const hc = getClubById(um.home), ac = getClubById(um.away);
       document.getElementById("match-modal-title").textContent = `Matchday ${state.currentRound + 1} of ${fixtures.length}`;
       document.getElementById("match-modal-comp").textContent = userDiv === 1 ? COUNTRIES[state.countryKey].div1.name : COUNTRIES[state.countryKey].div2.name;
-      document.getElementById("modal-home-badge").textContent = hc.code;
-      document.getElementById("modal-away-badge").textContent = ac.code;
+      document.getElementById("modal-home-badge").innerHTML = badge(hc);
+      document.getElementById("modal-away-badge").innerHTML = badge(ac);
       document.getElementById("modal-home-name").textContent = hc.name;
       document.getElementById("modal-away-name").textContent = ac.name;
       document.getElementById("modal-home-ovr").textContent = `XI: ${getAvgXI(hc)}`;
@@ -1199,18 +1206,19 @@
       const goals = {}, assists = {};
       let bonusH = 1.2 + (hc.id === state.userClubId && state.trainingFocus === "attack" ? 0.8 : 0);
       let bonusA = ac.id === state.userClubId && state.trainingFocus === "attack" ? 0.8 : 0;
-      const diff = (getAvgXI(hc) + bonusH) - (getAvgXI(ac) + bonusA);
+      const diff = (getAvgXI(hc) + bonusH + captainBonus(hc)) - (getAvgXI(ac) + bonusA + captainBonus(ac));
+      const [, hFor, hAg] = styleOf(hc), [, aFor, aAg] = styleOf(ac);
       let hg = 0, ag = 0;
       const events = [];
       const hSt = hc.players.filter(p => p.starter);
       const aSt = ac.players.filter(p => p.starter);
       for (let i = 1; i <= 90; i++) {
-        if (Math.random() < clamp(0.015 + diff * 0.0008, 0.005, 0.03)) {
+        if (Math.random() < clamp(0.015 + diff * 0.0008 + hFor + aAg, 0.005, 0.03)) {
           hg++; const s = pickPlayer(hSt, "goal"); if (s) { s.goals++; goals[s.id] = (goals[s.id] || 0) + 1; }
           const ast = pickPlayer(hSt, "assist", s); if (ast && Math.random() < 0.75) { ast.assists++; assists[ast.id] = (assists[ast.id] || 0) + 1; }
           events.push({ min: i, text: `GOAL! ${hc.name} — ${s ? s.name : "Striker"} scores!` });
         }
-        if (Math.random() < clamp(0.013 - diff * 0.0008, 0.005, 0.028)) {
+        if (Math.random() < clamp(0.013 - diff * 0.0008 + aFor + hAg, 0.005, 0.028)) {
           ag++; const s = pickPlayer(aSt, "goal"); if (s) { s.goals++; goals[s.id] = (goals[s.id] || 0) + 1; }
           const ast = pickPlayer(aSt, "assist", s); if (ast && Math.random() < 0.75) { ast.assists++; assists[ast.id] = (assists[ast.id] || 0) + 1; }
           events.push({ min: i, text: `GOAL! ${ac.name} — ${s ? s.name : "Striker"} scores!` });
@@ -1226,14 +1234,17 @@
       hc.players.forEach(p => { p.fitness = p.starter ? clamp(p.fitness - hLoss, 45, 100) : clamp(p.fitness + 5 + (hc.trainingLevel || 1), 0, 100); });
       ac.players.forEach(p => { p.fitness = p.starter ? clamp(p.fitness - aLoss, 45, 100) : clamp(p.fitness + 5 + (ac.trainingLevel || 1), 0, 100); });
 
+      aSt.forEach(p => p.fitness = clamp(p.fitness - travelFatigue(hc, ac), 45, 100));
+
       if (hc.id === state.userClubId) {
         const attPct = clamp(100 - Math.max(0, state.ticketPrice - 15) * 0.9, 35, 100);
-        const rev = ((hc.capacity || 15000) * (attPct / 100) * state.ticketPrice) / 1000000;
+        const crowd = Math.min(hc.capacity || 15000, (hc.capacity || 15000) * (attPct / 100) * 0.92 + awayFans(hc, ac));
+        const rev = (crowd * state.ticketPrice) / 1000000;
         const wage = hc.players.reduce((s, p) => s + p.wage, 0) / 1000;
         hc.budget = Math.max(0, Math.round((hc.budget + rev - wage) * 10) / 10);
       } else if (ac.id === state.userClubId) {
         const wage = ac.players.reduce((s, p) => s + p.wage, 0) / 1000;
-        ac.budget = Math.max(0, Math.round((ac.budget - wage) * 10) / 10);
+        ac.budget = Math.max(0, Math.round((ac.budget - wage - distanceKm(hc, ac) * 0.00008) * 10) / 10);
       }
       afterMatch(hc, hg, ag, hSt, goals, assists);
       afterMatch(ac, ag, hg, aSt, goals, assists);
@@ -1281,6 +1292,9 @@
           p.goals = 0; p.assists = 0; p.fitness = 100;
         });
       });
+
+      expireContracts(getClubById(state.userClubId));
+      getAllClubs().filter(c => c.id !== state.userClubId).forEach(c => c.players.forEach(p => { if (p.contractYears <= 0) p.contractYears = randInt(1, 3); }));
 
       state.season++;
       state.currentRound = 0;
@@ -1440,6 +1454,310 @@
       if (rn) rn.onclick = () => { renewContract(club, p); openPlayer(id, "contract"); };
     }
     document.getElementById("btn-close-player").onclick = () => document.getElementById("player-modal").classList.add("hidden");
+
+    // ===== Real club identity (Portugal) =====
+    // name|code|color|text|stadium|capacity|city|lat|lon
+    const IDENTITY = Object.fromEntries(`Sporting CP|SCP|#008057|#fff|José Alvalade|50095|Lisboa|38.76|-9.16
+FC Porto|FCP|#00428c|#fff|Dragão|50033|Porto|41.16|-8.58
+SL Benfica|SLB|#d20a11|#fff|Luz|65000|Lisboa|38.75|-9.18
+SC Braga|SCB|#c8102e|#fff|Municipal de Braga|30286|Braga|41.56|-8.43
+Vitória SC|VSC|#ffffff|#111|D. Afonso Henriques|30000|Guimarães|41.45|-8.30
+FC Famalicão|FAM|#1d4f9f|#fff|Municipal de Famalicão|5300|Vila Nova de Famalicão|41.41|-8.52
+Casa Pia AC|CPA|#111111|#fff|Municipal de Rio Maior|7000|Rio Maior|39.34|-8.94
+Moreirense FC|MFC|#00703c|#fff|Comendador Joaquim de Almeida Freitas|6150|Moreira de Cónegos|41.38|-8.35
+Rio Ave FC|RAV|#009a44|#fff|Estádio dos Arcos|5300|Vila do Conde|41.36|-8.74
+Gil Vicente FC|GVI|#d71920|#fff|Cidade de Barcelos|12046|Barcelos|41.55|-8.62
+FC Arouca|ARO|#ffd100|#003da5|Municipal de Arouca|5000|Arouca|40.93|-8.25
+GD Estoril Praia|EST|#ffdd00|#00338d|António Coimbra da Mota|8000|Estoril|38.71|-9.40
+CF Estrela Amadora|EAM|#c8102e|#fff|José Gomes|9300|Amadora|38.75|-9.23
+CD Santa Clara|SCL|#d0021b|#fff|São Miguel|12500|Ponta Delgada|37.75|-25.66
+Boavista FC|BFC|#111111|#fff|Bessa|28263|Porto|41.16|-8.64
+AVS Futebol|AVS|#c8102e|#fff|Estádio do CD Aves|8560|Vila das Aves|41.37|-8.41
+CD Nacional|NAC|#111111|#fff|Estádio da Madeira|5200|Funchal|32.67|-16.88
+SC Farense|SCF|#ffffff|#111|São Luís|7000|Faro|37.02|-7.93
+CD Tondela|CDT|#ffd200|#00693e|João Cardoso|5000|Tondela|40.52|-8.08
+FC Vizela|VIZ|#0057b8|#fff|Estádio do FC Vizela|6000|Vizela|41.38|-8.31
+GD Chaves|GDC|#c8102e|#1d3f8f|Eng. Manuel Branco Teixeira|8400|Chaves|41.74|-7.47
+FC Alverca|FCA|#c8102e|#fff|Complexo do FC Alverca|7700|Alverca do Ribatejo|38.90|-9.04
+FC Paços de Ferreira|PFE|#ffd100|#00693e|Capital do Móvel|9100|Paços de Ferreira|41.28|-8.38
+SCU Torreense|SCT|#1b4f9c|#8b1a2b|Manuel Marques|12000|Torres Vedras|39.09|-9.26
+Académico de Viseu|AVI|#111111|#fff|Fontelo|7000|Viseu|40.66|-7.90
+UD Leiria|UDL|#ffffff|#c8102e|Dr. Magalhães Pessoa|23888|Leiria|39.75|-8.81
+CS Marítimo|CSM|#00793a|#c8102e|Estádio do Marítimo|10600|Funchal|32.65|-16.93
+CD Feirense|CDF|#0050a4|#fff|Marcolino de Castro|5400|Santa Maria da Feira|40.93|-8.54
+FC Penafiel|PEN|#c8102e|#111|Municipal 25 de Abril|5300|Penafiel|41.21|-8.28
+Portimonense SC|PSC|#111111|#fff|Municipal de Portimão|6200|Portimão|37.13|-8.54
+Leixões SC|LSC|#c8102e|#fff|Estádio do Mar|6000|Matosinhos|41.18|-8.67
+CD Mafra|CDM|#007a3d|#ffd100|Municipal de Mafra|1900|Mafra|38.94|-9.33
+UD Oliveirense|UDO|#c8102e|#fff|Carlos Osório|4000|Oliveira de Azeméis|40.84|-8.48
+SL Benfica B|SLB|#d20a11|#fff|Benfica Campus|2600|Seixal|38.62|-9.11
+FC Porto B|FCP|#00428c|#fff|Luís Filipe Menezes|3800|Vila Nova de Gaia|41.10|-8.57
+FC Felgueiras|FEL|#0046ad|#c8102e|Dr. Machado de Matos|7500|Felgueiras|41.37|-8.20`.split("\n").map(l => { const f = l.split("|"); return [f[0], f.slice(1)]; }));
+
+    function applyIdentity(c) {
+      const d = IDENTITY[c.name];
+      if (d) Object.assign(c, { code: d[0], color: d[1], textColor: d[2], stadium: d[3], capacity: +d[4], city: d[5], lat: +d[6], lon: +d[7] });
+      return c;
+    }
+    function badge(c) { return `<span style="display:inline-block;padding:2px 7px;border-radius:6px;font-weight:800;border:1px solid var(--border);background:${c.color};color:${c.textColor || "#000"}">${c.code}</span>`; }
+    function distanceKm(a, b) {
+      if (a.lat == null || b.lat == null) return 0;
+      const r = x => x * Math.PI / 180;
+      const h = Math.sin(r(b.lat - a.lat) / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(r(b.lon - a.lon) / 2) ** 2;
+      return Math.round(12742 * Math.asin(Math.sqrt(h)));
+    }
+    // Long trips tire the visitors; short trips bring more away fans
+    function travelFatigue(home, away) { return Math.min(3, distanceKm(home, away) / 400); }
+    function awayFans(home, away) { return Math.round((home.capacity || 15000) * 0.08 * Math.max(0.1, 1 - distanceKm(home, away) / 400)); }
+
+    // ===== Office =====
+    const STYLES = { balanced: ["Balanced", 0, 0], attacking: ["Attacking", 0.004, 0.003], defensive: ["Defensive", -0.003, -0.004], counter: ["Counter-attack", 0.001, -0.001] };
+    function styleOf(c) { return STYLES[c.id === state.userClubId && state.style || "balanced"]; }
+    function captainBonus(c) {
+      const p = c.id === state.userClubId && c.players.find(x => x.id === state.captainId && x.starter);
+      return p ? (p.traits.leadership - 8) / 10 : 0;
+    }
+    function pickBestXI(club) {
+      const [d, m, f] = (state.formation || "4-3-3").split("-").map(Number);
+      const need = { GK: 1, DEF: d, MID: m, FWD: f };
+      club.players.forEach(p => p.starter = false);
+      const best = [...club.players].sort((a, b) => (b.ovr + b.fitness / 10) - (a.ovr + a.fitness / 10));
+      best.forEach(p => { if (need[p.pos] > 0) { p.starter = true; need[p.pos]--; } });
+      best.filter(p => !p.starter).slice(0, 11 - best.filter(p => p.starter).length).forEach(p => p.starter = true);
+    }
+    function renderOffice(club) {
+      const div = getUserDivision();
+      const table = [...(div === 1 ? state.div1Clubs : state.div2Clubs)].sort((a, b) => b.stats.pts - a.stats.pts || (b.stats.gf - b.stats.ga) - (a.stats.gf - a.stats.ga));
+      const round = (div === 1 ? state.div1Fixtures : state.div2Fixtures)[state.currentRound];
+      const m = round && round.find(x => x.home === club.id || x.away === club.id);
+      let next = "No league match scheduled.";
+      if (m) {
+        const h = getClubById(m.home), a = getClubById(m.away);
+        next = `<p>${badge(h)} ${h.name} vs ${a.name} ${badge(a)}</p><p>${state.currentDate}, ${h.id === club.id ? "home" : "away"}${h.stadium ? `, ${h.stadium} (${h.city})` : ""}</p>`
+          + (h.lat != null ? `<p>Trip: ${distanceKm(h, a)} km. Expected away fans: ${awayFans(h, a).toLocaleString()}.</p>` : "");
+      }
+      const opts = (list, cur) => list.map(([v, l]) => `<option value="${v}" ${String(v) === String(cur) ? "selected" : ""}>${l}</option>`).join("");
+      const news = state.inbox.slice(0, 4).map(n => `<div class="pm-row"><span>${n.date}</span><strong>${n.title}</strong></div>`).join("") || "<p>No news yet.</p>";
+      document.getElementById("office").innerHTML = `
+        <div class="panel"><div class="panel-title">${badge(club)} ${table.indexOf(club) + 1}º place, ${club.stats.pts} pts</div>
+          ${club.stadium ? `<p>${club.stadium}, ${club.city}. Capacity ${club.capacity.toLocaleString()}.</p>` : ""}</div>
+        <div class="panel"><div class="panel-title">Next match</div>${next}</div>
+        <div class="panel"><div class="panel-title">Tactics</div>
+          <div class="pm-actions">
+            <select id="of-formation" aria-label="Formation">${opts(["4-3-3","4-4-2","3-5-2","5-3-2"].map(x => [x, x]), state.formation || "4-3-3")}</select>
+            <select id="of-style" aria-label="Playing style">${opts(Object.entries(STYLES).map(([k, v]) => [k, v[0]]), state.style || "balanced")}</select>
+            <select id="of-captain" aria-label="Captain">${opts([["", "No captain"], ...club.players.map(p => [p.id, "Captain: " + p.name])], state.captainId || "")}</select>
+            <button class="secondary-btn" id="of-best">Pick best XI</button>
+          </div></div>
+        <div class="panel"><div class="panel-title">News and inbox</div>${news}
+          <div class="pm-actions"><button class="secondary-btn" data-go="inbox">Open inbox</button><button class="secondary-btn" data-go="press">Press conference</button></div></div>`;
+      const set = (id, fn) => document.getElementById(id).onchange = e => { fn(e.target.value); saveGame(true); renderAll(); };
+      set("of-formation", v => { state.formation = v; pickBestXI(club); });
+      set("of-style", v => state.style = v);
+      set("of-captain", v => state.captainId = Number(v) || null);
+      document.getElementById("of-best").onclick = () => { pickBestXI(club); saveGame(true); renderAll(); };
+      document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => document.querySelector(`[data-tab="${b.dataset.go}"]`).click());
+    }
+
+    function expireContracts(club) {
+      const gone = club.players.filter(p => p.contractYears <= 0 && (p.happiness < 50 || p.traits.ambition >= 13));
+      club.players = club.players.filter(p => !gone.includes(p));
+      club.players.forEach(p => { if (p.contractYears <= 0) p.contractYears = 1; });
+      world().free.push(...gone);
+      gone.forEach(p => addInbox("Contracts", `${p.name} left on a free`, `His contract expired and he chose to leave.`));
+      // keep a playable squad with academy players in the positions lost
+      gone.forEach(p => { if (club.players.length < 14 || p.pos === "GK") club.players.push(ensurePlayer(createPlayer(p.pos, 58, randInt(17, 19)))); });
+    }
+
+    // ===== Club world: staff, board, training, market, finances, fans, ultras =====
+    const ROLES = ["President","Sporting Director","Assistant Coach","Goalkeeping Coach","Fitness Coach","Physio","Chief Scout"];
+    const STAFF_TYPES = { Demanding: "Pushes development, players enjoy it less.", Motivator: "Lifts the mood.", Methodical: "Improves development.", Relaxed: "Calm dressing room, slower progress." };
+    const DRILLS = { tactics: "Team tactics", setpieces: "Set pieces", teamwork: "Teamwork", recovery: "Recovery" };
+    const RULES = { flares: "No flares", chants: "No offensive chants", pitch: "No pitch invasions" };
+    const me = () => getClubById(state.userClubId);
+    const pick = a => a[randInt(0, a.length - 1)];
+    const round1 = v => Math.round(v * 10) / 10;
+
+    function makeStaff(role, max = 16) {
+      const skill = randInt(6, max);
+      return { id: nextUid++, role, name: `${pick(FIRST_NAMES)} ${pick(LAST_NAMES)}`, type: pick(Object.keys(STAFF_TYPES)), skill, motivation: randInt(5, 19), knowledge: randInt(5, 19), wage: skill * 2, years: randInt(1, 3) };
+    }
+    function world() {
+      if (state.world && state.world.owner === state.userClubId) return state.world;
+      const c = me(), cap = c.capacity || 15000;
+      const fans = ({ SLB: 6e6, FCP: 3e6, SCP: 3.5e6 })[c.code] || cap * 8;
+      return state.world = { owner: c.id, staff: ROLES.map(r => makeStaff(r)), market: ROLES.slice(1).map(r => makeStaff(r, 19)),
+        free: ["GK","DEF","DEF","MID","MID","FWD"].map(p => ensurePlayer(createPlayer(p, c.baseOvr - 6))),
+        fans, members: Math.round(cap * 1.4), holders: Math.round(cap * 0.45), drill: "tactics", fam: {}, set: 0, plans: {}, vice: null, takers: null,
+        ultras: { fund: 0, stand: "South", max: 1500, rules: { flares: true }, mood: 65, heat: randInt(30, 80) },
+        ledger: {}, last: c.budget, talk: "", reply: "" };
+    }
+    const staff = role => world().staff.find(s => s.role === role) || { skill: 5, type: "Relaxed" };
+    function book(k, v) { const l = world().ledger; l[k] = Math.round(((l[k] || 0) + v) * 100) / 100; }
+    function ultraMood(u) { return u.mood < 35 ? (u.heat > 55 ? "Aggressive" : "Angry") : u.mood > 70 ? (u.heat > 55 ? "Passionate" : "Happy") : "Restless"; }
+
+    const baseCaptain = captainBonus;
+    captainBonus = function (c) {
+      if (c.id !== state.userClubId) return 0;
+      const w = world(), u = w.ultras;
+      let b = baseCaptain(c);
+      const v = c.players.find(p => p.id === w.vice && p.starter);
+      if (!b && v) b = (v.traits.leadership - 8) / 15;
+      const taker = c.players.find(p => p.id === w.takers && p.starter);
+      return b + (w.fam[state.style || "balanced"] || 0) / 100 + w.set / 100 * (taker ? 1.3 : 1) + u.max / 5000 * (u.mood - 40) / 80;
+    };
+
+    function weeklyWork() {
+      const w = world(), c = me(), a = staff("Assistant Coach");
+      const quality = a.skill + (a.type === "Demanding" || a.type === "Methodical" ? 3 : a.type === "Relaxed" ? -3 : 0);
+      if (w.drill === "tactics") { const s = state.style || "balanced"; w.fam[s] = Math.min(100, (w.fam[s] || 0) + 4 + quality / 3); }
+      if (w.drill === "setpieces") w.set = Math.min(100, w.set + 3 + quality / 4);
+      c.players.forEach(p => {
+        ensurePlayer(p);
+        if (w.drill === "teamwork") p.happiness = clamp(p.happiness + 2, 0, 100);
+        const rec = (staff("Fitness Coach").skill + staff("Physio").skill) / 12 + (w.drill === "recovery" ? 3 : 0);
+        p.fitness = clamp(p.fitness + rec, 0, 100);
+        p.happiness = clamp(p.happiness + (a.type === "Motivator" ? 1 : a.type === "Demanding" ? -1 : 0), 0, 100);
+        const plan = w.plans[p.id];
+        const coach = p.pos === "GK" ? staff("Goalkeeping Coach").skill : quality;
+        if (plan && Math.random() < (coach + p.traits.professionalism) / 250) {
+          if (plan in p.traits) p.traits[plan] = Math.min(20, p.traits[plan] + 1);
+          else if (attr(p, plan) < 20) { p.attrOff[plan] = (p.attrOff[plan] || 0) + 1; if (Math.random() < 0.25) p.ovr = Math.min(92, p.ovr + 1); }
+          addInbox("Training", `${p.name} improved`, `Progress in ${TRAIT_NAMES[plan] || plan}.`);
+        }
+      });
+    }
+
+    const baseRound = runFullRound;
+    runFullRound = function () {
+      const w = world(), c = me(), before = c.budget;
+      if (before !== w.last) book("Transfers, contracts and upgrades", before - w.last);
+      if (state.currentRound === 0) { const t = w.holders * state.seasonTicketPrice / 1e6; c.budget = round1(c.budget + t); book("Season tickets", t); }
+      const start = c.budget, res = baseRound();
+      const wages = c.players.reduce((s, p) => s + p.wage, 0) / 1000;
+      const home = res && res.hc.id === c.id;
+      if (res) { book("Player wages", -wages); book(home ? "Matchday tickets" : "Travel", c.budget - start + wages); }
+      const u = w.ultras, members = w.members * 3 / 1e6, tv = w.fans * 1e-7, sw = w.staff.reduce((s, x) => s + x.wage, 0) / 1000, uc = u.fund * 0.05;
+      c.budget = Math.max(0, round1(c.budget + members + tv - sw - uc));
+      book("Membership fees", members); book("TV and sponsors", tv); book("Staff wages", -sw); book("Ultras funding", -uc);
+      if (res) {
+        const diff = (res.hg - res.ag) * (home ? 1 : -1), sign = Math.sign(diff);
+        w.fans = Math.round(w.fans * (1 + sign * 0.003));
+        w.members = Math.round(w.members * (1 + sign * 0.004));
+        const strict = Object.values(u.rules).filter(Boolean).length;
+        u.mood = clamp(u.mood + sign * 7 + u.fund * 2 - strict + 1, 0, 100);
+        if (home && strict && Math.random() < (u.heat / 100) * (u.mood < 45 ? 0.35 : 0.08)) {
+          const fine = round1(0.1 * strict);
+          c.budget = Math.max(0, round1(c.budget - fine)); book("Fines", -fine);
+          addInbox("Ultras", "Rules broken in the stands", `The ultras are ${ultraMood(u).toLowerCase()}. The club was fined €${fine}M.`);
+        }
+      }
+      weeklyWork();
+      w.last = c.budget; saveGame(true);
+      return res;
+    };
+
+    const baseSeason = startNextSeason;
+    startNextSeason = function () {
+      const w = world(), c = me();
+      c.players.filter(p => p.loan).forEach(p => { const o = getClubById(p.loan); if (o) o.players.push(p); delete p.loan; });
+      c.players = c.players.filter(p => !getAllClubs().some(o => o.id !== c.id && o.players.includes(p)));
+      baseSeason();
+      w.staff = w.staff.map(s => { if (--s.years > 0) return s; addInbox("Staff", `${s.name}'s contract ended`, `An interim ${s.role} took over.`); return { ...makeStaff(s.role, 10), years: 1 }; });
+      w.holders = Math.round(Math.min((c.capacity || 15000) * 0.9, w.holders * clamp(1.3 - state.seasonTicketPrice / 1000, 0.8, 1.15)));
+      saveGame(true); renderAll();
+    };
+
+    function doAction(act, id) {
+      const w = world(), c = me(), u = w.ultras;
+      const pay = v => { if (c.budget < v) { showToast("Not enough budget."); return false; } c.budget = round1(c.budget - v); return true; };
+      if (act === "free") { const p = w.free.find(x => x.id === id); if (p && pay(round1(p.wage * 0.01))) { w.free = w.free.filter(x => x !== p); p.contractYears = 2; p.starter = false; c.players.push(p); } }
+      if (act === "loan") {
+        const o = getAllClubs().find(x => x.players.some(p => p.id === id)), p = o.players.find(x => x.id === id);
+        if (c.players.filter(x => x.loan).length >= 3) return showToast("Loan limit is 3.");
+        if (pay(round1(calcPlayerValue(p.ovr, p.age) * 0.12))) { o.players = o.players.filter(x => x !== p); p.loan = o.id; p.starter = false; p.contractYears++; c.players.push(p); }
+      }
+      if (act === "hire") { const s = w.market.find(x => x.id === id); if (s && pay(round1(s.skill * 0.05))) { w.staff = w.staff.map(x => x.role === s.role ? s : x); w.market = w.market.filter(x => x !== s).concat(makeStaff(s.role, 19)); } }
+      if (act === "extend") { const s = w.staff.find(x => x.id === id); if (s && pay(round1(s.wage * 0.005))) { s.years += 2; s.wage = Math.round(s.wage * 1.1); } }
+      if (act.startsWith("meet-")) {
+        const key = `${state.season}-${state.currentRound}`;
+        if (w.talk === key) return showToast("One board meeting per week.");
+        w.talk = key;
+        const ok = Math.random() * 100 < state.boardConfidence - (staff("President").type === "Demanding" ? 20 : 0);
+        if (act === "meet-budget") { if (ok) c.budget = round1(c.budget + c.budget * 0.1 + 0.5); w.reply = ok ? "The board releases extra funds." : "No more money for now."; }
+        if (act === "meet-stadium") { if (ok) c.capacity = Math.round((c.capacity || 15000) * 1.05); w.reply = ok ? "A small expansion is approved." : "The expansion is refused."; }
+        if (act === "meet-fans") { w.members = Math.round(w.members * (ok ? 1.03 : 1)); w.reply = ok ? "A membership campaign starts." : "The board sees no need."; }
+        if (!ok) state.boardConfidence = clamp(state.boardConfidence - 3, 0, 100);
+      }
+      saveGame(true); renderAll();
+    }
+
+    let marketView = "market";
+    const opt = (list, cur) => list.map(([v, l]) => `<option value="${v}" ${String(v) === String(cur) ? "selected" : ""}>${l}</option>`).join("");
+    const line = (l, r) => `<div class="pm-row"><span>${l}</span><strong>${r}</strong></div>`;
+    const btn = (act, label, id = 0) => `<button class="secondary-btn" data-act="${act}" data-id="${id}">${label}</button>`;
+    const sel = (key, label, list, cur) => line(label, `<select data-set="${key}" aria-label="${label}">${opt(list, cur)}</select>`);
+    const panel = (title, body) => `<div class="panel"><div class="panel-title">${title}</div>${body}</div>`;
+    function box(tab, id) {
+      let el = document.getElementById(id);
+      if (!el) { el = document.createElement("div"); el.id = id; document.getElementById("tab-" + tab).prepend(el); }
+      return el;
+    }
+    function staffLine(s, act, label) { return line(`${s.role}: ${s.name}<br><small>${s.type}. ${STAFF_TYPES[s.type]} Skill ${s.skill}, motivation ${s.motivation}, knowledge ${s.knowledge}. €${s.wage}k, ${s.years} yr</small>`, btn(act, label, s.id)); }
+
+    function renderWorld() {
+      const w = world(), c = me(), u = w.ultras;
+      const players = [["", "None"], ...c.players.map(p => [p.id, p.name])];
+      box("training", "w-train").innerHTML = panel("Weekly focus",
+          sel("drill", "Drill", Object.entries(DRILLS), w.drill) + sel("vice", "Vice-captain", players, w.vice || "") + sel("takers", "Set piece taker", players, w.takers || "")
+          + line("Set pieces", Math.round(w.set) + "%") + Object.entries(STYLES).map(([k, v]) => line(v[0] + " familiarity", Math.round(w.fam[k] || 0) + "%")).join(""))
+        + panel("Individual plans", c.players.map(p => sel("plan-" + p.id, p.name, [["", "No plan"], ...ATTRS[p.pos].map(a => [a, a]), ...["leadership","professionalism","intelligence"].map(k => [k, TRAIT_NAMES[k]])], w.plans[p.id] || "")).join(""));
+
+      const others = getAllClubs().filter(o => o.id !== c.id);
+      const loanable = others.flatMap(o => o.players.filter(p => !p.starter && p.age <= 25).slice(0, 1)).slice(0, 15);
+      const player = (p, act, label, cost) => line(`${p.name} (${p.pos}, ${p.age}, ${p.ovr} OVR)`, btn(act, `${label} ${formatMoney(cost)}`, p.id));
+      const views = { market: "", free: panel("Free agents", w.free.map(p => player(p, "free", "Sign", p.wage * 0.01)).join("")),
+        loans: panel("Loans until end of season", loanable.map(p => player(p, "loan", "Loan", calcPlayerValue(p.ovr, p.age) * 0.12)).join("")),
+        staff: panel("Staff available", w.market.map(s => staffLine(s, "hire", "Hire")).join("")) };
+      const mk = box("transfers", "w-market");
+      mk.innerHTML = `<div class="tabs">${[["market","On the market"],["free","Free agents"],["loans","Loans"],["staff","Staff"]].map(([k, l]) => `<button class="tab-btn ${k === marketView ? "active" : ""}" data-view="${k}">${l}</button>`).join("")}</div>${views[marketView]}`;
+      [...mk.parentElement.children].forEach(x => { if (x !== mk) x.classList.toggle("hidden", marketView !== "market"); });
+
+      const total = Object.values(w.ledger).reduce((a, b) => a + b, 0);
+      box("finances", "w-ledger").innerHTML = panel("Income and spending this career",
+        (Object.entries(w.ledger).map(([k, v]) => line(k, `${v >= 0 ? "+" : "-"}€${Math.abs(v).toFixed(2)}M`)).join("") || "<p>Play a matchday to see the figures.</p>") + line("Balance", `€${total.toFixed(2)}M`));
+
+      box("club", "w-club").innerHTML =
+        panel("Stadium and supporters", line("Stadium", c.stadium || "Not set") + line("Location", c.city || "Not set") + line("Capacity", (c.capacity || 15000).toLocaleString())
+          + line("Members", w.members.toLocaleString()) + line("Season ticket holders", w.holders.toLocaleString()) + line("Fans worldwide (estimate)", w.fans.toLocaleString()))
+        + panel("Board", w.staff.slice(0, 2).map(s => staffLine(s, "extend", "Extend")).join("") + line("Board confidence", state.boardConfidence + "%")
+          + `<div class="pm-actions">${btn("meet-budget", "Ask for budget")}${btn("meet-stadium", "Discuss stadium")}${btn("meet-fans", "Discuss members")}</div><p>${w.reply}</p>`)
+        + panel("Coaching staff", w.staff.slice(2).map(s => staffLine(s, "extend", "Extend")).join(""))
+        + panel("Ultras: " + ultraMood(u), line("Mood", Math.round(u.mood) + "/100") + line("Temper", u.heat > 55 ? "Fiery" : "Controlled")
+          + sel("fund", "Club funding", [[0, "None"], [1, "Some"], [2, "Generous"]], u.fund) + sel("stand", "Stand", ["North","South","East","West"].map(x => [x, x]), u.stand)
+          + sel("max", "Member limit", [500, 1500, 3000, 5000].map(x => [x, x]), u.max)
+          + Object.entries(RULES).map(([k, l]) => line(l, `<input type="checkbox" data-set="rule-${k}" aria-label="${l}" ${u.rules[k] ? "checked" : ""}>`)).join(""));
+    }
+    const baseRender = renderAll;
+    renderAll = function () { baseRender(); if (me()) renderWorld(); };
+
+    const gameScreen = document.getElementById("screen-game");
+    gameScreen.addEventListener("click", e => {
+      const b = e.target.closest("[data-act],[data-view]");
+      if (!b) return;
+      if (b.dataset.view) { marketView = b.dataset.view; renderWorld(); } else doAction(b.dataset.act, Number(b.dataset.id));
+    });
+    gameScreen.addEventListener("change", e => {
+      const k = e.target.dataset.set;
+      if (!k) return;
+      const w = world(), v = e.target.value;
+      if (k === "drill") w.drill = v;
+      else if (k === "vice" || k === "takers") w[k] = Number(v) || null;
+      else if (k.startsWith("plan-")) w.plans[k.slice(5)] = v;
+      else if (k.startsWith("rule-")) w.ultras.rules[k.slice(5)] = e.target.checked;
+      else w.ultras[k] = k === "stand" ? v : Number(v);
+      saveGame(true); renderAll();
+    });
 
     // Bindings
     document.getElementById("btn-new-game").onclick = () => showScreen("profile");
