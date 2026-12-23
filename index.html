@@ -267,6 +267,7 @@
     <section id="screen-game" class="hidden">
       <nav class="tabs">
         <button class="tab-btn active" data-tab="squad">Office</button>
+        <button class="tab-btn" data-tab="calendar">Calendar</button>
         <button class="tab-btn" data-tab="training">Training</button>
         <button class="tab-btn" data-tab="table">Standings</button>
         <button class="tab-btn" data-tab="cup">Cup</button>
@@ -311,6 +312,7 @@
       <div id="tab-club" class="tab-content hidden"></div>
 
       <!-- Training -->
+      <div id="tab-calendar" class="tab-content hidden"><div class="panel" id="calendar"></div></div>
       <div id="tab-training" class="tab-content hidden">
         <div class="panel">
           <div class="panel-header">
@@ -761,7 +763,8 @@
     }
 
     function initCup() {
-      const all = [...state.div1Clubs, ...state.div2Clubs].slice(0, 16);
+      const pool = getAllClubs().filter(c => c.id !== state.userClubId).sort(() => Math.random() - 0.5);
+      const all = [getClubById(state.userClubId), ...pool.slice(0, 15)];
       const shuffled = all.sort(() => Math.random() - 0.5);
       const matches = [];
       for (let i = 0; i < shuffled.length; i += 2) {
@@ -840,6 +843,7 @@
       state.world = null;
       state.div1Fixtures = generateSchedule(state.div1Clubs);
       state.div2Fixtures = generateSchedule(state.div2Clubs);
+      state.results = {};
       initCup();
 
       const club = getClubById(clubId);
@@ -858,6 +862,7 @@
       const cfg = COUNTRIES[state.countryKey];
       getAllClubs().forEach(c => { applyIdentity(c); c.players.forEach(ensurePlayer); });
       renderOffice(club);
+      renderCalendar();
 
       document.getElementById("header-date").textContent = state.currentDate;
       document.getElementById("header-club-name").textContent = club.name;
@@ -1110,15 +1115,17 @@
       }).join("");
     }
 
-    function playCupRound() {
+    function playCupRound(live) {
       if (state.cup.winner) return;
       const winners = [];
       state.cup.matches.forEach(m => {
         const hc = getClubById(m.home), ac = getClubById(m.away);
         let hg = Math.max(0, Math.round(randInt(0, 3) + (getAvgXI(hc) - getAvgXI(ac)) * 0.05));
         let ag = Math.max(0, Math.round(randInt(0, 3) - (getAvgXI(hc) - getAvgXI(ac)) * 0.05));
-        if (hg === ag) hg++;
-        m.hg = hg; m.ag = ag; m.winner = hg > ag ? m.home : m.away;
+        const mine = m.home === state.userClubId || m.away === state.userClubId;
+        if (mine && live) ({ hg, ag } = live);
+        m.hg = hg; m.ag = ag; m.winner = hg > ag || (hg === ag && Math.random() < 0.5) ? m.home : m.away;
+        if (mine) state.results["cup" + state.cup.matches.length] = `${hc.code} ${hg}-${ag} ${ac.code}${hg === ag ? ` (${getClubById(m.winner).code} on pens)` : ""}`;
         winners.push(m.winner);
       });
       if (winners.length === 1) {
@@ -1307,6 +1314,8 @@
       getAllClubs().filter(c => c.id !== state.userClubId).forEach(c => c.players.forEach(p => { if (p.contractYears <= 0) p.contractYears = randInt(1, 3); }));
 
       state.season++;
+      state.results = {};
+      getAllClubs().forEach(c => c.players.forEach(p => { p.injury = 0; p.ban = 0; }));
       state.currentRound = 0;
       state.youthPromotedThisSeason = false;
       state.div1Fixtures = generateSchedule(state.div1Clubs);
@@ -1608,7 +1617,7 @@ Holstein Kiel|KSV|#004b91|#fff|Holstein-Stadion|15000|Kiel|54.35|10.12`.split("\
       const [d, m, f] = (state.formation || "4-3-3").split("-").map(Number);
       const need = { GK: 1, DEF: d, MID: m, FWD: f };
       club.players.forEach(p => p.starter = false);
-      const best = [...club.players].sort((a, b) => (b.ovr + b.fitness / 10) - (a.ovr + a.fitness / 10));
+      const best = club.players.filter(p => !out(p)).sort((a, b) => (b.ovr + b.fitness / 10) - (a.ovr + a.fitness / 10));
       best.forEach(p => { if (need[p.pos] > 0) { p.starter = true; need[p.pos]--; } });
       best.filter(p => !p.starter).slice(0, 11 - best.filter(p => p.starter).length).forEach(p => p.starter = true);
     }
@@ -1896,7 +1905,7 @@ Holstein Kiel|KSV|#004b91|#fff|Holstein-Stadion|15000|Kiel|54.35|10.12`.split("\
     };
     document.getElementById("btn-view-div1").onclick = () => { viewingStandingsDiv = 1; renderStandings(); };
     document.getElementById("btn-view-div2").onclick = () => { viewingStandingsDiv = 2; renderStandings(); };
-    document.getElementById("btn-play-cup").onclick = playCupRound;
+    document.getElementById("btn-play-cup").classList.add("hidden");
     document.getElementById("btn-new-season").onclick = startNextSeason;
     document.getElementById("btn-save-game").onclick = () => saveGame(false);
     document.getElementById("btn-open-menu").onclick = () => showScreen("intro");
@@ -1910,8 +1919,7 @@ Holstein Kiel|KSV|#004b91|#fff|Holstein-Stadion|15000|Kiel|54.35|10.12`.split("\
     showScreen("intro");
     // ===== Live 2D match engine =====
     function startLiveMatch() {
-      const fx = getUserDivision() === 1 ? state.div1Fixtures : state.div2Fixtures;
-      const m = fx[state.currentRound].find(x => x.home === state.userClubId || x.away === state.userClubId);
+      const m = userFixture(), cards = {}, reds = [0, 0], hurt = [];
       const clubs = [getClubById(m.home), getClubById(m.away)], mine = clubs[0].id === state.userClubId ? 0 : 1;
       const original = clubs[mine].players.map(p => [p, p.starter]);
       clubs.forEach(c => c.players.forEach(ensurePlayer));
@@ -1933,18 +1941,54 @@ Holstein Kiel|KSV|#004b91|#fff|Holstein-Stadion|15000|Kiel|54.35|10.12`.split("\
 
       function fillSubs() {
         const o = p => `<option value="${p.id}">${p.pos} ${p.name} (${p.ovr}, ${Math.round(p.fitness)}%)</option>`;
-        $("lv-out").innerHTML = xi(mine).map(o).join("");
-        $("lv-in").innerHTML = clubs[mine].players.filter(p => !p.starter && !off.has(p.id)).map(o).join("");
+        $("lv-out").innerHTML = xi(mine).map(o).join("") + (xi(mine).length < 11 - reds[mine] ? `<option value="0">Fill empty spot</option>` : "");
+        $("lv-in").innerHTML = clubs[mine].players.filter(p => !p.starter && !off.has(p.id) && !out(p)).map(o).join("");
       }
       function home(p, i) {
         const line = { GK: 14, DEF: 70, MID: 140, FWD: 215 }[p.pos], same = xi(i).filter(q => q.pos === p.pos);
         const y = 200 * (same.indexOf(p) + 1) / (same.length + 1);
         return { x: i ? 320 - line : line, y };
       }
+      function goal(i, s, how) {
+        score[i]++; flash = 1.5; side = i; carrier = s; goals[s.id] = (goals[s.id] || 0) + 1;
+        const text = `GOAL${how}! ${clubs[i].name}: ${s.name} scores!`;
+        events.push({ min: minute, text }); say(text, true);
+      }
+      const any = list => list[randInt(0, list.length - 1)];
+      function sendOff(i, p, why) { reds[i]++; p.starter = false; off.add(p.id); say(`🟥 ${p.name} (${clubs[i].code}) ${why}`); if (i === mine) p.ban = -1; fillSubs(); }
+      function incidents() {
+        const i = Math.random() < 0.5 ? 0 : 1, team = xi(i), other = xi(1 - i);
+        if (team.length < 7 || !other.length) return;
+        if (Math.random() < 0.22) {
+          // calmer players foul less and see fewer cards
+          let p = any(team); if (p.traits.temperament > 12) p = any(team);
+          const r = Math.random();
+          if (r < 0.006) sendOff(i, p, "is sent off for a dangerous tackle.");
+          else if (r < 0.15) { cards[p.id] = (cards[p.id] || 0) + 1; if (cards[p.id] === 2) sendOff(i, p, "gets a second yellow."); else say(`🟨 ${p.name} (${clubs[i].code}) is booked.`); }
+          if (Math.random() < 0.012) {
+            const t = pickPlayer(other, "goal"); say(`Penalty to ${clubs[1 - i].name}!`);
+            if (Math.random() < 0.76) goal(1 - i, t, " (pen)"); else say(`${t.name} misses the penalty!`);
+          }
+        }
+        if (Math.random() < 0.09) {
+          say(`Corner to ${clubs[i].code}.`);
+          const h = team.filter(p => p.pos === "DEF" || p.pos === "FWD");
+          if (h.length && Math.random() < 0.035) goal(i, any(h), " (header)");
+        } else if (Math.random() < 0.03) say(`${any(team).name} is caught offside.`);
+        const v = any(team);
+        if (Math.random() < 0.002 + (100 - v.fitness) / 12000) {
+          v.starter = false; off.add(v.id); say(`🚑 ${v.name} (${clubs[i].code}) is injured.`);
+          if (i === mine) { hurt.push(v); paused = true; $("lv-pause").textContent = "Resume"; }
+          else { const b = clubs[i].players.find(p => !p.starter && !off.has(p.id) && p.pos === v.pos); if (b) b.starter = true; }
+          fillSubs();
+        }
+      }
       function playMinute() {
         minute++; held[side]++;
         const [hc, ac] = clubs;
-        const diff = (getAvgXI(hc) + 1.2 + captainBonus(hc)) - (getAvgXI(ac) + captainBonus(ac));
+        incidents();
+        const short = i => (11 - xi(i).length) * 5;
+        const diff = (getAvgXI(hc) + 1.2 + captainBonus(hc) - short(0)) - (getAvgXI(ac) + captainBonus(ac) - short(1));
         const [, hf, ha] = styleOf(hc), [, af, aa] = styleOf(ac);
         const chance = [clamp(0.015 + diff * 0.0008 + hf + aa, 0.005, 0.03), clamp(0.013 - diff * 0.0008 + af + ha, 0.005, 0.028)];
         if (Math.random() < 0.45 - (side ? -diff : diff) * 0.008) { side = 1 - side; carrier = null; }
@@ -1957,11 +2001,9 @@ Holstein Kiel|KSV|#004b91|#fff|Holstein-Stadion|15000|Kiel|54.35|10.12`.split("\
           const s = pickPlayer(xi(i), "goal");
           carrier = s;
           if (r < chance[i]) {
-            score[i]++; flash = 1.5; goals[s.id] = (goals[s.id] || 0) + 1;
+            goal(i, s, "");
             const a = pickPlayer(xi(i), "assist", s);
             if (a && Math.random() < 0.75) assists[a.id] = (assists[a.id] || 0) + 1;
-            const text = `GOAL! ${clubs[i].name}: ${s.name} scores!`;
-            events.push({ min: minute, text }); say(text, true);
           } else say(`${s.name} (${clubs[i].code}) ${Math.random() < 0.5 ? "shoots wide" : "is denied by the keeper"}.`);
         });
         xi(mine).forEach(p => p.fitness = Math.max(45, p.fitness - 0.04));
@@ -1992,9 +2034,21 @@ Holstein Kiel|KSV|#004b91|#fff|Holstein-Stadion|15000|Kiel|54.35|10.12`.split("\
       }
       function finish() {
         if (done) return; done = true;
-        livePlayed = { hg: score[0], ag: score[1], events, goals, assists };
-        runFullRound();
-        livePlayed = null;
+        clubs[mine].players.forEach(p => {
+          if (p.injury > 0) p.injury--;
+          if (p.ban > 0) p.ban--; else if (p.ban < 0) p.ban = 1;
+        });
+        hurt.forEach(p => p.injury = Math.max(1, randInt(1, 5) - Math.floor((clubs[mine].medicalLevel || 1) / 3)));
+        if (m.cup) {
+          clubs.forEach(c => c.players.forEach(p => { p.goals += goals[p.id] || 0; p.assists += assists[p.id] || 0; }));
+          clubs.forEach((c, i) => { afterMatch(c, score[i], score[1 - i], xi(i), goals, assists); xi(i).forEach(p => p.fitness = Math.max(45, p.fitness - 3)); });
+          playCupRound({ hg: score[0], ag: score[1] });
+        } else {
+          state.results["r" + state.currentRound] = `${clubs[0].code} ${score[0]}-${score[1]} ${clubs[1].code}`;
+          livePlayed = { hg: score[0], ag: score[1], events, goals, assists };
+          runFullRound();
+          livePlayed = null;
+        }
         original.forEach(([p, s]) => p.starter = s);
         box.innerHTML = `<p style="text-align:center">Full time. Possession ${Math.round(held[0] / (held[0] + held[1]) * 100)}%, shots ${shots[0]} - ${shots[1]}.</p>`;
         $("btn-finish-match-modal").classList.remove("hidden"); $("btn-close-match").classList.remove("hidden");
@@ -2014,16 +2068,76 @@ Holstein Kiel|KSV|#004b91|#fff|Holstein-Stadion|15000|Kiel|54.35|10.12`.split("\
       $("lv-sub").onclick = () => {
         const find = id => clubs[mine].players.find(p => p.id === Number($(id).value));
         const a = find("lv-out"), b = find("lv-in");
-        if (!subs || !a || !b) return;
-        a.starter = false; b.starter = true; off.add(a.id); subs--;
-        $("lv-sub").textContent = `Substitute (${subs})`; say(`Substitution: ${b.name} on for ${a.name}.`); fillSubs();
+        if (!subs || !b || (!a && xi(mine).length >= 11 - reds[mine])) return;
+        if (a) { a.starter = false; off.add(a.id); }
+        b.starter = true; subs--;
+        $("lv-sub").textContent = `Substitute (${subs})`; say(`Substitution: ${b.name} comes on.`); fillSubs();
       };
-      $("btn-play-match-modal").classList.add("hidden");
+      $("btn-play-match-modal").classList.add("hidden"); $("btn-close-match").classList.add("hidden");
       fillSubs(); requestAnimationFrame(frame);
+    }
+    // ===== Calendar, pre-match selection =====
+    const CUP_AT = { 8: 4, 4: 10, 2: 18, 1: 26 };
+    function out(p) { return p.injury > 0 || p.ban > 0; }
+    function cupDue() { return !state.cup.winner && state.currentRound >= CUP_AT[state.cup.matches.length]; }
+    function leagueFixtures() { return getUserDivision() === 1 ? state.div1Fixtures : state.div2Fixtures; }
+    function userFixture() {
+      const mine = x => x.home === state.userClubId || x.away === state.userClubId;
+      if (cupDue()) { const c = state.cup.matches.find(mine); return c && { ...c, cup: true }; }
+      return (leagueFixtures()[state.currentRound] || []).find(mine);
+    }
+    function dateOf(round, shift = 0) { return new Date(Date.UTC(2025 + state.season, 7, 1 + 7 * round + shift)).toLocaleDateString("en-GB", { day: "2-digit", month: "short", timeZone: "UTC" }); }
+    function renderCalendar() {
+      state.results = state.results || {};
+      const cupName = COUNTRIES[state.countryKey].cupName, rows = [];
+      const row = (d, comp, text, now) => rows.push(`<div class="pm-row" style="${now ? "background:var(--bg-elevated)" : ""}"><span>${d} · ${comp}</span><strong>${text}</strong></div>`);
+      leagueFixtures().forEach((round, r) => {
+        Object.entries(CUP_AT).filter(([, at]) => at === r).forEach(([n]) => {
+          const m = +n === state.cup.matches.length && state.cup.matches.find(x => x.home === state.userClubId || x.away === state.userClubId);
+          row(dateOf(r, -3), cupName, state.results["cup" + n] || (m ? `${getClubById(m.home).code} vs ${getClubById(m.away).code}` : "To be drawn"), cupDue() && r <= state.currentRound);
+        });
+        const m = round.find(x => x.home === state.userClubId || x.away === state.userClubId);
+        row(dateOf(r), `Round ${r + 1}`, state.results["r" + r] || (m ? `${getClubById(m.home).name} vs ${getClubById(m.away).name}` : "Bye"), !cupDue() && r === state.currentRound);
+      });
+      document.getElementById("calendar").innerHTML = `<div class="panel-title">Season calendar</div>${rows.join("")}`;
+    }
+    function renderPrematch(m) {
+      const club = getClubById(state.userClubId), box = document.getElementById("live-box");
+      const xi = club.players.filter(p => p.starter), ok = xi.length === 11 && xi.filter(p => p.pos === "GK").length === 1;
+      const opts = (list, cur) => list.map(([v, l]) => `<option value="${v}" ${v === cur ? "selected" : ""}>${l}</option>`).join("");
+      box.innerHTML = `<div class="pm-actions">
+          <select id="pre-formation" aria-label="Formation">${opts(["4-3-3", "4-4-2", "3-5-2", "5-3-2"].map(x => [x, x]), state.formation || "4-3-3")}</select>
+          <select id="pre-style" aria-label="Playing style">${opts(Object.entries(STYLES).map(([k, v]) => [k, v[0]]), state.style || "balanced")}</select>
+          <button class="secondary-btn" id="pre-best">Best XI</button></div>
+        <p>${xi.length}/11 selected${ok ? "" : ". Pick 11 players with exactly one goalkeeper."}</p>`
+        + ["GK", "DEF", "MID", "FWD"].flatMap(pos => club.players.filter(p => p.pos === pos)).map(p =>
+          `<label class="pm-row"><input type="checkbox" data-pre="${p.id}" ${p.starter ? "checked" : ""} ${out(p) ? "disabled" : ""}><span>${p.pos} ${p.name}</span><strong>${p.injury > 0 ? "Injured" : p.ban > 0 ? "Suspended" : `${p.ovr} · ${Math.round(p.fitness)}%`}</strong></label>`).join("");
+      document.getElementById("btn-play-match-modal").disabled = !ok;
+      const redo = () => { saveGame(true); renderAll(); renderPrematch(m); };
+      document.getElementById("pre-formation").onchange = e => { state.formation = e.target.value; pickBestXI(club); redo(); };
+      document.getElementById("pre-style").onchange = e => { state.style = e.target.value; saveGame(true); };
+      document.getElementById("pre-best").onclick = () => { pickBestXI(club); redo(); };
+      box.querySelectorAll("[data-pre]").forEach(b => b.onchange = () => { club.players.find(p => p.id === +b.dataset.pre).starter = b.checked; redo(); });
     }
     document.getElementById("btn-play-match-modal").onclick = startLiveMatch;
     const baseOpenMatch = openMatchdayModal;
-    openMatchdayModal = function () { document.getElementById("live-box").innerHTML = ""; baseOpenMatch(); };
+    openMatchdayModal = function () {
+      state.results = state.results || {};
+      // cup rounds the user is not part of are played automatically
+      while (cupDue() && !userFixture()) playCupRound();
+      const m = userFixture();
+      if (!m) return baseOpenMatch();
+      const hc = getClubById(m.home), ac = getClubById(m.away), $ = id => document.getElementById(id);
+      $("match-modal-title").textContent = m.cup ? state.cup.roundName : `Matchday ${state.currentRound + 1}`;
+      $("match-modal-comp").textContent = m.cup ? COUNTRIES[state.countryKey].cupName : "League Match";
+      [["home", hc], ["away", ac]].forEach(([k, c]) => { $(`modal-${k}-badge`).innerHTML = badge(c); $(`modal-${k}-name`).textContent = c.name; $(`modal-${k}-ovr`).textContent = `XI: ${getAvgXI(c)}`; });
+      $("modal-scoreboard").textContent = "0 - 0"; $("modal-match-feed").innerHTML = "";
+      $("btn-play-match-modal").classList.remove("hidden"); $("btn-finish-match-modal").classList.add("hidden"); $("btn-close-match").classList.remove("hidden");
+      const club = getClubById(state.userClubId);
+      club.players.forEach(p => { if (out(p)) p.starter = false; });
+      $("match-modal").classList.remove("hidden");
+      renderPrematch(m);
+    };
     document.getElementById("btn-continue-day").onclick = openMatchdayModal;
 
     // ===== Monthly wages =====
