@@ -634,18 +634,27 @@
       return clamp(Math.floor((Date.now() - b.getTime()) / (1000 * 60 * 60 * 24 * 365.25)), 17, 38);
     }
 
-    /* Fix for Safari/iPad "Load failed" CORS & rate-limit issues */
+    /* Multi-proxy fallback for Safari/iPad CORS and 403 blocks */
     async function safeFetchJSON(url) {
-      try {
-        const res = await fetch(url);
-        if (res.ok) return await res.json();
-      } catch (e) {
-        // Fallback to CORS proxy if blocked by Safari
+      const attempts = [
+        url,
+        `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`,
+        `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(url)}`
+      ];
+
+      let lastErr = "Sem resposta";
+      for (const target of attempts) {
+        try {
+          const res = await fetch(target);
+          if (res.ok) {
+            return await res.json();
+          }
+          lastErr = `HTTP ${res.status}`;
+        } catch (e) {
+          lastErr = e.message || "Falha de rede";
+        }
       }
-      const proxyUrl = `https://corsproxy.io/?${encodeURIComponent(url)}`;
-      const resProxy = await fetch(proxyUrl);
-      if (!resProxy.ok) throw new Error(`HTTP ${resProxy.status}`);
-      return await resProxy.json();
+      throw new Error(lastErr);
     }
 
     function sleep(ms) {
