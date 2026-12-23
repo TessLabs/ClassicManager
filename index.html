@@ -190,18 +190,32 @@
     .status-badge.info { background: var(--info-soft); color: var(--info); }
     .status-badge.danger { background: var(--danger-soft); color: var(--danger); }
 
+    /* Morale Meters */
+    .meters-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 6px;
+    }
+    @media (max-width: 640px) { .meters-grid { grid-template-columns: 1fr; } }
+    .meter-card {
+      background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px;
+    }
+    .meter-top { display: flex; justify-content: space-between; align-items: center; font-size: 0.82rem; font-weight: 700; margin-bottom: 6px; }
+    .meter-bar { height: 8px; border-radius: 999px; background: var(--bg-main); overflow: hidden; border: 1px solid var(--border); }
+    .meter-fill { height: 100%; border-radius: 999px; transition: width 0.25s ease; }
+
     /* Club Structure Grid */
     .struct-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
     .struct-card {
       background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 12px;
       padding: 14px; display: flex; flex-direction: column; gap: 8px; justify-content: space-between;
     }
+    .struct-card.built { border-color: rgba(16, 185, 129, 0.45); background: rgba(16, 185, 129, 0.06); }
     .struct-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .struct-title { font-weight: 800; font-size: 0.96rem; }
     .lvl-badge {
-      padding: 3px 9px; border-radius: 999px; font-size: 0.74rem; font-weight: 800;
-      background: var(--info-soft); color: var(--info);
+      padding: 3px 9px; border-radius: 999px; font-size: 0.72rem; font-weight: 800;
+      background: var(--info-soft); color: var(--info); white-space: nowrap;
     }
+    .lvl-badge.done { background: var(--accent-soft); color: var(--accent); }
     .struct-desc { font-size: 0.8rem; color: var(--text-muted); }
     .struct-bar { height: 7px; border-radius: 999px; background: var(--bg-main); overflow: hidden; border: 1px solid var(--border); }
     .struct-fill { height: 100%; background: var(--accent); border-radius: 999px; }
@@ -209,7 +223,11 @@
       width: 100%; padding: 9px 12px; border-radius: 9px; font-size: 0.82rem; font-weight: 800;
       background: var(--accent); color: #062118;
     }
-    .upgrade-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .upgrade-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .cat-heading {
+      font-size: 0.76rem; font-weight: 800; color: var(--text-muted); text-transform: uppercase;
+      letter-spacing: 0.7px; margin: 14px 0 8px;
+    }
 
     /* Tactics + Mini Pitch */
     .squad-top-grid { display: grid; grid-template-columns: 1fr 290px; gap: 14px; margin-bottom: 14px; align-items: start; }
@@ -326,6 +344,12 @@
     }
     .primary-btn:disabled { opacity: 0.45; cursor: not-allowed; }
     .match-actions-stack { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+    .press-btn {
+      width: 100%; max-width: 340px; padding: 11px 18px; border-radius: 11px;
+      background: var(--info-soft); color: var(--info); border: 1px solid rgba(56, 189, 248, 0.4);
+      font-weight: 800; font-size: 0.9rem;
+    }
+    .press-btn:disabled { opacity: 0.45; cursor: not-allowed; }
     .live-controls { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 10px; }
     .secondary-btn {
       background: var(--bg-elevated); color: var(--text-main); border: 1px solid var(--border);
@@ -366,18 +390,33 @@
     .inbox-list { display: flex; flex-direction: column; gap: 10px; }
     .inbox-item {
       background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 11px;
-      padding: 12px 14px; border-left: 4px solid var(--accent);
+      padding: 12px 14px; border-left: 4px solid var(--accent); cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
     }
+    .inbox-item:hover { background: #222e3c; }
     .inbox-item.warn { border-left-color: var(--warn); }
     .inbox-item.danger { border-left-color: var(--danger); }
     .inbox-item.info { border-left-color: var(--info); }
     .inbox-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; gap: 8px; }
     .inbox-title { font-weight: 800; font-size: 0.92rem; }
-    .inbox-meta { font-size: 0.74rem; color: var(--text-muted); }
-    .inbox-body { font-size: 0.85rem; color: #cbd5e1; }
-    .offer-actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
-    .btn-accept { padding: 7px 14px; border-radius: 8px; background: var(--accent); color: #062118; font-weight: 800; font-size: 0.8rem; }
-    .btn-reject { padding: 7px 14px; border-radius: 8px; background: var(--danger-soft); color: var(--danger); border: 1px solid rgba(239,68,68,0.35); font-weight: 700; font-size: 0.8rem; }
+    .inbox-meta { font-size: 0.74rem; color: var(--text-muted); white-space: nowrap; }
+    .inbox-body { font-size: 0.84rem; color: #cbd5e1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .inbox-hint { font-size: 0.72rem; color: var(--accent); font-weight: 700; margin-top: 4px; }
+    .offer-actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+    .btn-accept { padding: 8px 16px; border-radius: 8px; background: var(--accent); color: #062118; font-weight: 800; font-size: 0.84rem; }
+    .btn-reject { padding: 8px 16px; border-radius: 8px; background: var(--danger-soft); color: var(--danger); border: 1px solid rgba(239,68,68,0.35); font-weight: 700; font-size: 0.84rem; }
+
+    /* Press Conference Options */
+    .press-q { font-size: 0.98rem; font-weight: 700; margin-bottom: 14px; color: var(--text-main); line-height: 1.45; }
+    .press-options { display: flex; flex-direction: column; gap: 9px; }
+    .press-opt-btn {
+      text-align: left; padding: 12px 14px; border-radius: 10px;
+      background: var(--bg-elevated); border: 1px solid var(--border); color: var(--text-main);
+      font-size: 0.86rem; font-weight: 600; line-height: 1.35;
+    }
+    .press-opt-btn:hover { border-color: var(--accent); background: #202c3a; }
+    .press-opt-btn small { display: block; margin-top: 4px; font-size: 0.74rem; color: var(--text-muted); font-weight: 700; }
+    .press-progress { font-size: 0.75rem; font-weight: 800; color: var(--info); text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 6px; }
 
     /* Modals */
     .modal-backdrop {
@@ -385,13 +424,13 @@
       display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 100;
     }
     .modal-card {
-      width: 100%; max-width: 500px; max-height: 90vh; overflow-y: auto;
+      width: 100%; max-width: 520px; max-height: 90vh; overflow-y: auto;
       background: var(--bg-card); border: 1px solid var(--border); border-radius: 18px; padding: 20px;
     }
-    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 10px; }
     .close-btn {
       background: var(--bg-elevated); color: var(--text-muted); border: 1px solid var(--border);
-      width: 34px; height: 34px; border-radius: 10px; font-size: 1.1rem; font-weight: 700;
+      width: 34px; height: 34px; border-radius: 10px; font-size: 1.1rem; font-weight: 700; flex-shrink: 0;
     }
     .contract-summary {
       background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 11px;
@@ -402,6 +441,11 @@
     }
     .contract-feedback.bad { background: var(--danger-soft); color: var(--danger); }
     .contract-feedback.good { background: var(--accent-soft); color: var(--accent); }
+
+    .msg-full-body {
+      background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 12px;
+      padding: 14px; font-size: 0.92rem; line-height: 1.55; color: #e2e8f0; white-space: pre-line;
+    }
 
     .sub-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
     .sub-col h4 { font-size: 0.76rem; text-transform: uppercase; color: var(--text-muted); margin-bottom: 6px; }
@@ -488,7 +532,7 @@
           </button>
           <button id="btn-options" class="menu-btn secondary">Options</button>
         </div>
-        <div class="intro-version">v0.8 • Synced Calendar • Offline</div>
+        <div class="intro-version">v0.9 • Press Conferences & Complex Expansions • Offline</div>
       </div>
     </section>
 
@@ -582,7 +626,7 @@
                 </div>
               </div>
               <div style="font-size:0.8rem; color:var(--text-muted); background:var(--bg-elevated); padding:10px 12px; border-radius:10px; border:1px solid var(--border);">
-                Players with <strong style="color:var(--warn);">1y</strong> left are expiring. Use <strong>Continue</strong> or <strong>To Matchday</strong> at the top to advance days and recover fitness.
+                Players with <strong style="color:var(--warn);">1y</strong> left are expiring. High <strong>Squad Morale</strong> (from press conferences & results) gives your XI an edge on matchday.
               </div>
             </div>
             <div class="pitch" id="mini-pitch"></div>
@@ -614,10 +658,28 @@
       <div id="tab-club" class="tab-content hidden">
         <div class="panel">
           <div class="panel-header">
-            <div class="panel-title">Infrastructures</div>
+            <div class="panel-title">Club Atmosphere & Relationships</div>
+            <span class="status-badge info">Affected by Press Conferences & Results</span>
+          </div>
+          <div class="meters-grid" id="club-meters-grid"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">Core Infrastructures (Levels 1–5)</div>
             <span class="status-badge">Budget: <span id="club-budget-badge">€0M</span></span>
           </div>
           <div id="infra-grid" class="struct-grid"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <div class="panel-title">Club Complex & Facility Expansions</div>
+              <div style="color:var(--text-muted); font-size:0.82rem;">Build permanent upgrades across the Stadium, Training Center, Youth Academy & Club Complex.</div>
+            </div>
+          </div>
+          <div id="expansions-container"></div>
         </div>
 
         <div class="panel">
@@ -726,8 +788,10 @@
             </div>
 
             <div class="match-actions-stack">
+              <button id="btn-pre-press" class="press-btn hidden">Pre-Match Press Conference</button>
               <button id="btn-play-round" class="primary-btn">Play Matchday</button>
               <button id="btn-advance-to-match" class="secondary-btn hidden" style="width:100%; max-width:340px; border-color:var(--accent); color:var(--accent);">Advance to Matchday</button>
+              <button id="btn-post-press" class="press-btn hidden">Post-Match Press Conference</button>
               <button id="btn-next-round" class="primary-btn hidden">Next Matchday</button>
             </div>
 
@@ -815,7 +879,10 @@
       <div id="tab-inbox" class="tab-content hidden">
         <div class="panel">
           <div class="panel-header">
-            <div class="panel-title">Club Inbox</div>
+            <div>
+              <div class="panel-title">Club Inbox</div>
+              <div style="color:var(--text-muted); font-size:0.8rem;">Click any message to open and read the full details.</div>
+            </div>
             <button id="btn-mark-read" class="nav-mini-btn">Mark All Read</button>
           </div>
           <div id="inbox-list" class="inbox-list"></div>
@@ -823,6 +890,35 @@
       </div>
     </section>
   </main>
+
+  <!-- Inbox Message Reader Modal -->
+  <div id="inbox-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <div id="msg-modal-meta" style="font-size:0.74rem; color:var(--text-muted); font-weight:700; margin-bottom:2px;"></div>
+          <h2 id="msg-modal-title" style="font-size:1.15rem;">Message</h2>
+        </div>
+        <button id="btn-close-inbox-modal" class="close-btn">×</button>
+      </div>
+      <div id="msg-modal-body" class="msg-full-body"></div>
+      <div id="msg-modal-actions"></div>
+    </div>
+  </div>
+
+  <!-- Press Conference Modal -->
+  <div id="press-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <div id="press-stage-label" class="press-progress">Pre-Match Press Conference</div>
+          <h2 id="press-opponent-title" style="font-size:1.12rem;">Media Briefing</h2>
+        </div>
+        <button id="btn-close-press" class="close-btn">×</button>
+      </div>
+      <div id="press-content"></div>
+    </div>
+  </div>
 
   <!-- Contract Negotiation Modal -->
   <div id="contract-modal" class="modal-backdrop hidden">
@@ -928,7 +1024,7 @@
   <div id="toast" class="toast hidden">Saved!</div>
 
   <script>
-    const SAVE_KEY = "classic_manager_save_v8";
+    const SAVE_KEY = "classic_manager_save_v9";
     const OPTIONS_KEY = "classic_manager_options_v1";
     const SPEED_MS = { fast: 30, normal: 60, slow: 110 };
 
@@ -948,6 +1044,21 @@
       { key: "stadium",  name: "Stadium",         desc: "+€0.5M ticket revenue per home match per level.", baseCost: 8 },
       { key: "training", name: "Training Center", desc: "Faster daily fitness recovery and better player growth.", baseCost: 6 },
       { key: "academy",  name: "Youth Academy",   desc: "Higher OVR & potential for annual U19 youth intake.", baseCost: 6 }
+    ];
+
+    const EXPANSIONS_META = [
+      // Stadium Complex
+      { id: "stands",    cat: "Stadium Complex",             name: "North & South Stands",    cost: 12, desc: "+€0.6M home match revenue and +5% Fans Support." },
+      { id: "vip_boxes", cat: "Stadium Complex",             name: "Corporate VIP Boxes",     cost: 18, desc: "+€0.9M home match revenue and +6% Board Confidence." },
+      { id: "hybrid",    cat: "Stadium Complex",             name: "Hybrid Turf Pitch",       cost: 9,  desc: "Better playing surface reduces injury chance in home games." },
+      // Training Center & Medical
+      { id: "gym",       cat: "Training Center & Medical",   name: "Gym & Conditioning Lab",  cost: 10, desc: "+1.2 extra daily fitness recovery for the whole squad." },
+      { id: "video",     cat: "Training Center & Medical",   name: "Video Analysis Suite",    cost: 11, desc: "+0.8 permanent XI tactical matchday rating bonus." },
+      { id: "medical",   cat: "Training Center & Medical",   name: "Cryo Medical Wing",       cost: 14, desc: "Significantly reduces live match injury probability." },
+      // Youth Academy & Full Club Complex
+      { id: "dorms",     cat: "Youth Academy & Club Complex", name: "U19 Academy Dorms",      cost: 12, desc: "+1 extra youth prospect and +2 OVR in annual intake." },
+      { id: "scouting",  cat: "Youth Academy & Club Complex", name: "Global Scouting Hub",    cost: 15, desc: "Higher youth potential ceiling across all U19 prospects." },
+      { id: "megastore", cat: "Youth Academy & Club Complex", name: "Clubhouse & Megastore",  cost: 20, desc: "+€1.0M commercial bonus every home matchday & +8% Fans." }
     ];
 
     const STAFF_META = [
@@ -991,6 +1102,8 @@
     let nextPlayerUid = 1000;
     let activeContractPlayerId = null;
 
+    let pressState = { type: "pre", questions: [], index: 0, total: { morale: 0, fans: 0, board: 0 } };
+
     let state = {
       manager: { name: "Manager", nationality: "Portugal", age: 36 },
       season: 1,
@@ -1005,6 +1118,12 @@
       currentRound: 0,
       cup: null,
       inbox: [],
+      morale: 72,
+      fans: 70,
+      board: 75,
+      prePressDone: false,
+      postPressDone: false,
+      lastResult: null,
       isSimulating: false,
       isPaused: false,
       roundCompleted: false
@@ -1022,11 +1141,17 @@
       el.textContent = msg;
       el.classList.remove("hidden");
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.add("hidden"), 2200);
+      toastTimer = setTimeout(() => el.classList.add("hidden"), 2400);
     }
 
     function randInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
     function clamp(val, min, max) { return Math.max(min, Math.min(max, val)); }
+
+    function adjustRelations(dMorale = 0, dFans = 0, dBoard = 0) {
+      state.morale = clamp(Math.round(state.morale + dMorale), 10, 100);
+      state.fans = clamp(Math.round(state.fans + dFans), 10, 100);
+      state.board = clamp(Math.round(state.board + dBoard), 10, 100);
+    }
 
     function calcPlayerValue(ovr, age) {
       const base = Math.pow(Math.max(1, ovr - 45), 1.45) * 0.14;
@@ -1050,6 +1175,7 @@
     function getClubTotalWages(club) { return club.players.reduce((sum, p) => sum + (p.wage || 0), 0); }
     function formatMoney(m) { return `€${Number(m).toFixed(1)}M`; }
     function upgradeCost(baseCost, level) { return Math.round(baseCost * Math.pow(1.65, level - 1) * 10) / 10; }
+    function hasExpansion(club, id) { return club && Array.isArray(club.expansions) && club.expansions.includes(id); }
 
     /* Calendar Helpers */
     function parseDate(iso) {
@@ -1099,8 +1225,9 @@
     function applyDailyRecovery(days = 1) {
       const userClub = getClubById(state.userClubId);
       const trainBonus = (userClub.infra.training - 1) * 0.4;
+      const gymBonus = hasExpansion(userClub, "gym") ? 1.2 : 0;
       userClub.players.forEach(p => {
-        p.fitness = Math.min(100, Math.round((p.fitness + (1.8 + trainBonus) * days) * 10) / 10);
+        p.fitness = Math.min(100, Math.round((p.fitness + (1.8 + trainBonus + gymBonus) * days) * 10) / 10);
       });
     }
 
@@ -1121,11 +1248,13 @@
       dt.setDate(dt.getDate() + 1);
       state.currentDate = toIsoDate(dt);
       state.roundCompleted = false;
+      state.prePressDone = false;
+      state.postPressDone = false;
 
       applyDailyRecovery(1);
 
       if (isMatchdayToday()) {
-        addInbox("Matchday!", `Today (${formatDateNice(state.currentDate)}) is Matchday ${state.currentRound + 1}. Head to Next Match to kick off!`, "info");
+        addInbox("Matchday Briefing", `Today (${formatDateNice(state.currentDate)}) is Matchday ${state.currentRound + 1}.\n\nDon't forget to attend the Pre-Match Press Conference before kick-off to boost team morale and fan support!`, "info");
         showToast("Matchday has arrived!");
       }
 
@@ -1149,9 +1278,11 @@
 
       state.currentDate = state.matchDates[state.currentRound];
       state.roundCompleted = false;
+      state.prePressDone = false;
+      state.postPressDone = false;
       applyDailyRecovery(diff);
 
-      addInbox("Matchday!", `Advanced ${diff} day${diff > 1 ? "s" : ""} to Matchday ${state.currentRound + 1} (${formatDateNice(state.currentDate)}).`, "info");
+      addInbox("Matchday Briefing", `Advanced ${diff} day${diff > 1 ? "s" : ""} to Matchday ${state.currentRound + 1} (${formatDateNice(state.currentDate)}).\n\nAll players recovered fitness during the break. Head to Next Match to speak to the press and kick off!`, "info");
       document.querySelector('[data-tab="match"]').click();
       renderAll();
       if (options.autoSave) saveGame(true);
@@ -1184,6 +1315,9 @@
           currentRound: state.currentRound,
           cup: state.cup,
           inbox: state.inbox,
+          morale: state.morale,
+          fans: state.fans,
+          board: state.board,
           nextPlayerUid
         };
         localStorage.setItem(SAVE_KEY, JSON.stringify(payload));
@@ -1209,7 +1343,7 @@
       state.currentDate = data.currentDate || `${2025 + state.season}-08-01`;
       state.fixtures = data.fixtures;
       state.matchDates = data.matchDates || generateMatchDates(state.fixtures.length, 2025 + state.season);
-      state.clubs = data.clubs;
+      state.clubs = (data.clubs || []).map(c => ({ expansions: [], ...c }));
       state.freeAgents = data.freeAgents || [];
       state.userClubId = data.userClubId;
       state.tactic = data.tactic || "balanced";
@@ -1217,6 +1351,11 @@
       state.currentRound = data.currentRound;
       state.cup = data.cup;
       state.inbox = data.inbox || [];
+      state.morale = data.morale ?? 72;
+      state.fans = data.fans ?? 70;
+      state.board = data.board ?? 75;
+      state.prePressDone = false;
+      state.postPressDone = false;
       nextPlayerUid = data.nextPlayerUid || 2000;
       state.isSimulating = false; state.isPaused = false; state.roundCompleted = false;
       showScreen("game"); syncTacticsUI(); renderAll();
@@ -1283,12 +1422,15 @@
     function generateYouthIntake(club) {
       const acad = club.infra ? club.infra.academy : 1;
       const scout = club.staff ? club.staff.scout : 1;
+      const dormBonus = hasExpansion(club, "dorms") ? 2 : 0;
+      const scoutHubBonus = hasExpansion(club, "scouting") ? 4 : 0;
+      const count = hasExpansion(club, "dorms") ? 4 : 3;
       const positions = ["GK", "DEF", "MID", "FWD"];
       const list = [];
-      for (let i = 0; i < 3; i++) {
+      for (let i = 0; i < count; i++) {
         const pos = positions[randInt(0, positions.length - 1)];
-        const ovr = clamp(55 + acad * 2 + scout + randInt(0, 5), 55, 75);
-        const pot = clamp(ovr + randInt(8, 16), ovr + 4, 92);
+        const ovr = clamp(55 + acad * 2 + scout + dormBonus + randInt(0, 5), 55, 78);
+        const pot = clamp(ovr + randInt(8, 16) + scoutHubBonus, ovr + 4, 95);
         list.push({
           id: nextPlayerUid++,
           name: `${FIRST_NAMES[randInt(0, FIRST_NAMES.length - 1)]} ${LAST_NAMES[randInt(0, LAST_NAMES.length - 1)]}`,
@@ -1318,6 +1460,7 @@
         const club = {
           ...tpl,
           infra: { stadium: 1, training: 1, academy: 1 },
+          expansions: [],
           staff: { assistant: 1, physio: 1, scout: 1 },
           players: generatePlayersForClub(tpl.baseOvr),
           youth: [],
@@ -1362,8 +1505,13 @@
       const starters = club.players.filter(p => p.starter);
       if (!starters.length) return 50;
       const base = starters.reduce((a, p) => a + getEffectiveOvr(p), 0) / starters.length;
-      const staffBonus = club.id === state.userClubId && club.staff ? (club.staff.assistant - 1) * 0.6 : 0;
-      return Math.round((base + staffBonus) * 10) / 10;
+      if (club.id === state.userClubId) {
+        const staffBonus = club.staff ? (club.staff.assistant - 1) * 0.6 : 0;
+        const videoBonus = hasExpansion(club, "video") ? 0.8 : 0;
+        const moraleBonus = (state.morale - 65) * 0.04; // -2.2 to +1.4
+        return Math.round((base + staffBonus + videoBonus + moraleBonus) * 10) / 10;
+      }
+      return Math.round(base * 10) / 10;
     }
     function isAvailable(p) { return p.injuryRounds === 0 && p.suspendedRounds === 0; }
 
@@ -1445,6 +1593,19 @@
       const club = getClubById(state.userClubId);
       document.getElementById("club-budget-badge").textContent = formatMoney(club.budget);
 
+      // Morale / Fans / Board Meters
+      const meterColor = val => val >= 70 ? "#10b981" : (val >= 45 ? "#f59e0b" : "#ef4444");
+      document.getElementById("club-meters-grid").innerHTML = [
+        { label: "Squad Morale", val: state.morale },
+        { label: "Fans Support", val: state.fans },
+        { label: "Board Confidence", val: state.board }
+      ].map(m => `
+        <div class="meter-card">
+          <div class="meter-top"><span>${m.label}</span><span style="color:${meterColor(m.val)}; font-weight:800;">${m.val}%</span></div>
+          <div class="meter-bar"><div class="meter-fill" style="width:${m.val}%; background:${meterColor(m.val)};"></div></div>
+        </div>
+      `).join("");
+
       const renderCards = (meta, obj, type) => meta.map(m => {
         const lvl = obj[m.key] || 1;
         const max = lvl >= 5;
@@ -1469,7 +1630,52 @@
       document.getElementById("infra-grid").innerHTML = renderCards(INFRA_META, club.infra, "infra");
       document.getElementById("staff-grid").innerHTML = renderCards(STAFF_META, club.staff, "staff");
 
-      document.querySelectorAll(".upgrade-btn").forEach(btn => {
+      // Expansions grouped by category
+      const cats = [...new Set(EXPANSIONS_META.map(e => e.cat))];
+      document.getElementById("expansions-container").innerHTML = cats.map(cat => {
+        const items = EXPANSIONS_META.filter(e => e.cat === cat);
+        return `
+          <div class="cat-heading">${cat}</div>
+          <div class="struct-grid">
+            ${items.map(ex => {
+              const built = hasExpansion(club, ex.id);
+              return `
+                <div class="struct-card ${built ? "built" : ""}">
+                  <div>
+                    <div class="struct-top">
+                      <div class="struct-title">${ex.name}</div>
+                      <span class="lvl-badge ${built ? "done" : ""}">${built ? "Built" : formatMoney(ex.cost)}</span>
+                    </div>
+                    <div class="struct-desc" style="margin-top:4px;">${ex.desc}</div>
+                  </div>
+                  <button class="upgrade-btn" data-exp-id="${ex.id}" ${built || club.budget < ex.cost ? "disabled" : ""}>
+                    ${built ? "Completed" : `Build (${formatMoney(ex.cost)})`}
+                  </button>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        `;
+      }).join("");
+
+      document.querySelectorAll("[data-exp-id]").forEach(btn => {
+        btn.onclick = () => {
+          const ex = EXPANSIONS_META.find(x => x.id === btn.dataset.expId);
+          if (!ex || hasExpansion(club, ex.id) || club.budget < ex.cost) return;
+          club.budget = Math.round((club.budget - ex.cost) * 10) / 10;
+          if (!Array.isArray(club.expansions)) club.expansions = [];
+          club.expansions.push(ex.id);
+          if (ex.id === "stands") adjustRelations(0, 5, 0);
+          if (ex.id === "vip_boxes") adjustRelations(0, 0, 6);
+          if (ex.id === "megastore") adjustRelations(0, 8, 4);
+          addInbox("Facility Built!", `The club completed construction of "${ex.name}" (${ex.cat}) for ${formatMoney(ex.cost)}.\n\nEffect: ${ex.desc}`, "info");
+          renderAll();
+          if (options.autoSave) saveGame(true);
+          showToast(`Built ${ex.name}!`);
+        };
+      });
+
+      document.querySelectorAll(".upgrade-btn[data-type]").forEach(btn => {
         btn.onclick = () => {
           const type = btn.dataset.type, key = btn.dataset.key, cost = Number(btn.dataset.cost);
           if (club.budget < cost || club[type][key] >= 5) return;
@@ -1509,7 +1715,7 @@
             role: "Backup", fitness: 100, starter: false,
             injuryRounds: 0, yellowAccum: 0, suspendedRounds: 0, apps: 0, goals: 0, yellows: 0
           });
-          addInbox("Youth Player Promoted", `${y.name} (${y.pos}, ${y.ovr} OVR) was promoted from the Youth Academy!`, "info");
+          addInbox("Youth Player Promoted", `${y.name} (${y.pos}, ${y.ovr} OVR) was promoted from the Youth Academy to the senior squad!`, "info");
           renderAll();
           if (options.autoSave) saveGame(true);
           showToast(`Promoted ${y.name}!`);
@@ -1567,6 +1773,7 @@
       const startersCount = club.players.filter(p => p.starter).length;
       const playBtn = document.getElementById("btn-play-round");
       const skipBtn = document.getElementById("btn-advance-to-match");
+      const preBtn = document.getElementById("btn-pre-press");
       if (!playBtn || state.isSimulating || state.roundCompleted) return;
 
       const matchToday = isMatchdayToday();
@@ -1577,11 +1784,147 @@
         playBtn.textContent = diff && diff > 0 ? `Next match in ${diff} day${diff > 1 ? "s" : ""}` : "Not Matchday";
         skipBtn.classList.remove("hidden");
         skipBtn.textContent = diff && diff > 0 ? `Advance to Matchday (+${diff}d)` : "Advance to Matchday";
+        preBtn.classList.add("hidden");
       } else {
         skipBtn.classList.add("hidden");
+        preBtn.classList.remove("hidden");
+        preBtn.disabled = state.prePressDone;
+        preBtn.textContent = state.prePressDone ? "Pre-Match Press Complete ✓" : "Pre-Match Press Conference";
         playBtn.disabled = startersCount !== 11;
         playBtn.textContent = startersCount === 11 ? "Play Matchday" : `Select 11 starters (${startersCount}/11)`;
       }
+    }
+
+    /* Press Conference Logic */
+    function openPressConference(type) {
+      const oppId = liveMatch.homeClubId === state.userClubId ? liveMatch.awayClubId : liveMatch.homeClubId;
+      const opp = getClubById(oppId);
+      const oppName = opp ? opp.name : "your opponent";
+
+      let questions = [];
+      if (type === "pre") {
+        questions = [
+          {
+            q: `You face ${oppName} today. Are you confident your side will take all three points?`,
+            opts: [
+              { text: "\"Absolutely. We are the better side and expect a big win.\"", hint: "Morale +5, Fans +4, Board +2", m: 5, f: 4, b: 2 },
+              { text: "\"We respect them, we prepared well, and we'll fight hard.\"", hint: "Morale +2, Fans +2, Board +3", m: 2, f: 2, b: 3 },
+              { text: "\"They're very tough. A draw today would be a fair result.\"", hint: "Morale -3, Fans -4, Board -2", m: -3, f: -4, b: -2 }
+            ]
+          },
+          {
+            q: "The supporters want attacking football today. What's the message to the dressing room?",
+            opts: [
+              { text: "\"Go out there, press high, and play with freedom!\"", hint: "Morale +4, Fans +5, Board +1", m: 4, f: 5, b: 1 },
+              { text: "\"Stay disciplined defensively and take our chances.\"", hint: "Morale +1, Fans +0, Board +4", m: 1, f: 0, b: 4 },
+              { text: "\"No risks. Keep it tight and avoid mistakes.\"", hint: "Morale -2, Fans -3, Board +1", m: -2, f: -3, b: 1 }
+            ]
+          }
+        ];
+      } else {
+        const res = state.lastResult || "draw";
+        if (res === "win") {
+          questions = [
+            {
+              q: `A strong victory against ${oppName}! Who deserves the credit for today's result?`,
+              opts: [
+                { text: "\"Every single player gave 110%. The fans were incredible too.\"", hint: "Morale +6, Fans +5, Board +2", m: 6, f: 5, b: 2 },
+                { text: "\"Our tactical preparation and board backing paid off.\"", hint: "Morale +2, Fans +1, Board +6", m: 2, f: 1, b: 6 },
+                { text: "\"We won, but we must stay humble and improve.\"", hint: "Morale +1, Fans +2, Board +3", m: 1, f: 2, b: 3 }
+              ]
+            },
+            {
+              q: "Do these three points raise expectations for the rest of the season?",
+              opts: [
+                { text: "\"Yes — we are ready to fight for the title!\"", hint: "Morale +4, Fans +6, Board +3", m: 4, f: 6, b: 3 },
+                { text: "\"We take it one match at a time.\"", hint: "Morale +2, Fans +1, Board +4", m: 2, f: 1, b: 4 }
+              ]
+            }
+          ];
+        } else if (res === "loss") {
+          questions = [
+            {
+              q: `Disappointing defeat to ${oppName}. What went wrong out there?`,
+              opts: [
+                { text: "\"That's on me. I'll take responsibility and protect the players.\"", hint: "Morale +5, Fans +1, Board -2", m: 5, f: 1, b: -2 },
+                { text: "\"We simply weren't good enough. We owe the fans a reaction.\"", hint: "Morale -3, Fans +4, Board +2", m: -3, f: 4, b: 2 },
+                { text: "\"The squad needs more investment to compete at this level.\"", hint: "Morale -2, Fans +2, Board -6", m: -2, f: 2, b: -6 }
+              ]
+            },
+            {
+              q: "How will you lift the dressing room before the next matchday?",
+              opts: [
+                { text: "\"Hard work on the training pitch and unity. We'll bounce back.\"", hint: "Morale +4, Fans +3, Board +3", m: 4, f: 3, b: 3 },
+                { text: "\"Changes will be made to the starting XI if standards drop.\"", hint: "Morale -3, Fans +2, Board +3", m: -3, f: 2, b: 3 }
+              ]
+            }
+          ];
+        } else {
+          questions = [
+            {
+              q: `It ended level against ${oppName}. Are you satisfied with a point?`,
+              opts: [
+                { text: "\"The boys fought well. It's a solid point to build on.\"", hint: "Morale +3, Fans +1, Board +2", m: 3, f: 1, b: 2 },
+                { text: "\"We should have won it. We'll be sharper next time.\"", hint: "Morale -1, Fans +4, Board +2", m: -1, f: 4, b: 2 }
+              ]
+            }
+          ];
+        }
+      }
+
+      pressState = { type, questions, index: 0, total: { morale: 0, fans: 0, board: 0 } };
+      document.getElementById("press-stage-label").textContent = type === "pre" ? "Pre-Match Press Conference" : "Post-Match Press Conference";
+      document.getElementById("press-opponent-title").textContent = `vs ${oppName}`;
+      renderPressQuestion();
+      document.getElementById("press-modal").classList.remove("hidden");
+    }
+
+    function renderPressQuestion() {
+      const container = document.getElementById("press-content");
+      if (pressState.index >= pressState.questions.length) {
+        const t = pressState.total;
+        adjustRelations(t.morale, t.fans, t.board);
+        if (pressState.type === "pre") state.prePressDone = true;
+        else state.postPressDone = true;
+
+        const fmt = n => `${n >= 0 ? "+" : ""}${n}%`;
+        addInbox(
+          pressState.type === "pre" ? "Pre-Match Press Report" : "Post-Match Press Report",
+          `Your answers to the media shifted club relationships:\n\n• Squad Morale: ${fmt(t.morale)}\n• Fans Support: ${fmt(t.fans)}\n• Board Confidence: ${fmt(t.board)}`,
+          t.morale + t.fans + t.board >= 0 ? "info" : "warn"
+        );
+
+        document.getElementById("press-modal").classList.add("hidden");
+        renderAll();
+        if (options.autoSave) saveGame(true);
+        showToast(`Press done! Morale ${fmt(t.morale)}, Fans ${fmt(t.fans)}, Board ${fmt(t.board)}`);
+        return;
+      }
+
+      const qObj = pressState.questions[pressState.index];
+      container.innerHTML = `
+        <div class="press-progress" style="color:var(--text-muted);">Question ${pressState.index + 1} of ${pressState.questions.length}</div>
+        <div class="press-q">${qObj.q}</div>
+        <div class="press-options">
+          ${qObj.opts.map((o, i) => `
+            <button class="press-opt-btn" data-opt-idx="${i}">
+              ${o.text}
+              <small>${o.hint}</small>
+            </button>
+          `).join("")}
+        </div>
+      `;
+
+      container.querySelectorAll("[data-opt-idx]").forEach(btn => {
+        btn.onclick = () => {
+          const chosen = qObj.opts[Number(btn.dataset.optIdx)];
+          pressState.total.morale += chosen.m;
+          pressState.total.fans += chosen.f;
+          pressState.total.board += chosen.b;
+          pressState.index++;
+          renderPressQuestion();
+        };
+      });
     }
 
     function renderSquad() {
@@ -1661,7 +2004,7 @@
         const val = calcPlayerValue(p.ovr, p.age);
         club.budget = Math.round((club.budget + val) * 10) / 10;
         state.freeAgents.push({ ...p, starter: false, injuryRounds: 0, suspendedRounds: 0 });
-        addInbox("Player Sold", `${p.name} left ${club.name} for ${formatMoney(val)}.`, "info");
+        addInbox("Player Sold", `${p.name} left ${club.name} for ${formatMoney(val)}.\n\nThe funds have been added to your transfer budget.`, "info");
         renderAll(); if (options.autoSave) saveGame(true); showToast(`Sold ${p.name} (+${formatMoney(val)})`);
       });
 
@@ -1748,7 +2091,7 @@
           ...player, wage: w, contractYears: 3, releaseClause: Math.max(5, Math.round(price * 2)),
           role: inferRole(player.ovr, false), starter: false, fitness: 100, injuryRounds: 0, suspendedRounds: 0
         });
-        addInbox("New Signing!", `${player.name} (${player.pos}, ${player.ovr} OVR) signed for ${formatMoney(price)} at €${w}k/w.`, "info");
+        addInbox("New Signing!", `${player.name} (${player.pos}, ${player.ovr} OVR) has officially joined ${userClub.name} for ${formatMoney(price)}.\n\nContract: 3 years at €${w}k/w.`, "info");
         renderAll(); if (options.autoSave) saveGame(true); showToast(`Signed ${player.name}!`);
       });
     }
@@ -1764,10 +2107,63 @@
 
       addInbox(
         `Transfer Offer: ${target.name}`,
-        `${buyer.name} has offered ${formatMoney(fee)} for ${target.name} (${target.pos}, ${target.ovr} OVR). Release clause: €${target.releaseClause}M.`,
+        `${buyer.name} has submitted a formal transfer offer of ${formatMoney(fee)} for ${target.name} (${target.pos}, ${target.age} yrs, ${target.ovr} OVR).\n\nCurrent Release Clause: €${target.releaseClause}M\nEstimated Market Value: ${formatMoney(val)}\n\nPlease accept or reject the offer below.`,
         "warn",
         { status: "pending", playerId: target.id, buyerId: buyer.id, fee }
       );
+    }
+
+    function openInboxMessage(msgId) {
+      const msg = state.inbox.find(x => String(x.id) === String(msgId));
+      if (!msg) return;
+      msg.read = true;
+      updateInboxBadge();
+      renderInbox();
+
+      document.getElementById("msg-modal-meta").textContent = msg.meta;
+      document.getElementById("msg-modal-title").textContent = msg.title;
+      document.getElementById("msg-modal-body").textContent = msg.body;
+
+      const actionsEl = document.getElementById("msg-modal-actions");
+      if (msg.offer && msg.offer.status === "pending") {
+        actionsEl.innerHTML = `
+          <div class="offer-actions">
+            <button class="btn-accept" id="modal-offer-accept">Accept (${formatMoney(msg.offer.fee)})</button>
+            <button class="btn-reject" id="modal-offer-reject">Reject Offer</button>
+          </div>
+        `;
+        document.getElementById("modal-offer-reject").onclick = () => {
+          msg.offer.status = "rejected";
+          renderAll();
+          document.getElementById("inbox-modal").classList.add("hidden");
+          showToast("Offer rejected");
+        };
+        document.getElementById("modal-offer-accept").onclick = () => {
+          const userClub = getClubById(state.userClubId);
+          const idx = userClub.players.findIndex(x => x.id === msg.offer.playerId);
+          if (idx === -1 || userClub.players.length <= 12) {
+            msg.offer.status = "cancelled";
+            showToast("Cannot complete transfer");
+          } else {
+            const p = userClub.players.splice(idx, 1)[0];
+            const buyer = getClubById(msg.offer.buyerId);
+            if (buyer) buyer.players.push({ ...p, starter: false });
+            userClub.budget = Math.round((userClub.budget + msg.offer.fee) * 10) / 10;
+            msg.offer.status = "accepted";
+            addInbox("Transfer Completed", `${p.name} completed his move to ${buyer ? buyer.name : "another club"} for ${formatMoney(msg.offer.fee)}.`, "info");
+            showToast(`Sold ${p.name} (+${formatMoney(msg.offer.fee)})`);
+          }
+          renderAll();
+          if (options.autoSave) saveGame(true);
+          document.getElementById("inbox-modal").classList.add("hidden");
+        };
+      } else if (msg.offer) {
+        actionsEl.innerHTML = `<div style="margin-top:12px; font-size:0.82rem; color:var(--text-muted); font-weight:700;">Status: Offer ${msg.offer.status.toUpperCase()}</div>`;
+      } else {
+        actionsEl.innerHTML = "";
+      }
+
+      document.getElementById("inbox-modal").classList.remove("hidden");
     }
 
     function renderInbox() {
@@ -1775,46 +2171,21 @@
       const list = document.getElementById("inbox-list");
       list.innerHTML = state.inbox.length
         ? state.inbox.map(m => {
-          let offerHtml = "";
-          if (m.offer && m.offer.status === "pending") {
-            offerHtml = `<div class="offer-actions">
-              <button class="btn-accept" data-offer-action="accept" data-msg-id="${m.id}">Accept (${formatMoney(m.offer.fee)})</button>
-              <button class="btn-reject" data-offer-action="reject" data-msg-id="${m.id}">Reject</button>
-            </div>`;
-          } else if (m.offer) {
-            offerHtml = `<div style="margin-top:6px; font-size:0.78rem; color:var(--text-muted); font-weight:700;">Offer ${m.offer.status.toUpperCase()}</div>`;
-          }
+          const pending = m.offer && m.offer.status === "pending";
           return `
-            <div class="inbox-item ${m.type}" style="opacity:${m.read && (!m.offer || m.offer.status !== "pending") ? "0.72" : "1"};">
-              <div class="inbox-top"><div class="inbox-title">${m.read ? "" : "● "}${m.title}</div><div class="inbox-meta">${m.meta}</div></div>
-              <div class="inbox-body">${m.body}</div>
-              ${offerHtml}
+            <div class="inbox-item ${m.type}" data-msg-open="${m.id}" style="opacity:${m.read && !pending ? "0.75" : "1"};">
+              <div class="inbox-top">
+                <div class="inbox-title">${m.read ? "" : "● "}${m.title}</div>
+                <div class="inbox-meta">${m.meta}</div>
+              </div>
+              <div class="inbox-body">${m.body.replace(/\n+/g, " ")}</div>
+              <div class="inbox-hint">${pending ? "Action required • Click to respond" : "Click to read full message"}</div>
             </div>`;
         }).join("")
         : `<div style="color:var(--text-muted); font-size:0.88rem;">No messages yet.</div>`;
 
-      list.querySelectorAll("[data-offer-action]").forEach(btn => btn.onclick = () => {
-        const msg = state.inbox.find(x => String(x.id) === btn.dataset.msgId);
-        if (!msg || !msg.offer || msg.offer.status !== "pending") return;
-        const userClub = getClubById(state.userClubId);
-        if (btn.dataset.offerAction === "reject") {
-          msg.offer.status = "rejected"; msg.read = true;
-          showToast("Offer rejected");
-        } else {
-          const idx = userClub.players.findIndex(x => x.id === msg.offer.playerId);
-          if (idx === -1 || userClub.players.length <= 12) {
-            msg.offer.status = "cancelled"; showToast("Cannot complete transfer");
-          } else {
-            const p = userClub.players.splice(idx, 1)[0];
-            const buyer = getClubById(msg.offer.buyerId);
-            if (buyer) buyer.players.push({ ...p, starter: false });
-            userClub.budget = Math.round((userClub.budget + msg.offer.fee) * 10) / 10;
-            msg.offer.status = "accepted"; msg.read = true;
-            addInbox("Transfer Completed", `${p.name} joined ${buyer ? buyer.name : "another club"} for ${formatMoney(msg.offer.fee)}.`, "info");
-            showToast(`Sold ${p.name} (+${formatMoney(msg.offer.fee)})`);
-          }
-        }
-        renderAll(); if (options.autoSave) saveGame(true);
+      list.querySelectorAll("[data-msg-open]").forEach(el => {
+        el.onclick = () => openInboxMessage(el.dataset.msgOpen);
       });
     }
 
@@ -1831,14 +2202,14 @@
       });
       if (stage === "qf") {
         state.cup.sf = [{ home: winners[0], away: winners[1], hg: null, ag: null, winner: null }, { home: winners[2], away: winners[3], hg: null, ag: null, winner: null }];
-        addInbox("National Cup QF Complete", "Semi-Final draw is ready in the Cup tab!", "info");
+        addInbox("National Cup QF Complete", "The Quarter-Finals are finished. Check the Cup tab to see the Semi-Final draw!", "info");
       } else if (stage === "sf") {
         state.cup.final = [{ home: winners[0], away: winners[1], hg: null, ag: null, winner: null }];
-        addInbox("National Cup SF Complete", "Finalists decided! Check the Cup tab.", "info");
+        addInbox("National Cup SF Complete", "The finalists have been decided! Visit the Cup tab.", "info");
       } else if (stage === "final") {
         const champ = getClubById(winners[0]);
         state.cup.championId = champ.id; champ.budget = Math.round((champ.budget + 15) * 10) / 10;
-        addInbox(champ.id === state.userClubId ? "CUP CHAMPIONS!" : "National Cup Final", `${champ.name} won the National Cup and €15.0M!`, champ.id === state.userClubId ? "info" : "warn");
+        addInbox(champ.id === state.userClubId ? "CUP CHAMPIONS!" : "National Cup Final", `${champ.name} won the National Cup and earned €15.0M in prize money!`, champ.id === state.userClubId ? "info" : "warn");
       }
       renderCup();
     }
@@ -1877,7 +2248,6 @@
 
       activeView.classList.remove("hidden"); finishedView.classList.add("hidden");
 
-      // Keep the finished match's clubs/date locked on screen until "Next Matchday" is clicked
       const displayRound = state.roundCompleted ? state.currentRound - 1 : state.currentRound;
       const um = state.fixtures[displayRound].find(m => m.home === state.userClubId || m.away === state.userClubId);
       const hc = getClubById(um.home), ac = getClubById(um.away);
@@ -1889,6 +2259,15 @@
       document.getElementById("home-name").textContent = hc.name; document.getElementById("away-name").textContent = ac.name;
       updateMatchRatingsUI();
 
+      const postBtn = document.getElementById("btn-post-press");
+      if (state.roundCompleted) {
+        postBtn.classList.remove("hidden");
+        postBtn.disabled = state.postPressDone;
+        postBtn.textContent = state.postPressDone ? "Post-Match Press Complete ✓" : "Post-Match Press Conference";
+      } else {
+        postBtn.classList.add("hidden");
+      }
+
       if (!state.isSimulating && !state.roundCompleted) {
         document.getElementById("match-minute").textContent = isMatchdayToday() ? "Matchday!" : `Current date: ${formatDateNice(state.currentDate)}`;
         document.getElementById("scoreboard").textContent = "0 - 0";
@@ -1897,7 +2276,7 @@
         document.getElementById("live-controls").classList.add("hidden");
         document.getElementById("other-results-panel").classList.add("hidden");
         document.getElementById("match-feed").innerHTML = isMatchdayToday()
-          ? `<div class="feed-item"><span class="feed-min">--</span><span>Both teams are ready. Tap "Play Matchday" to kick off!</span></div>`
+          ? `<div class="feed-item"><span class="feed-min">--</span><span>Both teams are ready. You can hold a Pre-Match Press Conference or kick off right away!</span></div>`
           : `<div class="feed-item"><span class="feed-min">--</span><span>Advance the calendar to ${formatDateNice(state.matchDates[state.currentRound])} to play this match.</span></div>`;
         syncPlayButtonState();
       }
@@ -1963,6 +2342,7 @@
       if (userClub.players.filter(p => p.starter).length !== 11 || state.isSimulating || state.roundCompleted) return;
       state.isSimulating = true; state.isPaused = false;
       document.getElementById("btn-play-round").classList.add("hidden");
+      document.getElementById("btn-pre-press").classList.add("hidden");
       document.getElementById("btn-advance-to-match").classList.add("hidden");
       document.getElementById("live-controls").classList.remove("hidden");
 
@@ -1971,7 +2351,10 @@
       const hc = getClubById(um.home), ac = getClubById(um.away), isHome = hc.id === state.userClubId;
 
       if (isHome) {
-        const rev = Math.round((0.4 + userClub.infra.stadium * 0.5) * 10) / 10;
+        const expBonus = (hasExpansion(userClub, "stands") ? 0.6 : 0) +
+                         (hasExpansion(userClub, "vip_boxes") ? 0.9 : 0) +
+                         (hasExpansion(userClub, "megastore") ? 1.0 : 0);
+        const rev = Math.round((0.4 + userClub.infra.stadium * 0.5 + expBonus) * 10) / 10;
         userClub.budget = Math.round((userClub.budget + rev) * 10) / 10;
       }
 
@@ -1983,7 +2366,9 @@
       document.getElementById("match-feed").innerHTML = "";
       addFeedItem(0, `Kick-off: ${hc.name} vs ${ac.name}!`);
 
-      const injChance = Math.max(0.0018, 0.0045 - (userClub.staff.physio - 1) * 0.0006);
+      let injChance = Math.max(0.0014, 0.0045 - (userClub.staff.physio - 1) * 0.0006);
+      if (hasExpansion(userClub, "medical")) injChance *= 0.65;
+      if (isHome && hasExpansion(userClub, "hybrid")) injChance *= 0.75;
 
       clearInterval(liveMatch.interval);
       liveMatch.interval = setInterval(() => {
@@ -2009,7 +2394,7 @@
           p.yellows++;
           if (team.id === state.userClubId) {
             p.yellowAccum++;
-            if (p.yellowAccum >= 3) { p.yellowAccum = 0; p.suspendedRounds = 2; addInbox("Player Suspended", `${p.name} picked up his 3rd yellow card and is suspended.`, "warn"); }
+            if (p.yellowAccum >= 3) { p.yellowAccum = 0; p.suspendedRounds = 2; addInbox("Player Suspended", `${p.name} picked up his 3rd yellow card and is suspended for 2 matches.`, "warn"); }
           }
           addFeedItem(min, `Yellow card for ${p.name} (${team.name}).`, "card");
         } else if (Math.random() < injChance) {
@@ -2018,7 +2403,7 @@
             const p = st[randInt(0, st.length - 1)], dur = randInt(1, 3);
             p.injuryRounds = dur + 1;
             addFeedItem(min, `INJURY! ${p.name} out for ${dur} match${dur > 1 ? "es" : ""}.`, "inj");
-            addInbox("Injury Report", `${p.name} suffered a knock (${dur} matchday${dur > 1 ? "s" : ""}).`, "danger");
+            addInbox("Injury Report", `${p.name} suffered a knock during the match and will miss ${dur} matchday${dur > 1 ? "s" : ""}.`, "danger");
           }
         }
 
@@ -2027,6 +2412,12 @@
           document.getElementById("match-minute").textContent = "Full Time";
           addFeedItem(90, `Full-time! ${hc.name} ${liveMatch.hg} - ${liveMatch.ag} ${ac.name}.`);
           updateStats(hc.id, ac.id, liveMatch.hg, liveMatch.ag);
+
+          const userGoals = isHome ? liveMatch.hg : liveMatch.ag;
+          const oppGoals = isHome ? liveMatch.ag : liveMatch.hg;
+          if (userGoals > oppGoals) { state.lastResult = "win"; adjustRelations(4, 3, 3); }
+          else if (userGoals < oppGoals) { state.lastResult = "loss"; adjustRelations(-4, -3, -3); }
+          else { state.lastResult = "draw"; adjustRelations(0, 0, 0); }
 
           const others = [];
           rm.forEach(m => {
@@ -2037,7 +2428,7 @@
           document.getElementById("other-results-grid").innerHTML = others.map(res => `<div class="mini-result"><span>${getClubById(res.home).code} vs ${getClubById(res.away).code}</span><span class="score">${res.hg} - ${res.ag}</span></div>`).join("");
           document.getElementById("other-results-panel").classList.remove("hidden");
 
-          state.isSimulating = false; state.isPaused = false; state.roundCompleted = true; state.currentRound++;
+          state.isSimulating = false; state.isPaused = false; state.roundCompleted = true; state.postPressDone = false; state.currentRound++;
           postRoundRecovery(); maybeGenerateIncomingOffer();
           if (state.currentRound === 4) simulateCupRound("qf");
           if (state.currentRound === 9) simulateCupRound("sf");
@@ -2100,13 +2491,14 @@
         c.youth = generateYouthIntake(c);
       });
 
-      if (expired.length) addInbox("Contracts Expired", `${expired.join(", ")} left as Free Agents.`, "danger");
-      if (expiring.length) addInbox("Expiring Contracts", `Final year: ${expiring.join(", ")}.`, "warn");
-      addInbox(`Season ${state.season} Begins`, `Finished #${userPos} (+${formatMoney(prize)} prize). New Youth Intake available in the Club tab!`, "info");
+      if (expired.length) addInbox("Contracts Expired", `The following players left as Free Agents:\n${expired.join(", ")}`, "danger");
+      if (expiring.length) addInbox("Expiring Contracts", `These players entered the final year of their contracts:\n${expiring.join(", ")}`, "warn");
+      addInbox(`Season ${state.season} Begins`, `You finished #${userPos} last season and received ${formatMoney(prize)} in prize money.\n\nA fresh Youth Academy intake is now available in the Club tab!`, "info");
 
       state.fixtures = generateSchedule(state.clubs.length);
       state.matchDates = generateMatchDates(state.fixtures.length, startYear);
       state.currentRound = 0; state.cup = createCupBracket(); state.roundCompleted = false;
+      state.prePressDone = false; state.postPressDone = false;
       if (options.autoSave) saveGame(true); renderAll();
     }
 
@@ -2124,7 +2516,8 @@
           state.currentDate = "2026-08-01";
           state.matchDates = generateMatchDates(state.fixtures.length, 2026);
           state.currentRound = 0; state.cup = createCupBracket(); state.inbox = [];
-          addInbox(`Welcome to ${c.name}!`, `Appointed ${state.manager.name}. Advance the calendar to 08 Aug 2026 for Matchday 1. Transfer windows open in August and January.`, "info");
+          state.morale = 72; state.fans = 70; state.board = 75;
+          addInbox(`Welcome to ${c.name}!`, `Dear ${state.manager.name},\n\nWelcome aboard! The board and supporters are excited to see what you can achieve this season.\n\n• Use "Continue" or "To Matchday" at the top to advance the calendar.\n• Visit the Club tab to upgrade facilities and build expansions across the complex.\n• Hold Pre- & Post-Match Press Conferences to manage morale, fans, and board confidence.`, "info");
           if (options.autoSave) saveGame(true); showScreen("game"); syncTacticsUI(); renderAll();
         };
         grid.appendChild(btn);
@@ -2143,6 +2536,11 @@
     document.getElementById("btn-continue-day").onclick = advanceOneDay;
     document.getElementById("btn-header-skip").onclick = advanceToMatchday;
     document.getElementById("btn-advance-to-match").onclick = advanceToMatchday;
+    document.getElementById("btn-pre-press").onclick = () => { if (!state.prePressDone) openPressConference("pre"); };
+    document.getElementById("btn-post-press").onclick = () => { if (!state.postPressDone) openPressConference("post"); };
+    document.getElementById("btn-close-press").onclick = () => document.getElementById("press-modal").classList.add("hidden");
+    document.getElementById("btn-close-inbox-modal").onclick = () => document.getElementById("inbox-modal").classList.add("hidden");
+
     document.getElementById("btn-options").onclick = () => {
       document.querySelectorAll("#speed-selector .seg-btn").forEach(b => b.classList.toggle("active", b.dataset.speed === options.speed));
       const ab = document.getElementById("btn-toggle-autosave"); ab.textContent = options.autoSave ? "ON" : "OFF"; ab.className = `switch-btn ${options.autoSave ? "on" : "off"}`;
@@ -2184,7 +2582,7 @@
 
       club.budget = Math.round((club.budget - bonus) * 10) / 10;
       p.wage = wage; p.contractYears = years; p.role = role; p.releaseClause = clause;
-      addInbox("Contract Renewed", `${p.name} signed for ${years}y at €${wage}k/w (Bonus: ${formatMoney(bonus)}, Clause: €${clause}M).`, "info");
+      addInbox("Contract Renewed", `${p.name} signed a new ${years}-year deal at €${wage}k/w.\n\nSigning Bonus: ${formatMoney(bonus)}\nRelease Clause: €${clause}M\nSquad Role: ${role}`, "info");
       fb.textContent = `Agreed! ${p.name} renewed for ${years} years.`;
       fb.className = "contract-feedback good"; fb.classList.remove("hidden");
       renderAll(); if (options.autoSave) saveGame(true);
@@ -2206,7 +2604,7 @@
     });
 
     document.getElementById("btn-play-round").onclick = playCurrentRound;
-    document.getElementById("btn-next-round").onclick = () => { state.roundCompleted = false; renderNextMatch(); renderSquad(); renderHeader(); };
+    document.getElementById("btn-next-round").onclick = () => { state.roundCompleted = false; state.prePressDone = false; state.postPressDone = false; renderNextMatch(); renderSquad(); renderHeader(); };
     document.getElementById("btn-new-season").onclick = startNextSeason;
     document.getElementById("btn-pause-match").onclick = () => { if (state.isSimulating) { state.isPaused = !state.isPaused; updateLiveControlsUI(); } };
     document.getElementById("btn-open-subs").onclick = openSubsModal;
