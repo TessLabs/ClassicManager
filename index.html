@@ -260,6 +260,7 @@
       </div>
       <div class="filter-bar" id="country-selector"></div>
       <div class="filter-bar" id="division-selector" style="margin-top:0;"></div>
+      <details class="panel" id="creator"></details>
       <div id="clubs-grid" class="clubs-grid"></div>
     </section>
 
@@ -269,6 +270,7 @@
         <button class="tab-btn active" data-tab="squad">Office</button>
         <button class="tab-btn" data-tab="calendar">Calendar</button>
         <button class="tab-btn" data-tab="staff">Staff</button>
+        <button class="tab-btn" data-tab="trophies">Trophies</button>
         <button class="tab-btn" data-tab="training">Training</button>
         <button class="tab-btn" data-tab="table">Standings</button>
         <button class="tab-btn" data-tab="cup">Cup</button>
@@ -315,6 +317,7 @@
       <!-- Training -->
       <div id="tab-calendar" class="tab-content hidden"><div class="panel" id="calendar"></div></div>
       <div id="tab-staff" class="tab-content hidden"><div class="panel" id="staff-panel"></div></div>
+      <div id="tab-trophies" class="tab-content hidden"><div class="panel" id="trophy-panel"></div></div>
       <div id="tab-training" class="tab-content hidden">
         <div class="panel">
           <div class="panel-header">
@@ -866,6 +869,7 @@
       renderOffice(club);
       renderCalendar();
       renderStaff();
+      renderTrophies();
 
       document.getElementById("header-date").textContent = state.currentDate;
       document.getElementById("header-club-name").textContent = club.name;
@@ -881,7 +885,7 @@
       document.getElementById("squad-tbody").innerHTML = [...club.players].sort((a,b) => b.starter - a.starter || b.ovr - a.ovr).map(p => `
         <tr>
           <td><span class="pos-tag pos-${p.pos}">${p.pos}</span></td>
-          <td><button class="player-link" data-profile="${p.id}">${p.name}</button>${p.happiness < 35 ? ' <span class="status-badge danger">Unhappy</span>' : ""}</td>
+          <td><button class="player-link" data-profile="${p.id}">${p.name}</button> <span title="${nation(p.nat).name}">${nation(p.nat).flag}</span>${p.happiness < 35 ? ' <span class="status-badge danger">Unhappy</span>' : ""}</td>
           <td class="center">${p.age}</td>
           <td class="center"><span class="ovr-pill ${p.ovr >= 75 ? "ovr-high" : "ovr-mid"}">${p.ovr}</span></td>
           <td class="center">${Math.round(p.fitness)}%</td>
@@ -1134,6 +1138,7 @@
       if (winners.length === 1) {
         state.cup.winner = winners[0];
         const w = getClubById(winners[0]);
+        award(w, "cup");
         addInbox("Club", `${COUNTRIES[state.countryKey].cupName} Champion!`, `${w.name} won the ${COUNTRIES[state.countryKey].cupName}!`);
         showToast(`${w.name} won the cup!`);
       } else {
@@ -1296,6 +1301,7 @@
       const d1S = [...state.div1Clubs].sort((a,b) => b.stats.pts - a.stats.pts || (b.stats.gf - b.stats.ga) - (a.stats.gf - a.stats.ga));
       const d2S = [...state.div2Clubs].sort((a,b) => b.stats.pts - a.stats.pts || (b.stats.gf - b.stats.ga) - (a.stats.gf - a.stats.ga));
       const move = cfg.div1.relegateDirect + (cfg.div1.playoff ? 1 : 0);
+      award(d1S[0], "div1"); award(d2S[0], "div2");
       const relegated = d1S.slice(d1S.length - move);
       const promoted = d2S.slice(0, move);
 
@@ -1358,6 +1364,7 @@
     const TRAIT_NAMES = { ambition: "Ambition", loyalty: "Loyalty", professionalism: "Professionalism", temperament: "Calmness", leadership: "Leadership", intelligence: "Game intelligence" };
 
     function ensurePlayer(p) {
+      if (!p.nat) p.nat = randomNation();
       if (!p.wm) { p.wage = Math.round(p.wage * 2.2); p.wm = 1; }
       if (p.traits) return p;
       p.traits = {};
@@ -1469,7 +1476,7 @@
       };
       const modal = document.getElementById("player-modal");
       document.getElementById("pm-name").textContent = p.name;
-      document.getElementById("pm-sub").textContent = `${p.pos}, ${p.age} years old, ${p.ovr} OVR`;
+      document.getElementById("pm-sub").textContent = `${nation(p.nat).flag} ${nation(p.nat).name} · ${p.pos}, ${p.age} years old, ${p.ovr} OVR`;
       document.getElementById("pm-tabs").innerHTML = Object.keys(views).map(k => `<button class="tab-btn pm-tab ${k === tab ? "active" : ""}" data-pm="${k}">${k[0].toUpperCase() + k.slice(1)}</button>`).join("");
       document.getElementById("pm-body").innerHTML = views[tab];
       modal.classList.remove("hidden");
@@ -1596,6 +1603,7 @@ FC St. Pauli|STP|#624839|#fff|Millerntor|29500|Hamburg|53.55|9.97
 Holstein Kiel|KSV|#004b91|#fff|Holstein-Stadion|15000|Kiel|54.35|10.12`.split("\n").map(l => { const f = l.split("|"); return [f[0], f.slice(1)]; }));
 
     function applyIdentity(c) {
+      if (c.custom) return c;
       const d = IDENTITY[c.name];
       if (d) Object.assign(c, { code: d[0], color: d[1], textColor: d[2], stadium: d[3], capacity: +d[4], city: d[5], lat: +d[6], lon: +d[7] });
       return c;
@@ -1690,9 +1698,9 @@ Holstein Kiel|KSV|#004b91|#fff|Holstein-Stadion|15000|Kiel|54.35|10.12`.split("\
       }
       const c = me(), cap = c.capacity || 15000;
       const fans = ({ SLB: 6e6, FCP: 3e6, SCP: 3.5e6, RMA: 4e8, BAR: 3.5e8, MUN: 3e8, LIV: 2e8, MCI: 1.2e8, ARS: 1.1e8, CHE: 1.2e8, PSG: 1.3e8, FCB: 1.5e8, BVB: 6e7 })[c.code] || cap * 8;
-      return state.world = { owner: c.id, staff: ROLES.map(r => makeStaff(r)), market: ROLES.slice(1).map(r => makeStaff(r, 19)),
+      return state.world = { owner: c.id, staff: ROLES.map(r => makeStaff(r, c.custom ? 8 : 16)), market: ROLES.slice(1).map(r => makeStaff(r, 19)),
         free: ["GK","DEF","DEF","MID","MID","FWD"].map(p => ensurePlayer(createPlayer(p, c.baseOvr - 6))),
-        fans, members: Math.round(cap * 1.4), holders: Math.round(cap * 0.45), drill: "tactics", fam: {}, set: 0, plans: {}, vice: null, takers: null,
+        fans: c.custom ? 1500 : fans, members: c.custom ? 150 : Math.round(cap * 1.4), holders: c.custom ? 60 : Math.round(cap * 0.45), drill: "tactics", fam: {}, set: 0, plans: {}, vice: null, takers: null,
         ultras: { fund: 0, stand: "South", max: 1500, rules: { flares: true }, mood: 65, heat: randInt(30, 80) },
         ledger: {}, last: c.budget, talk: "", reply: "" };
     }
@@ -1742,7 +1750,7 @@ Holstein Kiel|KSV|#004b91|#fff|Holstein-Stadion|15000|Kiel|54.35|10.12`.split("\
       const home = res && res.hc.id === c.id;
       if (res) { if (home) book("Matchday tickets", Math.max(0, c.budget - start));
         else book("Travel", -distanceKm(res.hc, c) * 0.00008); }
-      const u = w.ultras, members = w.members * 3 / 1e6, tv = w.fans * 1e-7 + 0.45, uc = u.fund * 0.05;
+      const u = w.ultras, members = w.members * 3 / 1e6, tv = w.fans * 1e-7 + (c.custom ? 0.15 : 0.45), uc = u.fund * 0.05;
       c.budget = Math.max(0, round1(c.budget + members + tv - uc));
       book("Membership fees", members); book("TV and sponsors", tv); book("Ultras funding", -uc);
       if (res) {
@@ -2060,13 +2068,14 @@ Holstein Kiel|KSV|#004b91|#fff|Holstein-Stadion|15000|Kiel|54.35|10.12`.split("\
           d.y += (clamp(ty, 8, 192) - d.y) * pace; pos.set(p, d);
           if (p === carrier) target = d;
           const stride = Math.sin(now / 90 + p.id) * Math.min(2.5, Math.hypot(tx - d.x, ty - d.y) / 6);
+          g.save(); g.translate(d.x, d.y); g.scale(0.62, 0.62); g.translate(-d.x, -d.y);
           g.fillStyle = "rgba(0,0,0,.3)"; g.beginPath(); g.ellipse(d.x + 2, d.y + 6, 5, 2, 0, 0, 7); g.fill();
           g.lineCap = "round"; g.strokeStyle = "#e9e9e9"; g.lineWidth = 1.8;
           g.beginPath(); g.moveTo(d.x - 1.5, d.y + 1); g.lineTo(d.x - 2 - stride, d.y + 6); g.moveTo(d.x + 1.5, d.y + 1); g.lineTo(d.x + 2 + stride, d.y + 6); g.stroke();
           g.strokeStyle = colors[i]; g.beginPath(); g.moveTo(d.x - 3, d.y - 3); g.lineTo(d.x - 5, d.y + 1 + stride); g.moveTo(d.x + 3, d.y - 3); g.lineTo(d.x + 5, d.y + 1 - stride); g.stroke();
           g.fillStyle = p.pos === "GK" ? (i ? "#ff8c1a" : "#c6f23a") : colors[i]; g.fillRect(d.x - 3.5, d.y - 5, 7, 7);
           g.strokeStyle = "rgba(0,0,0,.5)"; g.lineWidth = 0.6; g.strokeRect(d.x - 3.5, d.y - 5, 7, 7);
-          g.fillStyle = "#d9a074"; g.beginPath(); g.arc(d.x, d.y - 7.5, 2.7, 0, 7); g.fill();
+          g.fillStyle = "#d9a074"; g.beginPath(); g.arc(d.x, d.y - 7.5, 2.7, 0, 7); g.fill(); g.restore();
           if (cards[p.id]) { g.fillStyle = "#ffd100"; g.fillRect(d.x + 3, d.y - 8, 3, 5); }
           });
         });
@@ -2453,6 +2462,72 @@ Holstein Kiel|KSV|#004b91|#fff|Holstein-Stadion|15000|Kiel|54.35|10.12`.split("\
       addInbox("Federation", "Disciplinary ruling", `${what} ${phase} (${hc.name} vs ${ac.name}). Fine: €${fine}M.${extra}`);
       return `${what} ${phase}.`;
     }
+
+    // ===== Nationalities (every country, names and flags come from the ISO code) =====
+    const NATIONS = "AF AL DZ AD AO AG AR AM AU AT AZ BS BH BD BB BY BE BZ BJ BT BO BA BW BR BN BG BF BI CV KH CM CA CF TD CL CN CO KM CG CD CR CI HR CU CY CZ DK DJ DM DO EC EG SV GQ ER EE SZ ET FJ FI FR GA GM GE DE GH GR GD GT GN GW GY HT HN HU IS IN ID IR IQ IE IL IT JM JP JO KZ KE KI KP KR KW KG LA LV LB LS LR LY LI LT LU MG MW MY MV ML MT MH MR MU MX FM MD MC MN ME MA MZ MM NA NR NP NL NZ NI NE NG MK NO OM PK PW PA PG PY PE PH PL PT QA RO RU RW KN LC VC WS SM ST SA SN RS SC SL SG SK SI SB SO ZA SS ES LK SD SR SE CH SY TJ TZ TH TL TG TO TT TN TR TM TV UG UA AE US UY UZ VU VA VE VN YE ZM ZW PS TW XK".split(" ")
+      .concat(["ENG", "SCT", "WLS", "NIR"]);
+    const HOME_NATION = { PT: "PT", ES: "ES", FR: "FR", DE: "DE", EN: "ENG" };
+    const COMMON = ["BR", "AR", "FR", "ES", "PT", "DE", "NL", "BE", "ENG", "IT", "SN", "NG", "CI", "GH", "CV", "AO", "MA", "HR", "RS", "UY", "CO", "JP", "US", "DK"];
+    const UK = { ENG: ["England", "gbeng"], SCT: ["Scotland", "gbsct"], WLS: ["Wales", "gbwls"], NIR: ["Northern Ireland", ""] };
+    const regionNames = new Intl.DisplayNames(["en"], { type: "region" });
+    function randomNation() { const r = Math.random(); return r < 0.6 ? HOME_NATION[state.countryKey] || "PT" : r < 0.87 ? pick(COMMON) : pick(NATIONS); }
+    function nation(code) {
+      const flag = UK[code] ? (UK[code][1] ? "🏴" + [...UK[code][1]].map(ch => String.fromCodePoint(0xE0000 + ch.charCodeAt(0))).join("") + "\u{E007F}" : "🇬🇧")
+        : [...code].map(ch => String.fromCodePoint(127397 + ch.charCodeAt(0))).join("");
+      return { flag, name: UK[code] ? UK[code][0] : regionNames.of(code) };
+    }
+
+    // ===== Trophy room =====
+    function award(club, comp) { (club.trophies = club.trophies || []).push({ comp, season: state.season }); }
+    function trophySvg(comp) {
+      const ribbon = { PT: "#c8102e", ES: "#f1bf00", FR: "#0055a4", DE: "#222", EN: "#6a1b9a" }[state.countryKey];
+      const art = {
+        div1: `<path fill="#e8b923" d="M18 8h28l-3 24q-3 12-11 13-8-1-11-13z"/><path fill="none" stroke="#e8b923" stroke-width="4" d="M19 13Q4 12 10 25t15 13M45 13q15-1 9 12T39 38"/><path fill="#b98d12" d="M28 45h8v11h-8zM18 56h28v10H18z"/>`,
+        div2: `<circle cx="32" cy="32" r="25" fill="#c7ced8"/><circle cx="32" cy="32" r="17" fill="none" stroke="#7c8796" stroke-width="3"/><path fill="#7c8796" d="M32 18l4 10h11l-9 7 3 11-9-7-9 7 3-11-9-7h11z"/><path fill="#8a94a3" d="M20 58h24v9H20z"/>`,
+        cup: `<path fill="#dfe5ee" d="M24 20h16q14 14 0 30H24q-14-16 0-30z"/><path fill="#aab4c2" d="M22 14h20v6H22zM29 6h6v8h-6zM27 50h10v7H27zM19 57h26v9H19z"/>`
+      }[comp];
+      return `<svg viewBox="0 0 64 70" width="64" height="70" aria-hidden="true">${art}<path fill="${ribbon}" d="M26 58h12v4H26z"/></svg>`;
+    }
+    let trophyClub = null;
+    function renderTrophies() {
+      const c = getClubById(trophyClub || state.userClubId) || me(), cfg = COUNTRIES[state.countryKey];
+      const names = { div1: cfg.div1.name, div2: cfg.div2.name, cup: cfg.cupName };
+      document.getElementById("trophy-panel").innerHTML = `<div class="panel-title">Trophy room</div>
+        <select id="trophy-club" aria-label="Club">${getAllClubs().map(x => `<option value="${x.id}" ${x.id === c.id ? "selected" : ""}>${x.name}</option>`).join("")}</select>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px;text-align:center">${Object.entries(names).map(([k, n]) => {
+          const won = (c.trophies || []).filter(t => t.comp === k);
+          return `<div style="opacity:${won.length ? 1 : 0.3}">${trophySvg(k)}<div><strong>${won.length}×</strong></div><div style="font-size:0.75rem">${n}</div><div style="font-size:0.7rem;color:var(--text-muted)">${won.map(t => `S${t.season}`).join(", ")}</div></div>`;
+        }).join("")}</div>`;
+      document.getElementById("trophy-club").onchange = e => { trophyClub = +e.target.value; renderTrophies(); };
+    }
+
+    // ===== Create a club from scratch =====
+    function renderCreator() {
+      const k = selectedCountryKey, cfg = COUNTRIES[k], places = {};
+      [...cfg.div1.clubs, ...cfg.div2.clubs].forEach(n => { const d = IDENTITY[n]; if (d) places[d[5]] = [+d[6], +d[7]]; });
+      // second divisions without real data still get the country's cities
+      const cities = Object.keys(places).sort(), field = (id, label, value, type = "text") => `<label class="pm-row"><span>${label}</span><input id="${id}" type="${type}" value="${value}" maxlength="30"></label>`;
+      document.getElementById("creator").innerHTML = `<summary><strong>Create your own club</strong> (starts from zero in ${cfg.div2.name})</summary>
+        ${field("nc-name", "Club name", "")}${field("nc-code", "3 letter code", "")}${field("nc-stadium", "Stadium", "")}
+        ${field("nc-c1", "Main colour", "#7a1fa2", "color")}${field("nc-c2", "Second colour", "#ffffff", "color")}
+        <label class="pm-row"><span>City</span><select id="nc-city">${cities.map(c => `<option>${c}</option>`).join("")}</select></label>
+        <label class="pm-row"><span>Takes the place of</span><select id="nc-swap">${state.div2Clubs.map(c => `<option value="${c.id}">${c.name}</option>`).join("")}</select></label>
+        <div class="pm-actions"><button class="primary-btn" id="nc-go">Found the club</button></div>`;
+      document.getElementById("nc-go").onclick = () => {
+        const val = id => document.getElementById(id).value.replace(/[<>&"'`]/g, "").trim();
+        const name = val("nc-name"), code = val("nc-code").toUpperCase().slice(0, 3);
+        if (!name || code.length !== 3 || getAllClubs().some(c => c.name === name)) return showToast("Choose a new club name and a 3 letter code.");
+        const i = state.div2Clubs.findIndex(c => c.id === +val("nc-swap")), city = val("nc-city"), at = places[city] || [];
+        const squad = generateSquad(52);
+        squad.forEach(p => { p.ovr = randInt(46, 56); p.wage = Math.round(calcPlayerWage(p.ovr) * 2.2); p.wm = 1; });
+        state.div2Clubs[i] = { ...state.div2Clubs[i], name, code, custom: true, color: val("nc-c1"), textColor: val("nc-c2"), city, lat: at[0], lon: at[1],
+          stadium: val("nc-stadium") || `${city} Municipal`, capacity: 1500, baseOvr: 52, budget: 3, players: squad, trophies: [],
+          stadiumLevel: 1, trainingLevel: 1, academyLevel: 1, medicalLevel: 1 };
+        startCareer(state.div2Clubs[i].id);
+      };
+    }
+    const baseSelection = renderSelectionScreen;
+    renderSelectionScreen = function () { baseSelection(); renderCreator(); };
 
   </script>
 </body>
