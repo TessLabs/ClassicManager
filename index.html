@@ -268,6 +268,7 @@
       <nav class="tabs">
         <button class="tab-btn active" data-tab="squad">Office</button>
         <button class="tab-btn" data-tab="calendar">Calendar</button>
+        <button class="tab-btn" data-tab="staff">Staff</button>
         <button class="tab-btn" data-tab="training">Training</button>
         <button class="tab-btn" data-tab="table">Standings</button>
         <button class="tab-btn" data-tab="cup">Cup</button>
@@ -313,6 +314,7 @@
 
       <!-- Training -->
       <div id="tab-calendar" class="tab-content hidden"><div class="panel" id="calendar"></div></div>
+      <div id="tab-staff" class="tab-content hidden"><div class="panel" id="staff-panel"></div></div>
       <div id="tab-training" class="tab-content hidden">
         <div class="panel">
           <div class="panel-header">
@@ -863,6 +865,7 @@
       getAllClubs().forEach(c => { applyIdentity(c); c.players.forEach(ensurePlayer); });
       renderOffice(club);
       renderCalendar();
+      renderStaff();
 
       document.getElementById("header-date").textContent = state.currentDate;
       document.getElementById("header-club-name").textContent = club.name;
@@ -1608,7 +1611,7 @@ Holstein Kiel|KSV|#004b91|#fff|Holstein-Stadion|15000|Kiel|54.35|10.12`.split("\
 
     // ===== Office =====
     const STYLES = { balanced: ["Balanced", 0, 0], attacking: ["Attacking", 0.004, 0.003], defensive: ["Defensive", -0.003, -0.004], counter: ["Counter-attack", 0.001, -0.001] };
-    function styleOf(c) { return STYLES[c.id === state.userClubId && state.style || "balanced"]; }
+    function styleOf(c) { return STYLES[c.id === state.userClubId ? state.style || "balanced" : identityOf(c).style]; }
     function captainBonus(c) {
       const p = c.id === state.userClubId && c.players.find(x => x.id === state.captainId && x.starter);
       return p ? (p.traits.leadership - 8) / 10 : 0;
@@ -1976,7 +1979,7 @@ Holstein Kiel|KSV|#004b91|#fff|Holstein-Stadion|15000|Kiel|54.35|10.12`.split("\
           if (h.length && Math.random() < 0.035) goal(i, any(h), " (header)");
         } else if (Math.random() < 0.03) say(`${any(team).name} is caught offside.`);
         const v = any(team);
-        if (Math.random() < 0.002 + (100 - v.fitness) / 12000) {
+        if (Math.random() < (0.002 + (100 - v.fitness) / 12000) * (i === mine ? injuryFactor() : 1)) {
           v.starter = false; off.add(v.id); say(`🚑 ${v.name} (${clubs[i].code}) is injured.`);
           if (i === mine) { hurt.push(v); paused = true; $("lv-pause").textContent = "Resume"; }
           else { const b = clubs[i].players.find(p => !p.starter && !off.has(p.id) && p.pos === v.pos); if (b) b.starter = true; }
@@ -2012,6 +2015,7 @@ Holstein Kiel|KSV|#004b91|#fff|Holstein-Stadion|15000|Kiel|54.35|10.12`.split("\
         $("live-stats").textContent = `${minute}'  Possession ${poss}% - ${100 - poss}%  Shots ${shots[0]} - ${shots[1]}`;
         if (minute === 45) { paused = true; $("lv-pause").textContent = "Second half"; say("Half-time. Make your changes."); fillSubs(); }
       }
+      function dist(p) { const d = pos.get(p); return d ? Math.hypot(d.x - ball.x, d.y - ball.y) : 999; }
       function draw(dt) {
         g.fillStyle = "#1f6b3a"; g.fillRect(0, 0, 320, 200);
         g.strokeStyle = "rgba(255,255,255,.55)"; g.lineWidth = 1;
@@ -2019,14 +2023,33 @@ Holstein Kiel|KSV|#004b91|#fff|Holstein-Stadion|15000|Kiel|54.35|10.12`.split("\
         g.beginPath(); g.moveTo(160, 5); g.lineTo(160, 195); g.moveTo(188, 100); g.arc(160, 100, 28, 0, 7); g.stroke();
         const k = Math.min(1, dt * 3 * speed);
         let target = { x: 160, y: 100 };
-        [0, 1].forEach(i => xi(i).forEach(p => {
-          const h = home(p, i), d = pos.get(p) || { ...h };
-          const push = p.pos === "GK" ? 0 : (ball.x - 160) * 0.45;
-          const tx = clamp(h.x + push + Math.sin(performance.now() / 600 + p.id) * 8, 8, 312), ty = h.y + (ball.y - h.y) * (p.pos === "GK" ? 0.1 : 0.2);
-          d.x += (tx - d.x) * k; d.y += (ty - d.y) * k; pos.set(p, d);
+        const now = performance.now();
+        [0, 1].forEach(i => {
+          const attacking = i === side, dir = i ? -1 : 1;
+          const pressers = attacking ? [] : xi(i).filter(p => p.pos !== "GK").sort((a, b) => dist(a) - dist(b)).slice(0, 2);
+          xi(i).forEach(p => {
+          const h = home(p, i), d = pos.get(p) || { ...h, t: 0 };
+          const A = n => ATTRS[p.pos].includes(n) ? attr(p, n) : Math.round((p.ovr - 40) / 2.7);
+          const iq = p.traits.intelligence;
+          if (!d.run || now > d.t) {
+            // smarter, quicker players make longer and more frequent runs
+            const reach = p.pos === "GK" ? 4 : 10 + iq + A("Stamina");
+            d.run = { x: (Math.random() - 0.3) * reach * dir * (attacking ? 2 : 0.6), y: (Math.random() - 0.5) * reach * 2.5 };
+            d.t = now + (2200 - iq * 60) / speed;
+          }
+          const role = { GK: 0.05, DEF: 0.4, MID: 0.55, FWD: 0.5 }[p.pos];
+          let tx = h.x + (ball.x - 160) * role + d.run.x + (attacking && p.pos !== "GK" ? 22 * dir : 0);
+          let ty = h.y + (ball.y - h.y) * (p.pos === "GK" ? 0.1 : attacking ? 0.1 : 0.35) + d.run.y;
+          if (pressers.includes(p)) { tx = ball.x - 6 * dir; ty = ball.y; }
+          if (p === carrier) { tx = d.x + A("Dribbling") * 2 * dir; ty = d.y + d.run.y * 0.5; }
+          const pace = Math.min(1, k * (0.25 + A("Pace") / 22));
+          d.x += (clamp(tx, p.pos === "GK" ? (i ? 285 : 8) : 8, p.pos === "GK" ? (i ? 312 : 35) : 312) - d.x) * pace;
+          d.y += (clamp(ty, 8, 192) - d.y) * pace; pos.set(p, d);
           if (p === carrier) target = d;
           g.beginPath(); g.arc(d.x, d.y, 5.5, 0, 7); g.fillStyle = colors[i]; g.fill(); g.strokeStyle = i ? "#000" : "#fff"; g.stroke();
-        }));
+          if (cards[p.id]) { g.fillStyle = "#ffd100"; g.fillRect(d.x + 3, d.y - 8, 3, 5); }
+          });
+        });
         if (flash > 0) target = { x: side ? 6 : 314, y: 100 };
         ball.x += (target.x - ball.x) * Math.min(1, k * 3); ball.y += (target.y - ball.y) * Math.min(1, k * 3);
         g.beginPath(); g.arc(ball.x + 4, ball.y + 3, 2.8, 0, 7); g.fillStyle = "#fff"; g.fill(); g.strokeStyle = "#000"; g.stroke();
@@ -2135,6 +2158,8 @@ Holstein Kiel|KSV|#004b91|#fff|Holstein-Stadion|15000|Kiel|54.35|10.12`.split("\
       $("btn-play-match-modal").classList.remove("hidden"); $("btn-finish-match-modal").classList.add("hidden"); $("btn-close-match").classList.remove("hidden");
       const club = getClubById(state.userClubId);
       club.players.forEach(p => { if (out(p)) p.starter = false; });
+      if (duty("Assistant Coach") === "xi") pickBestXI(club);
+      rivalXI(m.home === club.id ? ac : hc);
       $("match-modal").classList.remove("hidden");
       renderPrematch(m);
     };
@@ -2153,6 +2178,111 @@ Holstein Kiel|KSV|#004b91|#fff|Holstein-Stadion|15000|Kiel|54.35|10.12`.split("\
         saveGame(true);
       }
       return res;
+    };
+
+    // ===== Staff duties (the manager decides) =====
+    const DUTIES = {
+      "Assistant Coach": { none: "No duty", xi: "Suggest the XI before matches", develop: "Individual development", press: "Handle press conferences", opponent: "Opponent report" },
+      "Goalkeeping Coach": { none: "No duty", keepers: "Train goalkeepers" },
+      "Fitness Coach": { none: "No duty", recover: "Recovery work", prevent: "Injury prevention", stamina: "Build stamina" },
+      "Physio": { none: "No duty", treat: "Treat the injured", prevent: "Injury prevention" },
+      "Chief Scout": { none: "No duty", free: "Search free agents", youth: "Search young talent", opponent: "Opponent report" }
+    };
+    function duty(role) { return (world().tasks || {})[role] || "none"; }
+    function staffOf(role) { return world().staff.find(x => x.role === role); }
+    function injuryFactor() { return ["Fitness Coach", "Physio"].reduce((f, r) => duty(r) === "prevent" ? f * (1 - staffOf(r).skill / 50) : f, 1); }
+    function staffWork() {
+      const w = world(), c = me();
+      w.reports = w.reports || {};
+      Object.keys(DUTIES).forEach(role => {
+        const x = staffOf(role), task = duty(role);
+        if (!x || task === "none") return;
+        let report = "";
+        const improve = list => {
+          const done = list.filter(() => Math.random() < x.skill / 80).map(p => { const a = pick(ATTRS[p.pos]); p.attrOff[a] = Math.min(6, p.attrOff[a] + 1); return `${p.name} (${a})`; });
+          return done.length ? `Progress: ${done.join(", ")}.` : "No visible progress this week.";
+        };
+        if (task === "develop") report = improve([...c.players].sort((a, b) => a.age - b.age).slice(0, 5));
+        if (task === "keepers") report = improve(c.players.filter(p => p.pos === "GK"));
+        if (task === "stamina") report = improve(c.players.filter(p => p.starter).slice(0, 4));
+        if (task === "recover") { c.players.forEach(p => p.fitness = Math.min(100, p.fitness + x.skill / 4)); report = "The squad recovered extra fitness."; }
+        if (task === "prevent") report = `Injury risk reduced by ${Math.round(x.skill * 2)}%.`;
+        if (task === "treat") {
+          const healed = c.players.filter(p => p.injury > 0 && Math.random() < x.skill / 30);
+          healed.forEach(p => p.injury--);
+          report = healed.length ? `Faster recovery: ${healed.map(p => p.name).join(", ")}.` : "No change among the injured.";
+        }
+        if (task === "press" && state.pressAnsweredRound !== state.currentRound) { state.pressAnsweredRound = state.currentRound; state.morale = clamp(state.morale + (x.skill > 11 ? 2 : -1), 10, 100); report = "I handled the press this week."; }
+        if (task === "opponent") {
+          const m = userFixture();
+          if (m) { const o = getClubById(m.home === c.id ? m.away : m.home), id = identityOf(o), best = [...o.players].sort((a, b) => b.ovr - a.ovr)[0];
+            report = `${o.name}: ${id.label}, ${id.formation}, ${STYLES[id.style][0]}. Danger man: ${best.name}${x.skill > 12 ? ` (${best.ovr} OVR)` : ""}.`; }
+        }
+        if ((task === "free" || task === "youth") && state.currentRound % 4 === 0) {
+          const p = ensurePlayer(createPlayer(pick(["GK", "DEF", "MID", "FWD"]), c.baseOvr - 14 + Math.round(x.skill / 2), task === "youth" ? randInt(17, 20) : randInt(22, 31)));
+          w.free = [p, ...w.free].slice(0, 10);
+          report = `Found ${p.name} (${p.pos}, ${p.age}, ${p.ovr} OVR). He is in Transfers, free agents.`;
+        }
+        if (report) { w.reports[role] = report; if (["opponent", "free", "youth", "treat"].includes(task)) addInbox("Staff", `${x.role}: ${x.name}`, report); }
+      });
+    }
+    function renderStaff() {
+      const w = world(); w.tasks = w.tasks || {};
+      document.getElementById("staff-panel").innerHTML = `<div class="panel-title">Your staff</div><p>You decide what each one does. Hire new staff in Transfers.</p>` + Object.entries(DUTIES).map(([role, list]) => {
+        const x = staffOf(role);
+        return `<div class="pm-row"><span><strong>${x.name}</strong><br>${role}, skill ${x.skill}/20<br><em>${(w.reports || {})[role] || ""}</em></span>
+          <select data-duty="${role}" aria-label="Duty for ${role}">${Object.entries(list).map(([k, v]) => `<option value="${k}" ${duty(role) === k ? "selected" : ""}>${v}</option>`).join("")}</select></div>`;
+      }).join("");
+      document.querySelectorAll("[data-duty]").forEach(e => e.onchange = () => { w.tasks[e.dataset.duty] = e.value; saveGame(true); });
+    }
+
+    // ===== Rival clubs with their own identity =====
+    const IDENTITIES = {
+      youth: { label: "Youth developers", formation: "4-3-3", style: "balanced" },
+      spender: { label: "Big spenders", formation: "4-3-3", style: "attacking" },
+      seller: { label: "Selling club", formation: "4-4-2", style: "counter" },
+      fortress: { label: "Defensive fortress", formation: "5-3-2", style: "defensive" },
+      veterans: { label: "Win now with veterans", formation: "4-4-2", style: "balanced" },
+      pressing: { label: "Attacking philosophy", formation: "3-5-2", style: "attacking" }
+    };
+    function identityOf(c) {
+      if (!c.identity) {
+        const key = pick(c.baseOvr >= 80 ? ["spender", "pressing", "youth"] : ["youth", "seller", "fortress", "veterans", "pressing"]);
+        c.identity = { key, ...IDENTITIES[key], coach: `${pick(FIRST_NAMES)} ${pick(LAST_NAMES)}`, president: `${pick(FIRST_NAMES)} ${pick(LAST_NAMES)}` };
+      }
+      return c.identity;
+    }
+    function rivalXI(c) {
+      const [d, m, f] = identityOf(c).formation.split("-").map(Number), need = { GK: 1, DEF: d, MID: m, FWD: f };
+      const young = c.identity.key === "youth", old = c.identity.key === "veterans";
+      const list = [...c.players].sort((a, b) => (b.ovr + (young && b.age < 23 ? 4 : 0) + (old && b.age > 29 ? 3 : 0)) - (a.ovr + (young && a.age < 23 ? 4 : 0) + (old && a.age > 29 ? 3 : 0)));
+      list.forEach(p => { p.starter = need[p.pos] > 0; if (p.starter) need[p.pos]--; });
+      list.filter(p => !p.starter).slice(0, 11 - list.filter(p => p.starter).length).forEach(p => p.starter = true);
+    }
+    function rivalManagement() {
+      const mineDiv = getUserDivision() === 1 ? state.div1Clubs : state.div2Clubs;
+      getAllClubs().filter(c => c.id !== state.userClubId).forEach(c => {
+        const id = identityOf(c), news = (t, b) => { if (mineDiv.includes(c) && Math.random() < 0.3) addInbox("News", t, b); };
+        if (state.currentRound % 6 === 0) {
+          if (id.key === "youth") { const p = ensurePlayer(createPlayer(pick(["DEF", "MID", "FWD"]), c.baseOvr - 6, 17)); c.players.push(p); news(`${c.name} promote a youngster`, `${p.name} joins their first team.`); }
+          if (id.key === "spender" && c.budget > 5) { const p = ensurePlayer(createPlayer(pick(["DEF", "MID", "FWD"]), c.baseOvr + 3, randInt(23, 29))); c.players.push(p); c.budget = Math.round((c.budget - 5) * 10) / 10; news(`${c.name} spend big`, `President ${id.president} signed ${p.name} (${p.ovr} OVR).`); }
+          if (id.key === "seller" && c.players.length > 16) { const p = [...c.players].sort((a, b) => b.ovr - a.ovr)[0]; c.players = c.players.filter(x => x !== p); c.budget = Math.round((c.budget + calcPlayerValue(p.ovr, p.age)) * 10) / 10; news(`${c.name} cash in`, `${p.name} was sold abroad.`); }
+          if (c.players.length > 26) c.players = [...c.players].sort((a, b) => b.ovr - a.ovr).slice(0, 26);
+        }
+        if (c.stats.p >= 8 && c.stats.pts / c.stats.p < 0.8 && state.currentRound - (id.since || 0) > 10 && Math.random() < 0.15) {
+          c.identity = null; const n = identityOf(c); n.since = state.currentRound;
+          news(`${c.name} sack their coach`, `${n.coach} takes over: ${n.label.toLowerCase()}.`);
+        }
+        rivalXI(c);
+      });
+    }
+    const staffRound = runFullRound;
+    runFullRound = function () { rivalManagement(); const res = staffRound(); staffWork(); saveGame(true); return res; };
+    const baseClubModal = openClubModal;
+    openClubModal = function (id) {
+      baseClubModal(id);
+      const c = getClubById(id);
+      if (c && c.id !== state.userClubId) { const i = identityOf(c); document.getElementById("club-modal-name").textContent = `${c.name} (${c.code}) · ${i.label} · Coach ${i.coach}`; }
     };
 
   </script>
