@@ -38,8 +38,11 @@
       padding-bottom: 40px;
     }
 
-    button {
+    button, input, select {
       font-family: inherit;
+    }
+
+    button {
       cursor: pointer;
       border: none;
       outline: none;
@@ -112,13 +115,27 @@
       border: 1px solid var(--border);
       padding: 6px 14px;
       border-radius: 999px;
-      font-size: 0.9rem;
+      font-size: 0.86rem;
       font-weight: 600;
     }
 
     .club-pill span.ovr {
       color: var(--accent);
       font-weight: 800;
+    }
+
+    .manager-pill {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .manager-pill strong {
+      color: var(--text-main);
     }
 
     .nav-mini-btn {
@@ -244,11 +261,65 @@
       letter-spacing: 0.5px;
     }
 
-    /* Options Modal */
+    /* Manager Profile Form */
+    .form-card {
+      max-width: 500px;
+      margin: 24px auto;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 26px;
+    }
+
+    .form-card h1 {
+      font-size: 1.55rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .form-card p {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      margin-bottom: 22px;
+    }
+
+    .field {
+      margin-bottom: 16px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      margin-bottom: 6px;
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 10px;
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      font-size: 0.98rem;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .field input:focus,
+    .field select:focus {
+      border-color: var(--accent);
+    }
+
+    /* Modals */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(5, 8, 12, 0.75);
+      background: rgba(5, 8, 12, 0.78);
       backdrop-filter: blur(4px);
       display: flex;
       align-items: center;
@@ -259,7 +330,9 @@
 
     .modal-card {
       width: 100%;
-      max-width: 440px;
+      max-width: 480px;
+      max-height: 88vh;
+      overflow-y: auto;
       background: var(--bg-card);
       border: 1px solid var(--border);
       border-radius: 18px;
@@ -271,7 +344,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
 
     .modal-header h2 {
@@ -377,6 +450,56 @@
     .danger-btn:disabled {
       opacity: 0.4;
       cursor: not-allowed;
+    }
+
+    /* Sub modal lists */
+    .sub-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .sub-col h4 {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      letter-spacing: 0.6px;
+      margin-bottom: 8px;
+    }
+
+    .sub-player-btn {
+      width: 100%;
+      text-align: left;
+      padding: 9px 10px;
+      border-radius: 9px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      margin-bottom: 6px;
+      font-size: 0.82rem;
+    }
+
+    .sub-player-btn.selected-out {
+      border-color: var(--danger);
+      background: var(--danger-soft);
+    }
+
+    .sub-player-btn.selected-in {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .sub-player-top {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .sub-player-meta {
+      color: var(--text-muted);
+      font-size: 0.75rem;
     }
 
     /* Toast */
@@ -530,7 +653,37 @@
       color: var(--warn);
     }
 
-    /* Squad & Standings Tables */
+    /* Fitness bar */
+    .fit-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      justify-content: center;
+    }
+
+    .fit-bar {
+      width: 48px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--bg-main);
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .fit-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.2s ease;
+    }
+
+    .fit-text {
+      font-size: 0.78rem;
+      font-weight: 700;
+      min-width: 34px;
+      text-align: right;
+    }
+
+    /* Tables */
     .table-wrap {
       overflow-x: auto;
     }
@@ -538,19 +691,19 @@
     table {
       width: 100%;
       border-collapse: collapse;
-      min-width: 520px;
+      min-width: 580px;
     }
 
     th, td {
-      padding: 12px 10px;
+      padding: 11px 9px;
       text-align: left;
       border-bottom: 1px solid var(--border);
-      font-size: 0.92rem;
+      font-size: 0.9rem;
     }
 
     th {
       color: var(--text-muted);
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       text-transform: uppercase;
       letter-spacing: 0.6px;
       font-weight: 700;
@@ -595,11 +748,11 @@
     .ovr-low { color: #cbd5e1; }
 
     .toggle-btn {
-      padding: 8px 14px;
+      padding: 7px 12px;
       border-radius: 8px;
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       font-weight: 700;
-      min-width: 108px;
+      min-width: 96px;
     }
 
     .toggle-btn.starter {
@@ -615,6 +768,18 @@
     }
 
     .center { text-align: center; }
+
+    /* Tactics Box */
+    .tactics-bar {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 18px;
+    }
+
+    .tactics-bar .segmented {
+      width: 100%;
+      max-width: 360px;
+    }
 
     /* Next Match View */
     .match-card {
@@ -632,7 +797,7 @@
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 1px;
-      margin-bottom: 16px;
+      margin-bottom: 12px;
     }
 
     .matchup {
@@ -640,7 +805,7 @@
       grid-template-columns: 1fr auto 1fr;
       align-items: center;
       gap: 12px;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
 
     .team-box {
@@ -692,9 +857,9 @@
     .primary-btn {
       background: var(--accent);
       color: #062118;
-      font-size: 1.08rem;
+      font-size: 1.05rem;
       font-weight: 800;
-      padding: 16px 28px;
+      padding: 15px 24px;
       border-radius: 12px;
       width: 100%;
       max-width: 340px;
@@ -709,6 +874,34 @@
       opacity: 0.45;
       cursor: not-allowed;
       box-shadow: none;
+    }
+
+    .live-controls {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    .secondary-btn {
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    .secondary-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .secondary-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
     }
 
     /* Commentary Feed */
@@ -739,6 +932,11 @@
 
     .feed-item.card {
       border-left-color: var(--warn);
+    }
+
+    .feed-item.sub {
+      border-left-color: var(--info);
+      background: rgba(56, 189, 248, 0.08);
     }
 
     .feed-min {
@@ -792,6 +990,7 @@
       .team-name { font-size: 0.95rem; }
       .scoreboard { font-size: 1.7rem; min-width: 88px; padding: 6px 12px; }
       .tab-btn { font-size: 0.85rem; padding: 10px 6px; }
+      .sub-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -804,6 +1003,10 @@
         <span>Classic Manager</span>
       </div>
       <div class="topbar-actions">
+        <div id="header-manager" class="manager-pill hidden">
+          <strong id="header-manager-name">—</strong>
+          <span id="header-manager-meta"></span>
+        </div>
         <div id="header-club" class="club-pill hidden">
           <span id="header-club-name">—</span>
           <span class="ovr">OVR <span id="header-club-ovr">--</span></span>
@@ -829,7 +1032,44 @@
           </button>
           <button id="btn-options" class="menu-btn secondary">Options</button>
         </div>
-        <div class="intro-version">v0.2 • Offline Browser Edition</div>
+        <div class="intro-version">v0.3 • Offline Browser Edition</div>
+      </div>
+    </section>
+
+    <!-- Manager Profile Creation Screen -->
+    <section id="screen-profile" class="hidden">
+      <div class="form-card">
+        <h1>Manager Profile</h1>
+        <p>Create your managerial identity before choosing your club.</p>
+        <form id="manager-form">
+          <div class="field">
+            <label for="mgr-name">Manager Name</label>
+            <input type="text" id="mgr-name" placeholder="e.g. Alex Morgan" maxlength="32" required>
+          </div>
+          <div class="field">
+            <label for="mgr-nationality">Nationality</label>
+            <select id="mgr-nationality" required>
+              <option value="Portugal">Portugal</option>
+              <option value="England">England</option>
+              <option value="Spain">Spain</option>
+              <option value="Italy">Italy</option>
+              <option value="Germany">Germany</option>
+              <option value="France">France</option>
+              <option value="Netherlands">Netherlands</option>
+              <option value="Brazil">Brazil</option>
+              <option value="Argentina">Argentina</option>
+              <option value="Scotland">Scotland</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="mgr-age">Age (25–75)</label>
+            <input type="number" id="mgr-age" min="25" max="75" value="36" required>
+          </div>
+          <button type="submit" class="primary-btn" style="max-width: 100%; margin-top: 8px;">
+            Continue to Club Selection
+          </button>
+        </form>
       </div>
     </section>
 
@@ -855,14 +1095,24 @@
         <div class="panel">
           <div class="panel-header">
             <div>
-              <div class="panel-title">Squad Management</div>
-              <div style="color: var(--text-muted); font-size: 0.85rem;">Tap status to toggle between Starter and Bench.</div>
+              <div class="panel-title">Squad & Tactics</div>
+              <div style="color: var(--text-muted); font-size: 0.85rem;">Tap status to toggle Starter/Bench. Fitness affects match rating.</div>
             </div>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
               <span id="starters-badge" class="status-badge">Starters: 11/11</span>
               <span id="avg-ovr-badge" class="status-badge">Avg XI: --</span>
             </div>
           </div>
+
+          <div style="margin-bottom: 14px;">
+            <span class="option-label">Team Mentality</span>
+            <div class="segmented" id="squad-tactics-selector" style="max-width: 360px;">
+              <button class="seg-btn" data-tactic="defensive">Defensive</button>
+              <button class="seg-btn active" data-tactic="balanced">Balanced</button>
+              <button class="seg-btn" data-tactic="attacking">Attacking</button>
+            </div>
+          </div>
+
           <div class="table-wrap">
             <table>
               <thead>
@@ -871,6 +1121,7 @@
                   <th>Player</th>
                   <th class="center">Age</th>
                   <th class="center">OVR</th>
+                  <th class="center">Fitness</th>
                   <th class="center">Status</th>
                 </tr>
               </thead>
@@ -932,8 +1183,21 @@
               </div>
             </div>
 
+            <div class="tactics-bar">
+              <div class="segmented" id="match-tactics-selector">
+                <button class="seg-btn" data-tactic="defensive">Defensive</button>
+                <button class="seg-btn active" data-tactic="balanced">Balanced</button>
+                <button class="seg-btn" data-tactic="attacking">Attacking</button>
+              </div>
+            </div>
+
             <button id="btn-play-round" class="primary-btn">Play Matchday</button>
             <button id="btn-next-round" class="primary-btn hidden">Next Matchday</button>
+
+            <div id="live-controls" class="live-controls hidden">
+              <button id="btn-pause-match" class="secondary-btn">Pause</button>
+              <button id="btn-open-subs" class="secondary-btn">Subs (0/5)</button>
+            </div>
           </div>
 
           <div class="panel">
@@ -964,6 +1228,27 @@
       </div>
     </section>
   </main>
+
+  <!-- Substitutions Modal -->
+  <div id="subs-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>Substitutions (<span id="subs-used-count">0</span>/5)</h2>
+        <button id="btn-close-subs" class="close-btn">×</button>
+      </div>
+      <div class="sub-grid">
+        <div class="sub-col">
+          <h4>Player Off (On Pitch)</h4>
+          <div id="subs-out-list"></div>
+        </div>
+        <div class="sub-col">
+          <h4>Player On (Bench)</h4>
+          <div id="subs-in-list"></div>
+        </div>
+      </div>
+      <button id="btn-confirm-sub" class="primary-btn" style="max-width: 100%;" disabled>Confirm Substitution</button>
+    </div>
+  </div>
 
   <!-- Options Modal -->
   <div id="options-modal" class="modal-backdrop hidden">
@@ -1000,13 +1285,19 @@
   <div id="toast" class="toast hidden">Saved!</div>
 
   <script>
-    const SAVE_KEY = "classic_manager_save_v1";
+    const SAVE_KEY = "classic_manager_save_v2";
     const OPTIONS_KEY = "classic_manager_options_v1";
 
     const SPEED_MS = {
-      fast: 30,    // ~2.7s per match
-      normal: 55,  // ~5s per match
-      slow: 100    // ~9s per match
+      fast: 35,
+      normal: 65,
+      slow: 115
+    };
+
+    const TACTIC_MODS = {
+      defensive: { atk: -0.004, def: -0.004, label: "Defensive" },
+      balanced:  { atk:  0.000, def:  0.000, label: "Balanced" },
+      attacking: { atk:  0.005, def:  0.004, label: "Attacking" }
     };
 
     const FIRST_NAMES = [
@@ -1044,13 +1335,27 @@
     let options = loadOptions();
 
     let state = {
+      manager: { name: "Manager", nationality: "Portugal", age: 36 },
       clubs: [],
       userClubId: null,
+      tactic: "balanced",
       fixtures: [],
       currentRound: 0,
       isSimulating: false,
-      roundCompleted: false,
-      lastOtherResults: []
+      isPaused: false,
+      roundCompleted: false
+    };
+
+    let liveMatch = {
+      interval: null,
+      minute: 0,
+      hg: 0,
+      ag: 0,
+      homeClubId: null,
+      awayClubId: null,
+      subsUsed: 0,
+      selectedOutId: null,
+      selectedInId: null
     };
 
     let toastTimer = null;
@@ -1081,8 +1386,10 @@
       if (state.userClubId === null) return;
       try {
         const payload = {
+          manager: state.manager,
           clubs: state.clubs,
           userClubId: state.userClubId,
+          tactic: state.tactic,
           fixtures: state.fixtures,
           currentRound: state.currentRound,
           savedAt: new Date().toISOString()
@@ -1108,14 +1415,18 @@
       const data = readSaveData();
       if (!data) return;
 
+      state.manager = data.manager || { name: "Manager", nationality: "Portugal", age: 36 };
       state.clubs = data.clubs;
       state.userClubId = data.userClubId;
+      state.tactic = data.tactic || "balanced";
       state.fixtures = data.fixtures;
       state.currentRound = data.currentRound;
       state.isSimulating = false;
+      state.isPaused = false;
       state.roundCompleted = false;
 
       showScreen("game");
+      syncTacticsUI();
       renderHeader();
       renderSquad();
       renderStandings();
@@ -1140,10 +1451,11 @@
       if (data && data.clubs && data.userClubId !== null) {
         const club = data.clubs.find(c => c.id === data.userClubId);
         const total = data.fixtures ? data.fixtures.length : 14;
+        const mgrName = data.manager ? data.manager.name : "Manager";
         loadBtn.disabled = false;
         delBtn.disabled = false;
         infoEl.textContent = club
-          ? `${club.name} • Matchday ${data.currentRound}/${total}`
+          ? `${mgrName} • ${club.name} • MD ${data.currentRound}/${total}`
           : "Saved game available";
       } else {
         loadBtn.disabled = true;
@@ -1154,13 +1466,16 @@
 
     function showScreen(name) {
       const intro = document.getElementById("screen-intro");
+      const profile = document.getElementById("screen-profile");
       const select = document.getElementById("screen-select");
       const game = document.getElementById("screen-game");
       const topbar = document.getElementById("topbar");
       const headerClub = document.getElementById("header-club");
+      const headerMgr = document.getElementById("header-manager");
       const saveBtn = document.getElementById("btn-save-game");
 
       intro.classList.add("hidden");
+      profile.classList.add("hidden");
       select.classList.add("hidden");
       game.classList.add("hidden");
 
@@ -1168,15 +1483,24 @@
         intro.classList.remove("hidden");
         topbar.classList.add("hidden");
         refreshIntroSaveInfo();
+      } else if (name === "profile") {
+        profile.classList.remove("hidden");
+        topbar.classList.remove("hidden");
+        headerClub.classList.add("hidden");
+        headerMgr.classList.add("hidden");
+        saveBtn.classList.add("hidden");
       } else if (name === "select") {
         select.classList.remove("hidden");
         topbar.classList.remove("hidden");
         headerClub.classList.add("hidden");
+        headerMgr.classList.remove("hidden");
         saveBtn.classList.add("hidden");
+        renderHeaderManagerOnly();
       } else if (name === "game") {
         game.classList.remove("hidden");
         topbar.classList.remove("hidden");
         headerClub.classList.remove("hidden");
+        headerMgr.classList.remove("hidden");
         saveBtn.classList.remove("hidden");
       }
     }
@@ -1198,6 +1522,20 @@
       autoBtn.textContent = options.autoSave ? "ON" : "OFF";
       autoBtn.className = `switch-btn ${options.autoSave ? "on" : "off"}`;
       refreshIntroSaveInfo();
+    }
+
+    function syncTacticsUI() {
+      document.querySelectorAll("#squad-tactics-selector .seg-btn, #match-tactics-selector .seg-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tactic === state.tactic);
+      });
+    }
+
+    function setTactic(newTactic) {
+      state.tactic = newTactic;
+      syncTacticsUI();
+      if (state.isSimulating) {
+        addFeedItem(liveMatch.minute, `Tactical switch: Team mentality changed to ${TACTIC_MODS[newTactic].label}.`, "sub");
+      }
     }
 
     function randInt(min, max) {
@@ -1227,6 +1565,7 @@
           pos,
           age,
           ovr,
+          fitness: 100,
           starter: isStarter
         });
       });
@@ -1269,10 +1608,17 @@
       return [...firstHalf, ...secondHalf];
     }
 
+    function getEffectiveOvr(player) {
+      const fit = typeof player.fitness === "number" ? player.fitness : 100;
+      if (fit >= 75) return player.ovr;
+      const penalty = (75 - fit) * 0.22;
+      return Math.max(40, player.ovr - penalty);
+    }
+
     function getClubAverageXI(club) {
       const starters = club.players.filter(p => p.starter);
       if (starters.length === 0) return 50;
-      const sum = starters.reduce((acc, p) => acc + p.ovr, 0);
+      const sum = starters.reduce((acc, p) => acc + getEffectiveOvr(p), 0);
       return Math.round((sum / starters.length) * 10) / 10;
     }
 
@@ -1330,14 +1676,19 @@
         const pHomeGoal = clamp(0.014 + diff * 0.00075, 0.005, 0.032);
         const pAwayGoal = clamp(0.012 - diff * 0.00075, 0.005, 0.03);
         const r = Math.random();
-        if (r < pHomeGoal) {
-          hg++;
-        } else if (r < pHomeGoal + pAwayGoal) {
-          ag++;
-        }
+        if (r < pHomeGoal) hg++;
+        else if (r < pHomeGoal + pAwayGoal) ag++;
       }
 
       return { home: homeClub.id, away: awayClub.id, hg, ag };
+    }
+
+    function recoverSquadBetweenRounds() {
+      const userClub = getClubById(state.userClubId);
+      userClub.players.forEach(p => {
+        const recovery = p.starter ? 14 : 26;
+        p.fitness = Math.min(100, Math.round((p.fitness + recovery) * 10) / 10);
+      });
     }
 
     function renderClubSelection() {
@@ -1364,23 +1715,38 @@
       state.userClubId = clubId;
       state.fixtures = generateSchedule(state.clubs.length);
       state.currentRound = 0;
+      state.tactic = "balanced";
       state.roundCompleted = false;
       state.isSimulating = false;
-      state.lastOtherResults = [];
+      state.isPaused = false;
 
       if (options.autoSave) saveGame(true);
 
       showScreen("game");
+      syncTacticsUI();
       renderHeader();
       renderSquad();
       renderStandings();
       renderNextMatch();
     }
 
+    function renderHeaderManagerOnly() {
+      document.getElementById("header-manager-name").textContent = state.manager.name;
+      document.getElementById("header-manager-meta").textContent =
+        ` (${state.manager.nationality}, ${state.manager.age})`;
+    }
+
     function renderHeader() {
+      renderHeaderManagerOnly();
       const userClub = getClubById(state.userClubId);
       document.getElementById("header-club-name").textContent = userClub.name;
       document.getElementById("header-club-ovr").textContent = getClubAverageXI(userClub).toFixed(1);
+    }
+
+    function getFitnessColor(fit) {
+      if (fit >= 75) return "#10b981";
+      if (fit >= 55) return "#f59e0b";
+      return "#ef4444";
     }
 
     function renderSquad() {
@@ -1402,6 +1768,8 @@
       });
 
       tbody.innerHTML = sorted.map(p => {
+        const fit = Math.round(p.fitness);
+        const fitColor = getFitnessColor(fit);
         const ovrClass = p.ovr >= 75 ? "ovr-high" : (p.ovr >= 65 ? "ovr-mid" : "ovr-low");
         return `
           <tr>
@@ -1409,6 +1777,14 @@
             <td style="font-weight:600;">${p.name}</td>
             <td class="center" style="color:var(--text-muted);">${p.age}</td>
             <td class="center"><span class="ovr-pill ${ovrClass}">${p.ovr}</span></td>
+            <td class="center">
+              <div class="fit-wrap">
+                <div class="fit-bar">
+                  <div class="fit-fill" style="width:${fit}%; background:${fitColor};"></div>
+                </div>
+                <span class="fit-text" style="color:${fitColor};">${fit}%</span>
+              </div>
+            </td>
             <td class="center">
               <button class="toggle-btn ${p.starter ? "starter" : "bench"}" data-player-id="${p.id}">
                 ${p.starter ? "Starter" : "Bench"}
@@ -1483,6 +1859,14 @@
       }).join("");
     }
 
+    function updateMatchRatingsUI() {
+      const homeClub = getClubById(liveMatch.homeClubId);
+      const awayClub = getClubById(liveMatch.awayClubId);
+      if (!homeClub || !awayClub) return;
+      document.getElementById("home-ovr").textContent = `XI Rating: ${getClubAverageXI(homeClub).toFixed(1)}`;
+      document.getElementById("away-ovr").textContent = `XI Rating: ${getClubAverageXI(awayClub).toFixed(1)}`;
+    }
+
     function renderNextMatch() {
       const activeView = document.getElementById("season-active-view");
       const finishedView = document.getElementById("season-finished-view");
@@ -1514,6 +1898,8 @@
       );
       const homeClub = getClubById(userMatch.home);
       const awayClub = getClubById(userMatch.away);
+      liveMatch.homeClubId = homeClub.id;
+      liveMatch.awayClubId = awayClub.id;
 
       document.getElementById("match-round-label").textContent =
         `Matchday ${state.currentRound + 1} of ${state.fixtures.length}`;
@@ -1530,14 +1916,14 @@
 
       document.getElementById("home-name").textContent = homeClub.name;
       document.getElementById("away-name").textContent = awayClub.name;
-      document.getElementById("home-ovr").textContent = `XI Rating: ${getClubAverageXI(homeClub).toFixed(1)}`;
-      document.getElementById("away-ovr").textContent = `XI Rating: ${getClubAverageXI(awayClub).toFixed(1)}`;
+      updateMatchRatingsUI();
 
       if (!state.isSimulating && !state.roundCompleted) {
         document.getElementById("match-minute").textContent = "Pre-match";
         document.getElementById("scoreboard").textContent = "0 - 0";
         document.getElementById("btn-play-round").classList.remove("hidden");
         document.getElementById("btn-next-round").classList.add("hidden");
+        document.getElementById("live-controls").classList.add("hidden");
         document.getElementById("other-results-panel").classList.add("hidden");
         document.getElementById("match-feed").innerHTML = `
           <div class="feed-item">
@@ -1563,14 +1949,25 @@
       feed.prepend(item);
     }
 
+    function updateLiveControlsUI() {
+      const pauseBtn = document.getElementById("btn-pause-match");
+      const subsBtn = document.getElementById("btn-open-subs");
+      pauseBtn.textContent = state.isPaused ? "Resume" : "Pause";
+      subsBtn.textContent = `Subs (${liveMatch.subsUsed}/5)`;
+      subsBtn.disabled = liveMatch.subsUsed >= 5;
+    }
+
     function playCurrentRound() {
       const userClub = getClubById(state.userClubId);
       const startersCount = userClub.players.filter(p => p.starter).length;
       if (startersCount !== 11 || state.isSimulating || state.roundCompleted) return;
 
       state.isSimulating = true;
+      state.isPaused = false;
+
       const playBtn = document.getElementById("btn-play-round");
-      playBtn.disabled = true;
+      playBtn.classList.add("hidden");
+      document.getElementById("live-controls").classList.remove("hidden");
 
       const roundMatches = state.fixtures[state.currentRound];
       const userMatch = roundMatches.find(
@@ -1578,57 +1975,88 @@
       );
       const homeClub = getClubById(userMatch.home);
       const awayClub = getClubById(userMatch.away);
-      const homeOvr = getClubAverageXI(homeClub) + 1.5;
-      const awayOvr = getClubAverageXI(awayClub);
+      const isUserHome = homeClub.id === state.userClubId;
+
+      liveMatch.homeClubId = homeClub.id;
+      liveMatch.awayClubId = awayClub.id;
+      liveMatch.minute = 0;
+      liveMatch.hg = 0;
+      liveMatch.ag = 0;
+      liveMatch.subsUsed = 0;
+      updateLiveControlsUI();
 
       const feed = document.getElementById("match-feed");
       feed.innerHTML = "";
       addFeedItem(0, `Kick-off between ${homeClub.name} and ${awayClub.name}!`);
 
-      let minute = 0;
-      let hg = 0;
-      let ag = 0;
       const scoreEl = document.getElementById("scoreboard");
       const minEl = document.getElementById("match-minute");
       scoreEl.textContent = "0 - 0";
 
-      const tickMs = SPEED_MS[options.speed] || 55;
+      const tickMs = SPEED_MS[options.speed] || 65;
 
-      const interval = setInterval(() => {
-        minute++;
+      clearInterval(liveMatch.interval);
+      liveMatch.interval = setInterval(() => {
+        if (state.isPaused) return;
+
+        liveMatch.minute++;
+        const minute = liveMatch.minute;
         minEl.textContent = `${minute}'`;
 
-        const diff = homeOvr - awayOvr;
-        const pHomeGoal = clamp(0.014 + diff * 0.00075, 0.005, 0.032);
-        const pAwayGoal = clamp(0.012 - diff * 0.00075, 0.005, 0.03);
-        const r = Math.random();
+        // Drain fatigue for user starters
+        userClub.players.forEach(p => {
+          if (p.starter) {
+            const drain = p.pos === "GK" ? 0.12 : 0.34;
+            p.fitness = Math.max(25, p.fitness - drain);
+          }
+        });
 
+        const homeOvr = getClubAverageXI(homeClub) + 1.5;
+        const awayOvr = getClubAverageXI(awayClub);
+        const diff = homeOvr - awayOvr;
+        const mod = TACTIC_MODS[state.tactic] || TACTIC_MODS.balanced;
+
+        let pHomeGoal = 0.014 + diff * 0.00075;
+        let pAwayGoal = 0.012 - diff * 0.00075;
+
+        if (isUserHome) {
+          pHomeGoal += mod.atk;
+          pAwayGoal += mod.def;
+        } else {
+          pAwayGoal += mod.atk;
+          pHomeGoal += mod.def;
+        }
+
+        pHomeGoal = clamp(pHomeGoal, 0.004, 0.036);
+        pAwayGoal = clamp(pAwayGoal, 0.004, 0.034);
+
+        const r = Math.random();
         if (r < pHomeGoal) {
-          hg++;
-          scoreEl.textContent = `${hg} - ${ag}`;
+          liveMatch.hg++;
+          scoreEl.textContent = `${liveMatch.hg} - ${liveMatch.ag}`;
           const scorer = getRandomPlayerName(homeClub, true);
           addFeedItem(minute, `GOAL for ${homeClub.name}! Clinical finish by ${scorer}.`, "goal");
         } else if (r < pHomeGoal + pAwayGoal) {
-          ag++;
-          scoreEl.textContent = `${hg} - ${ag}`;
+          liveMatch.ag++;
+          scoreEl.textContent = `${liveMatch.hg} - ${liveMatch.ag}`;
           const scorer = getRandomPlayerName(awayClub, true);
           addFeedItem(minute, `GOAL for ${awayClub.name}! ${scorer} finds the back of the net.`, "goal");
-        } else if (Math.random() < 0.045) {
+        } else if (Math.random() < 0.042) {
           const team = Math.random() < 0.5 ? homeClub : awayClub;
           const player = getRandomPlayerName(team, true);
           addFeedItem(minute, `Dangerous shot by ${player} (${team.name}), just wide of the post.`);
-        } else if (Math.random() < 0.025) {
+        } else if (Math.random() < 0.022) {
           const team = Math.random() < 0.5 ? homeClub : awayClub;
           const player = getRandomPlayerName(team, false);
           addFeedItem(minute, `Yellow card for ${player} (${team.name}) after a tactical foul.`, "card");
         }
 
         if (minute >= 90) {
-          clearInterval(interval);
+          clearInterval(liveMatch.interval);
           minEl.textContent = "Full Time";
-          addFeedItem(90, `Full-time whistle! Result: ${homeClub.name} ${hg} - ${ag} ${awayClub.name}.`);
+          addFeedItem(90, `Full-time whistle! Result: ${homeClub.name} ${liveMatch.hg} - ${liveMatch.ag} ${awayClub.name}.`);
 
-          updateStats(homeClub.id, awayClub.id, hg, ag);
+          updateStats(homeClub.id, awayClub.id, liveMatch.hg, liveMatch.ag);
 
           const otherResults = [];
           roundMatches.forEach(m => {
@@ -1648,13 +2076,17 @@
           document.getElementById("other-results-panel").classList.remove("hidden");
 
           state.isSimulating = false;
+          state.isPaused = false;
           state.roundCompleted = true;
           state.currentRound++;
 
+          recoverSquadBetweenRounds();
+          renderHeader();
+          renderSquad();
           renderStandings();
           if (options.autoSave) saveGame(true);
 
-          playBtn.classList.add("hidden");
+          document.getElementById("live-controls").classList.add("hidden");
           const nextBtn = document.getElementById("btn-next-round");
           nextBtn.classList.remove("hidden");
           nextBtn.textContent = state.currentRound >= state.fixtures.length
@@ -1662,6 +2094,87 @@
             : "Next Matchday";
         }
       }, tickMs);
+    }
+
+    function openSubsModal() {
+      if (!state.isSimulating || liveMatch.subsUsed >= 5) return;
+      state.isPaused = true;
+      updateLiveControlsUI();
+      liveMatch.selectedOutId = null;
+      liveMatch.selectedInId = null;
+      renderSubsModal();
+      document.getElementById("subs-modal").classList.remove("hidden");
+    }
+
+    function closeSubsModal() {
+      document.getElementById("subs-modal").classList.add("hidden");
+    }
+
+    function renderSubsModal() {
+      const userClub = getClubById(state.userClubId);
+      document.getElementById("subs-used-count").textContent = liveMatch.subsUsed;
+
+      const outList = document.getElementById("subs-out-list");
+      const inList = document.getElementById("subs-in-list");
+
+      const starters = userClub.players.filter(p => p.starter);
+      const bench = userClub.players.filter(p => !p.starter);
+
+      outList.innerHTML = starters.map(p => `
+        <button class="sub-player-btn ${liveMatch.selectedOutId === p.id ? "selected-out" : ""}" data-out-id="${p.id}">
+          <div class="sub-player-top">
+            <span>${p.pos} • ${p.name}</span>
+            <span>${p.ovr}</span>
+          </div>
+          <div class="sub-player-meta">Fitness: ${Math.round(p.fitness)}%</div>
+        </button>
+      `).join("");
+
+      inList.innerHTML = bench.map(p => `
+        <button class="sub-player-btn ${liveMatch.selectedInId === p.id ? "selected-in" : ""}" data-in-id="${p.id}">
+          <div class="sub-player-top">
+            <span>${p.pos} • ${p.name}</span>
+            <span>${p.ovr}</span>
+          </div>
+          <div class="sub-player-meta">Fitness: ${Math.round(p.fitness)}%</div>
+        </button>
+      `).join("");
+
+      outList.querySelectorAll(".sub-player-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          liveMatch.selectedOutId = Number(btn.dataset.outId);
+          renderSubsModal();
+        });
+      });
+
+      inList.querySelectorAll(".sub-player-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          liveMatch.selectedInId = Number(btn.dataset.inId);
+          renderSubsModal();
+        });
+      });
+
+      const confirmBtn = document.getElementById("btn-confirm-sub");
+      confirmBtn.disabled = !(liveMatch.selectedOutId !== null && liveMatch.selectedInId !== null);
+    }
+
+    function confirmSubstitution() {
+      const userClub = getClubById(state.userClubId);
+      const pOut = userClub.players.find(p => p.id === liveMatch.selectedOutId);
+      const pIn = userClub.players.find(p => p.id === liveMatch.selectedInId);
+      if (!pOut || !pIn) return;
+
+      pOut.starter = false;
+      pIn.starter = true;
+      liveMatch.subsUsed++;
+
+      addFeedItem(liveMatch.minute, `Substitution: ${pIn.name} comes on for ${pOut.name}.`, "sub");
+      updateMatchRatingsUI();
+      renderHeader();
+      renderSquad();
+      updateLiveControlsUI();
+      closeSubsModal();
+      showToast("Substitution made!");
     }
 
     function advanceToNextRound() {
@@ -1673,11 +2186,13 @@
     function startNewSeason() {
       state.clubs.forEach(c => {
         c.stats = { p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0 };
+        c.players.forEach(p => { p.fitness = 100; });
       });
       state.fixtures = generateSchedule(state.clubs.length);
       state.currentRound = 0;
       state.roundCompleted = false;
       state.isSimulating = false;
+      state.isPaused = false;
       if (options.autoSave) saveGame(true);
       renderStandings();
       renderNextMatch();
@@ -1686,6 +2201,16 @@
 
     // Event Bindings
     document.getElementById("btn-new-game").addEventListener("click", () => {
+      showScreen("profile");
+    });
+
+    document.getElementById("manager-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const nameVal = document.getElementById("mgr-name").value.trim() || "Manager";
+      const natVal = document.getElementById("mgr-nationality").value;
+      const ageVal = clamp(Number(document.getElementById("mgr-age").value) || 36, 25, 75);
+
+      state.manager = { name: nameVal, nationality: natVal, age: ageVal };
       state.clubs = createInitialClubs();
       state.userClubId = null;
       renderClubSelection();
@@ -1716,6 +2241,10 @@
 
     document.getElementById("btn-delete-save").addEventListener("click", deleteSavedGame);
 
+    document.querySelectorAll("#squad-tactics-selector .seg-btn, #match-tactics-selector .seg-btn").forEach(btn => {
+      btn.addEventListener("click", () => setTactic(btn.dataset.tactic));
+    });
+
     document.getElementById("btn-save-game").addEventListener("click", () => saveGame(false));
     document.getElementById("btn-open-menu").addEventListener("click", () => {
       if (state.isSimulating) return;
@@ -1735,6 +2264,20 @@
     document.getElementById("btn-play-round").addEventListener("click", playCurrentRound);
     document.getElementById("btn-next-round").addEventListener("click", advanceToNextRound);
     document.getElementById("btn-new-season").addEventListener("click", startNewSeason);
+
+    document.getElementById("btn-pause-match").addEventListener("click", () => {
+      if (!state.isSimulating) return;
+      state.isPaused = !state.isPaused;
+      updateLiveControlsUI();
+    });
+
+    document.getElementById("btn-open-subs").addEventListener("click", openSubsModal);
+    document.getElementById("btn-close-subs").addEventListener("click", closeSubsModal);
+    document.getElementById("btn-confirm-sub").addEventListener("click", confirmSubstitution);
+
+    document.getElementById("subs-modal").addEventListener("click", (e) => {
+      if (e.target.id === "subs-modal") closeSubsModal();
+    });
 
     // Boot
     showScreen("intro");
