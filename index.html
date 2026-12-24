@@ -270,6 +270,9 @@
         <button class="tab-btn active" data-tab="squad">Office</button>
         <button class="tab-btn" data-tab="calendar">Calendar</button>
         <button class="tab-btn" data-tab="staff">Staff</button>
+        <button class="tab-btn" data-tab="europe">Europe</button>
+        <button class="tab-btn" data-tab="clubs">Clubs</button>
+        <button class="tab-btn" data-tab="gov">FIFA/UEFA</button>
         <button class="tab-btn" data-tab="trophies">Trophies</button>
         <button class="tab-btn" data-tab="training">Training</button>
         <button class="tab-btn" data-tab="table">Standings</button>
@@ -318,6 +321,9 @@
       <div id="tab-calendar" class="tab-content hidden"><div class="panel" id="calendar"></div></div>
       <div id="tab-staff" class="tab-content hidden"><div class="panel" id="staff-panel"></div></div>
       <div id="tab-trophies" class="tab-content hidden"><div class="panel" id="trophy-panel"></div></div>
+      <div id="tab-europe" class="tab-content hidden"><div class="panel" id="europe-panel"></div></div>
+      <div id="tab-clubs" class="tab-content hidden"><div class="panel" id="clubs-panel"></div></div>
+      <div id="tab-gov" class="tab-content hidden"><div class="panel" id="gov-panel"></div></div>
       <div id="tab-training" class="tab-content hidden">
         <div class="panel">
           <div class="panel-header">
@@ -705,7 +711,7 @@
       const ovr = clamp(baseOvr + randInt(-8, 8), 52, 91);
       return {
         id: nextUid++,
-        name: `${FIRST_NAMES[randInt(0, FIRST_NAMES.length - 1)]} ${LAST_NAMES[randInt(0, LAST_NAMES.length - 1)]}`,
+        ...(n => ({ nat: n, name: nameFor(n) }))(randomNation()),
         pos, age: forceAge !== null ? forceAge : randInt(18, 33),
         ovr, fitness: 100, starter: false, goals: 0, assists: 0,
         wage: Math.round(calcPlayerWage(ovr) * 2.2), wm: 1,
@@ -849,6 +855,7 @@
       state.div1Fixtures = generateSchedule(state.div1Clubs);
       state.div2Fixtures = generateSchedule(state.div2Clubs);
       state.results = {};
+      state.euro = null; state.qualified = null;
       initCup();
 
       const club = getClubById(clubId);
@@ -870,6 +877,9 @@
       renderCalendar();
       renderStaff();
       renderTrophies();
+      renderEurope();
+      renderClubs();
+      renderGovernance();
 
       document.getElementById("header-date").textContent = state.currentDate;
       document.getElementById("header-club-name").textContent = club.name;
@@ -1014,6 +1024,8 @@
         const pid = Number(b.dataset.buy), oid = Number(b.dataset.owner), price = Number(b.dataset.price);
         const seller = getClubById(oid);
         if (!seller || club.budget < price) return;
+        const target = seller.players.find(x => x.id === pid), rule = target && blocked(target, seller);
+        if (rule) return showToast(rule);
         const idx = seller.players.findIndex(x => x.id === pid);
         if (idx === -1) return;
         const p = seller.players.splice(idx, 1)[0];
@@ -1301,6 +1313,8 @@
       const d1S = [...state.div1Clubs].sort((a,b) => b.stats.pts - a.stats.pts || (b.stats.gf - b.stats.ga) - (a.stats.gf - a.stats.ga));
       const d2S = [...state.div2Clubs].sort((a,b) => b.stats.pts - a.stats.pts || (b.stats.gf - b.stats.ga) - (a.stats.gf - a.stats.ga));
       const move = cfg.div1.relegateDirect + (cfg.div1.playoff ? 1 : 0);
+      const ok = d1S.filter(c => !(state.uefaBan && c.id === state.userClubId));
+      state.qualified = { ucl: [ok[0].id, ok[1].id], uel: [ok[2].id, ok[3].id], uecl: [ok[4].id] };
       award(d1S[0], "div1"); award(d2S[0], "div2");
       const relegated = d1S.slice(d1S.length - move);
       const promoted = d2S.slice(0, move);
@@ -1498,7 +1512,7 @@ FC Famalicão|FAM|#1d4f9f|#fff|Municipal de Famalicão|5300|Vila Nova de Famalic
 Casa Pia AC|CPA|#111111|#fff|Municipal de Rio Maior|7000|Rio Maior|39.34|-8.94
 Moreirense FC|MFC|#00703c|#fff|Comendador Joaquim de Almeida Freitas|6150|Moreira de Cónegos|41.38|-8.35
 Rio Ave FC|RAV|#009a44|#fff|Estádio dos Arcos|5300|Vila do Conde|41.36|-8.74
-Gil Vicente FC|GVI|#d71920|#fff|Cidade de Barcelos|12046|Barcelos|41.55|-8.62
+Gil Vicente FC|GIL|#d71920|#fff|Cidade de Barcelos|12046|Barcelos|41.55|-8.62
 FC Arouca|ARO|#ffd100|#003da5|Municipal de Arouca|5000|Arouca|40.93|-8.25
 GD Estoril Praia|EST|#ffdd00|#00338d|António Coimbra da Mota|8000|Estoril|38.71|-9.40
 CF Estrela Amadora|EAM|#c8102e|#fff|José Gomes|9300|Amadora|38.75|-9.23
@@ -1509,7 +1523,7 @@ CD Nacional|NAC|#111111|#fff|Estádio da Madeira|5200|Funchal|32.67|-16.88
 SC Farense|SCF|#ffffff|#111|São Luís|7000|Faro|37.02|-7.93
 CD Tondela|CDT|#ffd200|#00693e|João Cardoso|5000|Tondela|40.52|-8.08
 FC Vizela|VIZ|#0057b8|#fff|Estádio do FC Vizela|6000|Vizela|41.38|-8.31
-GD Chaves|GDC|#c8102e|#1d3f8f|Eng. Manuel Branco Teixeira|8400|Chaves|41.74|-7.47
+GD Chaves|CHA|#c8102e|#1d3f8f|Eng. Manuel Branco Teixeira|8400|Chaves|41.74|-7.47
 FC Alverca|FCA|#c8102e|#fff|Complexo do FC Alverca|7700|Alverca do Ribatejo|38.90|-9.04
 FC Paços de Ferreira|PFE|#ffd100|#00693e|Capital do Móvel|9100|Paços de Ferreira|41.28|-8.38
 SCU Torreense|SCT|#1b4f9c|#8b1a2b|Manuel Marques|12000|Torres Vedras|39.09|-9.26
@@ -1604,8 +1618,10 @@ Holstein Kiel|KSV|#004b91|#fff|Holstein-Stadion|15000|Kiel|54.35|10.12`.split("\
 
     function applyIdentity(c) {
       if (c.custom) return c;
-      const d = IDENTITY[c.name];
-      if (d) Object.assign(c, { code: d[0], color: d[1], textColor: d[2], stadium: d[3], capacity: +d[4], city: d[5], lat: +d[6], lon: +d[7] });
+      const d = IDENTITY[c.name], k = typeof CODES !== "undefined" && CODES[c.name];
+      if (!d && k) Object.assign(c, { code: k[0], color: k[1], textColor: k[2] });
+      if (d) Object.assign(c, { code: d[0], color: d[1], textColor: d[2], stadium: d[3], city: d[5], lat: +d[6], lon: +d[7] });
+      if (d && !c.sized) { c.capacity = +d[4]; c.sized = 1; }
       return c;
     }
     function badge(c) { return `<span style="display:inline-block;padding:2px 7px;border-radius:6px;font-weight:800;border:1px solid var(--border);background:${c.color};color:${c.textColor || "#000"}">${c.code}</span>`; }
@@ -1784,10 +1800,12 @@ Holstein Kiel|KSV|#004b91|#fff|Holstein-Stadion|15000|Kiel|54.35|10.12`.split("\
     function doAction(act, id) {
       const w = world(), c = me(), u = w.ultras;
       const pay = v => { if (c.budget < v) { showToast("Not enough budget."); return false; } c.budget = round1(c.budget - v); return true; };
-      if (act === "free") { const p = w.free.find(x => x.id === id); if (p && pay(round1(p.wage * 0.0045))) { w.free = w.free.filter(x => x !== p); p.contractYears = 2; p.starter = false; c.players.push(p); } }
+      if (act === "free") { const p = w.free.find(x => x.id === id); if (p && squadFull(p)) return showToast(squadFull(p));
+        if (p && pay(round1(p.wage * 0.0045))) { w.free = w.free.filter(x => x !== p); p.contractYears = 2; p.starter = false; c.players.push(p); } }
       if (act === "loan") {
         const o = getAllClubs().find(x => x.players.some(p => p.id === id)), p = o.players.find(x => x.id === id);
         if (c.players.filter(x => x.loan).length >= 3) return showToast("Loan limit is 3.");
+        if (blocked(p, o)) return showToast(blocked(p, o));
         if (pay(round1(calcPlayerValue(p.ovr, p.age) * 0.12))) { o.players = o.players.filter(x => x !== p); p.loan = o.id; p.starter = false; p.contractYears++; c.players.push(p); }
       }
       if (act === "hire") { const s = w.market.find(x => x.id === id); if (s && pay(round1(s.skill * 0.05))) { w.staff = w.staff.map(x => x.role === s.role ? s : x); w.market = w.market.filter(x => x !== s).concat(makeStaff(s.role, 19)); } }
@@ -2095,10 +2113,10 @@ Holstein Kiel|KSV|#004b91|#fff|Holstein-Stadion|15000|Kiel|54.35|10.12`.split("\
           if (p.ban > 0) p.ban--; else if (p.ban < 0) p.ban = 1;
         });
         hurt.forEach(p => p.injury = Math.max(1, randInt(1, 5) - Math.floor((clubs[mine].medicalLevel || 1) / 3)));
-        if (m.cup) {
+        if (m.cup || m.euro) {
           clubs.forEach(c => c.players.forEach(p => { p.goals += goals[p.id] || 0; p.assists += assists[p.id] || 0; }));
           clubs.forEach((c, i) => { afterMatch(c, score[i], score[1 - i], xi(i), goals, assists); xi(i).forEach(p => p.fitness = Math.max(45, p.fitness - 3)); });
-          playCupRound({ hg: score[0], ag: score[1] });
+          if (m.euro) playEuroRound(score); else playCupRound({ hg: score[0], ag: score[1] });
         } else {
           state.results["r" + state.currentRound] = `${clubs[0].code} ${score[0]}-${score[1]} ${clubs[1].code}`;
           livePlayed = { hg: score[0], ag: score[1], events, goals, assists };
@@ -2187,8 +2205,8 @@ Holstein Kiel|KSV|#004b91|#fff|Holstein-Stadion|15000|Kiel|54.35|10.12`.split("\
       const m = userFixture();
       if (!m) return baseOpenMatch();
       const hc = getClubById(m.home), ac = getClubById(m.away), $ = id => document.getElementById(id);
-      $("match-modal-title").textContent = m.cup ? state.cup.roundName : `Matchday ${state.currentRound + 1}`;
-      $("match-modal-comp").textContent = m.cup ? COUNTRIES[state.countryKey].cupName : "League Match";
+      $("match-modal-title").textContent = m.euro ? "European night" : m.cup ? state.cup.roundName : `Matchday ${state.currentRound + 1}`;
+      $("match-modal-comp").textContent = m.euro ? EURO[m.euro][0] : m.cup ? COUNTRIES[state.countryKey].cupName : "League Match";
       [["home", hc], ["away", ac]].forEach(([k, c]) => { $(`modal-${k}-badge`).innerHTML = badge(c); $(`modal-${k}-name`).textContent = c.name; $(`modal-${k}-ovr`).textContent = `XI: ${getAvgXI(c)}`; });
       $("modal-scoreboard").textContent = "0 - 0"; $("modal-match-feed").innerHTML = "";
       $("btn-play-match-modal").classList.remove("hidden"); $("btn-finish-match-modal").classList.add("hidden"); $("btn-close-match").classList.remove("hidden");
@@ -2480,18 +2498,21 @@ Holstein Kiel|KSV|#004b91|#fff|Holstein-Stadion|15000|Kiel|54.35|10.12`.split("\
     // ===== Trophy room =====
     function award(club, comp) { (club.trophies = club.trophies || []).push({ comp, season: state.season }); }
     function trophySvg(comp) {
-      const ribbon = { PT: "#c8102e", ES: "#f1bf00", FR: "#0055a4", DE: "#222", EN: "#6a1b9a" }[state.countryKey];
+      const ribbon = { IT: "#008c45", NL: "#ff6f00", PT: "#c8102e", ES: "#f1bf00", FR: "#0055a4", DE: "#222", EN: "#6a1b9a" }[state.countryKey];
       const art = {
         div1: `<path fill="#e8b923" d="M18 8h28l-3 24q-3 12-11 13-8-1-11-13z"/><path fill="none" stroke="#e8b923" stroke-width="4" d="M19 13Q4 12 10 25t15 13M45 13q15-1 9 12T39 38"/><path fill="#b98d12" d="M28 45h8v11h-8zM18 56h28v10H18z"/>`,
         div2: `<circle cx="32" cy="32" r="25" fill="#c7ced8"/><circle cx="32" cy="32" r="17" fill="none" stroke="#7c8796" stroke-width="3"/><path fill="#7c8796" d="M32 18l4 10h11l-9 7 3 11-9-7-9 7 3-11-9-7h11z"/><path fill="#8a94a3" d="M20 58h24v9H20z"/>`,
         cup: `<path fill="#dfe5ee" d="M24 20h16q14 14 0 30H24q-14-16 0-30z"/><path fill="#aab4c2" d="M22 14h20v6H22zM29 6h6v8h-6zM27 50h10v7H27zM19 57h26v9H19z"/>`
+        , ucl: `<path fill="#d8dee9" d="M20 6h24l6 14-12 30H26L14 20z"/><path fill="#3451a4" d="M26 14h12l3 8-9 18-9-18z"/><path fill="#9aa6b8" d="M24 50h16v8H24zM16 58h32v8H16z"/>`,
+        uel: `<path fill="#f28c28" d="M18 10h28L38 52H26z"/><path fill="#7a3e0a" d="M24 18h16l-2 8H26zM20 52h24v14H20z"/>`,
+        uecl: `<circle cx="32" cy="24" r="18" fill="none" stroke="#2fbf71" stroke-width="7"/><path fill="#cfd8d3" d="M28 42h8v14h-8zM18 56h28v10H18z"/>`
       }[comp];
       return `<svg viewBox="0 0 64 70" width="64" height="70" aria-hidden="true">${art}<path fill="${ribbon}" d="M26 58h12v4H26z"/></svg>`;
     }
     let trophyClub = null;
     function renderTrophies() {
       const c = getClubById(trophyClub || state.userClubId) || me(), cfg = COUNTRIES[state.countryKey];
-      const names = { div1: cfg.div1.name, div2: cfg.div2.name, cup: cfg.cupName };
+      const names = { div1: cfg.div1.name, div2: cfg.div2.name, cup: cfg.cupName, ucl: EURO.ucl[0], uel: EURO.uel[0], uecl: EURO.uecl[0] };
       document.getElementById("trophy-panel").innerHTML = `<div class="panel-title">Trophy room</div>
         <select id="trophy-club" aria-label="Club">${getAllClubs().map(x => `<option value="${x.id}" ${x.id === c.id ? "selected" : ""}>${x.name}</option>`).join("")}</select>
         <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px;text-align:center">${Object.entries(names).map(([k, n]) => {
@@ -2528,6 +2549,276 @@ Holstein Kiel|KSV|#004b91|#fff|Holstein-Stadion|15000|Kiel|54.35|10.12`.split("\
     }
     const baseSelection = renderSelectionScreen;
     renderSelectionScreen = function () { baseSelection(); renderCreator(); };
+
+    // ===== Names by nationality: countries|first names|surnames =====
+    const NAME_POOLS = `PT AO CV MZ GW ST TL|João,Rui,Tiago,Diogo,Nuno,André,Edson,Gelson|Silva,Santos,Ferreira,Costa,Pereira,Mendes,Tavares,Neto
+BR|Gabriel,Lucas,Matheus,Vinícius,Rafael,Thiago,Caio,Wesley|Souza,Oliveira,Lima,Araújo,Barbosa,Ribeiro,Rocha,Nascimento
+ES AR UY CO MX CL PE PY EC VE BO CR CU DO GT HN NI PA SV PR GQ|Javier,Alejandro,Pablo,Santiago,Mateo,Diego,Álvaro,Iker|García,Fernández,Rodríguez,López,Martínez,Gómez,Romero,Torres
+ENG SCT WLS NIR IE US CA AU NZ JM TT BB BS GY ZA|Jack,Harry,Callum,Mason,Lewis,Ethan,Ryan,Tyler|Smith,Walker,Taylor,Brown,Hughes,Campbell,Kelly,Wright
+FR BE MC LU HT|Lucas,Théo,Hugo,Antoine,Mathis,Enzo,Rayan,Clément|Martin,Bernard,Dubois,Moreau,Laurent,Lefèvre,Girard,Fontaine
+DE AT CH LI NL SR|Lukas,Jonas,Felix,Daan,Sven,Niklas,Bram,Florian|Müller,Schmidt,Weber,de Jong,Bakker,Wagner,Visser,Becker
+IT SM VA MT|Marco,Luca,Matteo,Alessandro,Davide,Federico,Simone,Nicolò|Rossi,Bianchi,Romano,Ricci,Marino,Greco,Conti,Gallo
+DK NO SE IS FI EE FO|Mikkel,Erik,Magnus,Emil,Oskar,Lars,Rasmus,Anders|Hansen,Johansson,Nilsen,Andersen,Larsson,Berg,Lindqvist,Virtanen
+PL CZ SK SI HR RS BA ME MK BG UA RU BY LV LT|Luka,Marko,Jakub,Nikola,Andrei,Ivan,Mateusz,Dmytro|Kovač,Novak,Petrović,Horvat,Kowalski,Ivanov,Shevchuk,Marić
+RO MD HU AL XK GR CY TR AZ GE AM IL|Andrei,Arda,Giorgos,Emre,Levan,Bence,Ardit,Nikos|Popescu,Yilmaz,Nagy,Papadopoulos,Hoxha,Demir,Beridze,Kaya
+MA DZ TN LY EG SA AE QA KW BH OM YE IQ JO LB SY PS SD MR DJ KM SO|Youssef,Amine,Omar,Karim,Hamza,Ilyas,Sofiane,Ali|Benali,El Amrani,Haddad,Mansour,Trabelsi,Saidi,Nasser,Hassan
+SN CI GH NG CM ML BF GN GM SL LR TG BJ NE TD CF CG CD GA KE UG TZ RW BI ET ER SS ZM ZW MW BW NA LS SZ MG MU SC|Moussa,Ibrahima,Kwame,Chidi,Samuel,Sékou,Emmanuel,Blessing|Diallo,Traoré,Mensah,Okafor,Koné,Ndiaye,Mbemba,Otieno
+JP|Haruto,Yuto,Ren,Sota,Kaito,Daiki,Takumi,Riku|Sato,Suzuki,Tanaka,Ito,Watanabe,Nakamura,Endo,Kubo
+KR KP CN VN MN|Min-jun,Ji-ho,Wei,Hao,Seung-woo,Long,Jun,Tae-yang|Kim,Lee,Park,Wang,Zhang,Nguyen,Choi,Liu
+IN PK BD LK NP MV BT AF IR UZ KZ KG TJ TM|Arjun,Rohan,Amir,Reza,Timur,Imran,Aziz,Vikram|Sharma,Khan,Karimi,Rahman,Singh,Ahmadi,Nazarov,Perera
+ID MY TH PH SG MM KH LA BN PG FJ SB VU WS TO KI TV NR PW FM MH|Adi,Rizky,Somchai,Jose,Junior,Arif,Sione,Niko|Santoso,Abdullah,Chaiyasit,Reyes,Tui,Kila,Saputra,Lim`.split("\n").map(l => l.split("|").map((x, i) => x.split(i ? "," : " ")));
+    function nameFor(code) {
+      const pool = NAME_POOLS.find(p => p[0].includes(code));
+      // remaining Caribbean and island states use English names
+      const [, first, last] = pool || NAME_POOLS[3];
+      return `${pick(first)} ${pick(last)}`;
+    }
+
+    // ===== New playable leagues =====
+    const league = (name, size, rule, clubs) => ({ name, size, ...rule, clubs: clubs.split(",") });
+    COUNTRIES.IT = { name: "Italy", cupName: "Coppa Italia",
+      div1: league("Serie A", 20, { relegateDirect: 3, playoff: 0 }, "Inter,Napoli,Juventus,AC Milan,Atalanta,Roma,Lazio,Fiorentina,Bologna,Torino,Udinese,Genoa,Como,Cagliari,Parma,Lecce,Verona,Sassuolo,Cremonese,Pisa"),
+      div2: league("Serie B", 20, { promoteDirect: 3, playoff: 0 }, "Venezia,Monza,Empoli,Palermo,Sampdoria,Bari,Spezia,Cesena,Catanzaro,Modena,Frosinone,Reggiana,Mantova,Südtirol,Carrarese,Juve Stabia,Padova,Avellino,Entella,Pescara") };
+    COUNTRIES.NL = { name: "Netherlands", cupName: "KNVB Beker",
+      div1: league("Eredivisie", 18, { relegateDirect: 2, playoff: 1 }, "PSV,Ajax,Feyenoord,AZ,FC Twente,FC Utrecht,NEC,Sparta Rotterdam,Go Ahead Eagles,Heerenveen,FC Groningen,Fortuna Sittard,PEC Zwolle,Heracles,NAC Breda,Excelsior,FC Volendam,Telstar"),
+      div2: league("Eerste Divisie", 18, { promoteDirect: 2, playoff: 1 }, "Willem II,RKC Waalwijk,Almere City,De Graafschap,ADO Den Haag,Cambuur,Roda JC,FC Den Bosch,VVV-Venlo,MVV,FC Emmen,FC Dordrecht,Helmond Sport,FC Eindhoven,TOP Oss,Vitesse,Jong Ajax,Jong PSV") };
+    Object.assign(HOME_NATION, { IT: "IT", NL: "NL" });
+    `Inter|INT|#0068a8|#111|San Siro|75800|Milano|45.48|9.12
+AC Milan|MIL|#fb090b|#111|San Siro|75800|Milano|45.48|9.12
+Juventus|JUV|#111|#fff|Allianz Stadium|41500|Torino|45.11|7.64
+Napoli|NAP|#12a0d7|#fff|Diego Armando Maradona|54700|Napoli|40.83|14.19
+Roma|ROM|#8e1f2f|#f0bc42|Olimpico|70600|Roma|41.93|12.45
+Lazio|LAZ|#87d8f7|#111|Olimpico|70600|Roma|41.93|12.45
+Atalanta|ATA|#1e71b8|#111|Gewiss Stadium|24900|Bergamo|45.71|9.68
+PSV|PSV|#e30613|#fff|Philips Stadion|35000|Eindhoven|51.44|5.47
+Ajax|AJA|#d2122e|#fff|Johan Cruijff ArenA|55800|Amsterdam|52.31|4.94
+Feyenoord|FEY|#e30613|#fff|De Kuip|47500|Rotterdam|51.89|4.52
+AZ|AZ|#c8102e|#fff|AFAS Stadion|19500|Alkmaar|52.61|4.74`.split("\n").forEach(l => { const f = l.split("|"); IDENTITY[f[0]] = f.slice(1); });
+
+    // ===== Champions, Europa and Conference League =====
+    const EURO = { ucl: ["Champions League", 1], uel: ["Europa League", 0.5], uecl: ["Conference League", 0.3] };
+    const EURO_AT = [2, 5, 7, 9, 12, 14, 22, 27, 32];
+    // clubs from other countries: name:rating:nation
+    const EURO_POOL = "Real Madrid:86:ES,Manchester City:86:ENG,Bayern München:85:DE,Paris Saint-Germain:85:FR,FC Barcelona:85:ES,Arsenal:85:ENG,Liverpool:85:ENG,Inter:84:IT,Atlético Madrid:82:ES,Napoli:82:IT,Borussia Dortmund:81:DE,Chelsea:83:ENG,Bayer Leverkusen:81:DE,Juventus:81:IT,AC Milan:81:IT,SL Benfica:80:PT,Sporting CP:81:PT,FC Porto:80:PT,PSV:79:NL,Ajax:77:NL,Feyenoord:78:NL,Olympique de Marseille:79:FR,AS Monaco:79:FR,Aston Villa:80:ENG,Athletic Club:79:ES,Roma:79:IT,Club Brugge:76:BE,Galatasaray:78:TR,Fenerbahçe:77:TR,Celtic:74:SCT,Red Bull Salzburg:73:AT,Olympiacos:75:GR,Shakhtar Donetsk:74:UA,FC København:73:DK,Union SG:74:BE,Rangers:72:SCT,Slavia Praha:73:CZ,Dinamo Zagreb:72:HR,Red Star Belgrade:72:RS,Young Boys:71:CH,Bodø/Glimt:74:NO,PAOK:72:GR,SC Braga:76:PT,Lazio:77:IT,Real Betis:78:ES,Lille OSC:77:FR,Anderlecht:71:BE,FC Basel:71:CH,Sturm Graz:70:AT,Legia Warszawa:68:PL,Ferencváros:69:HU,Malmö FF:68:SE,FCSB:67:RO,Ludogorets:68:BG,APOEL:65:CY,Maccabi Tel Aviv:66:IL,Qarabağ:70:AZ,Molde:66:NO,Sparta Praha:71:CZ,Panathinaikos:71:GR,Gent:68:BE,Rapid Wien:66:AT,Lech Poznań:67:PL,Djurgården:65:SE,Shamrock Rovers:60:IE,HJK Helsinki:60:FI".split(",").map(x => x.split(":"));
+    function euroClub(id) { return state.euro && state.euro.clubs.find(c => c.id === id); }
+    const domesticById = getClubById;
+    getClubById = function (id) { return domesticById(id) || euroClub(id); };
+    function ensureEuro() {
+      if (state.euro && state.euro.season === state.season) return;
+      const q = state.season > 1 && state.qualified || { ucl: [0, 1], uel: [2, 3], uecl: [4] };
+      const domestic = x => typeof x === "number" && x < 100 && state.season === 1 ? state.div1Clubs[x] : domesticById(x);
+      const own = [...state.div1Clubs, ...state.div2Clubs].map(c => c.name), pool = EURO_POOL.filter(x => !own.includes(x[0])).sort((a, b) => b[1] - a[1]);
+      const clubs = [], comps = {};
+      let next = 0;
+      Object.keys(EURO).forEach((key, n) => {
+        const ids = q[key].map(x => domestic(x)).filter(Boolean).map(c => c.id);
+        while (ids.length < 16 && next < pool.length) {
+          const [name, ovr, nat] = pool[next++], id = 5000 + next;
+          const squad = generateSquad(+ovr); squad.forEach(p => { p.nat = Math.random() < 0.55 ? nat : randomNation(); p.name = nameFor(p.nat); ensurePlayer(p); });
+          clubs.push(applyIdentity({ id, name, code: makeCode(name), color: ["#1d4f9f", "#b3132b", "#00703c"][n], textColor: "#fff", baseOvr: +ovr, capacity: 30000, budget: 20, players: squad, stats: { p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0 } }));
+          ids.push(id);
+        }
+        comps[key] = { ids, table: Object.fromEntries(ids.map(i => [i, { pts: 0, gd: 0 }])), ko: [], log: [] };
+      });
+      state.euro = { season: state.season, stage: 0, clubs, comps };
+    }
+    function euroDue() { return state.euro && state.euro.stage < 9 && state.currentRound >= EURO_AT[state.euro.stage]; }
+    function euroMatches(c) {
+      const e = state.euro;
+      if (e.stage < 6) { // circle method: a different opponent every matchday
+        const ring = c.ids.slice(1); for (let i = 0; i < e.stage; i++) ring.unshift(ring.pop());
+        const line = [c.ids[0], ...ring];
+        return Array.from({ length: 8 }, (_, i) => e.stage % 2 ? [line[15 - i], line[i]] : [line[i], line[15 - i]]);
+      }
+      const ids = e.stage === 6 ? [...c.ids].sort((a, b) => c.table[b].pts - c.table[a].pts || c.table[b].gd - c.table[a].gd).slice(0, 8) : c.ko;
+      return Array.from({ length: ids.length / 2 }, (_, i) => [ids[i], ids[ids.length - 1 - i]]);
+    }
+    function userEuro() {
+      for (const [key, c] of Object.entries(state.euro.comps)) {
+        if (!c.ids.includes(state.userClubId)) continue;
+        const m = euroMatches(c).find(x => x.includes(state.userClubId));
+        return m && { home: m[0], away: m[1], euro: key };
+      }
+    }
+    function playEuroRound(live) {
+      const e = state.euro, stageName = e.stage < 6 ? `matchday ${e.stage + 1}` : ["quarter-final", "semi-final", "final"][e.stage - 6];
+      Object.entries(e.comps).forEach(([key, c]) => {
+        const winners = euroMatches(c).map(([h, a]) => {
+          const hc = getClubById(h), ac = getClubById(a), mine = h === state.userClubId || a === state.userClubId, d = (getAvgXI(hc) - getAvgXI(ac)) * 0.06;
+          let hg = Math.max(0, Math.round(randInt(0, 3) + d)), ag = Math.max(0, Math.round(randInt(0, 3) - d));
+          if (mine && live) [hg, ag] = live;
+          const win = hg > ag ? h : ag > hg ? a : e.stage >= 6 ? pick([h, a]) : null;
+          if (e.stage < 6) { c.table[h].pts += hg > ag ? 3 : hg === ag ? 1 : 0; c.table[a].pts += ag > hg ? 3 : hg === ag ? 1 : 0; c.table[h].gd += hg - ag; c.table[a].gd += ag - hg; }
+          if (mine) {
+            c.log.push(`${stageName}: ${hc.name} ${hg}-${ag} ${ac.name}${hg === ag && win ? ` (${getClubById(win).name} on pens)` : ""}`);
+            if (win === state.userClubId) { me().budget = round1(me().budget + EURO[key][1]); book("European prize money", EURO[key][1]); }
+          }
+          return win;
+        });
+        if (e.stage >= 6) c.ko = winners;
+        if (e.stage === 8) { const w = getClubById(winners[0]); award(w, key); c.winner = w.name; addInbox("Europe", `${EURO[key][0]} winners`, `${w.name} lifted the trophy.`); }
+      });
+      e.stage++; saveGame(true);
+    }
+    const baseFixture = userFixture;
+    userFixture = function () { const cupMatch = cupDue() && baseFixture(); return cupMatch || (euroDue() ? userEuro() : baseFixture()); };
+    const euroOpen = openMatchdayModal;
+    openMatchdayModal = function () {
+      ensureEuro();
+      while (cupDue() && !state.cup.matches.some(m => m.home === state.userClubId || m.away === state.userClubId)) playCupRound();
+      while (euroDue() && !userEuro()) playEuroRound();
+      euroOpen();
+    };
+    document.getElementById("btn-continue-day").onclick = openMatchdayModal;
+    function renderEurope() {
+      ensureEuro();
+      const e = state.euro, mine = Object.keys(EURO).find(k => e.comps[k].ids.includes(state.userClubId));
+      document.getElementById("europe-panel").innerHTML = Object.entries(e.comps).sort(([a]) => a === mine ? -1 : 1).map(([k, c]) => `<div class="panel-title">${EURO[k][0]}${k === mine ? " (your competition)" : ""}${c.winner ? `: ${c.winner}` : ""}</div>`
+        + c.log.map(x => `<p>${x}</p>`).join("")
+        + [...c.ids].sort((a, b) => c.table[b].pts - c.table[a].pts || c.table[b].gd - c.table[a].gd).map((id, i) => `<div class="pm-row"><span>${i + 1}. ${getClubById(id).name}</span><strong>${c.table[id].pts} pts</strong></div>`).join("")).join("");
+    }
+
+    // ===== Codes and colours (name:CODE:main:second) =====
+    const CODES = {};
+    function addCodes(list) { return list.split(",").map(x => { const [n, code, a, b] = x.split(":"); CODES[n] = [code, "#" + a, "#" + b]; return n; }).join(","); }
+    addCodes("UD Almería:ALM:d71920:fff,Granada CF:GRA:c31632:fff,Cádiz CF:CAD:ffe500:005baa,SD Eibar:EIB:003f87:a3142f,Real Oviedo:OVI:0057a8:fff,Sporting Gijón:SPG:e30613:fff,Real Zaragoza:ZAR:fff:0046a0,Levante UD:LEV:003e7e:b4053f,Racing Santander:RAC:00834d:fff,Elche CF:ELC:fff:008c45,Burgos CF:BUR:fff:111,SD Huesca:HUE:1d3c8f:b8122b,CD Tenerife:TFE:fff:0055a5,Albacete BP:ALB:fff:c8102e,CD Mirandés:MIR:c8102e:111,CD Eldense:ELD:b5121b:1d3f8f,FC Cartagena:CAR:111:fff,Racing Ferrol:RFE:00833e:fff,CD Castellón:CAS:111:fff,Deportivo La Coruña:DEP:0057b8:fff,Málaga CF:MAL:79c4e8:fff,Córdoba CF:COR:00834d:fff");
+    addCodes("FC Lorient:LOR:f58220:111,FC Metz:MET:7b1631:fff,Clermont Foot:CLE:b3132b:004b91,Rodez AF:ROD:c8102e:ffd100,Paris FC:PFC:0b1f4d:79bce7,SM Caen:CAE:00387b:c8102e,Stade Lavallois:LAV:f58220:111,Amiens SC:AMI:111:fff,EA Guingamp:GUI:c8102e:111,Pau FC:PAU:ffd100:00338d,Grenoble Foot:GRE:0057b8:fff,SC Bastia:BAS:0057b8:fff,FC Annecy:ANN:c8102e:fff,AC Ajaccio:ACA:e30613:fff,USL Dunkerque:DUN:0057b8:fff,ESTAC Troyes:TRO:004b91:fff,Red Star FC:RED:00693e:fff,FC Martigues:MAR:c8102e:ffd100");
+    addCodes("1. FC Köln:KOE:ed1c24:fff,SV Darmstadt 98:SVD:004e9e:fff,Fortuna Düsseldorf:F95:e2001a:fff,Hamburger SV:HSV:005ca9:fff,Karlsruher SC:KSC:0057a8:fff,Hannover 96:H96:c8102e:111,SC Paderborn:SCP:005ca9:111,SpVgg Greuther Fürth:SGF:009a44:fff,Hertha BSC:BSC:005ca9:fff,FC Schalke 04:S04:004d9d:fff,SV Elversberg:ELV:111:fff,1. FC Nürnberg:FCN:8c1d2c:fff,1. FC Kaiserslautern:FCK:e2001a:fff,1. FC Magdeburg:FCM:005ca9:fff,Eintracht Braunschweig:EBS:ffd100:004b91,SSV Ulm 1846:ULM:111:fff,Preußen Münster:PRM:00693e:111,Jahn Regensburg:SSV:e2001a:fff");
+    addCodes("Leeds United:LEE:fff:1d428a,Burnley:BUR:6c1d45:99d6ea,Sheffield United:SHU:ee2737:fff,Luton Town:LUT:f78f1e:002d62,West Bromwich Albion:WBA:122f67:fff,Norwich City:NOR:fff200:00a650,Hull City:HUL:f5a12d:111,Middlesbrough:MID:e11b22:fff,Coventry City:COV:59cbe8:fff,Preston North End:PNE:fff:14387f,Bristol City:BRC:e21a23:fff,Cardiff City:CAR:0070b5:fff,Millwall:MIL:001d5e:fff,Swansea City:SWA:fff:111,Watford:WAT:fbee23:ed2127,Sunderland:SUN:eb172b:fff,Stoke City:STK:e03a3e:fff,Queens Park Rangers:QPR:1d5ba4:fff,Blackburn Rovers:BLA:009ee0:fff,Sheffield Wednesday:SHW:0e00f7:fff,Plymouth Argyle:PLY:007b47:fff,Portsmouth:POR:001489:fff,Derby County:DER:fff:111,Oxford United:OXF:ffe600:0a2240");
+    addCodes("Fiorentina:FIO:482e92:fff,Bologna:BOL:a21c26:1a2f48,Torino:TOR:8a1e03:fff,Udinese:UDI:111:fff,Genoa:GEN:ae1919:00285a,Como:COM:1d4f9f:fff,Cagliari:CAG:a21c26:002350,Parma:PAR:ffd200:1b3f8b,Lecce:LEC:ffed00:d7182a,Verona:VER:002f6c:ffd100,Sassuolo:SAS:00a752:111,Cremonese:CRE:9a0000:b5b5b5,Pisa:PIS:00338d:111,Venezia:VEN:111:f47b20,Monza:MON:e4002b:fff,Empoli:EMP:00579c:fff,Palermo:PAL:f4c2c2:111,Sampdoria:SAM:1b5497:fff,Bari:BAR:fff:d7182a,Spezia:SPE:fff:111,Cesena:CES:fff:111,Catanzaro:CTZ:c8102e:ffd100,Modena:MOD:ffd100:00338d,Frosinone:FRO:ffd100:004b93,Reggiana:REG:8b1a3a:fff,Mantova:MAN:fff:c8102e,Südtirol:SUD:fff:c8102e,Carrarese:CRR:ffd100:0057b8,Juve Stabia:JUV:ffd100:0057b8,Padova:PAD:fff:c8102e,Avellino:AVE:00804a:fff,Entella:ENT:7ec8e3:111,Pescara:PES:6cc4ee:fff");
+    addCodes("FC Twente:TWE:e4002b:fff,FC Utrecht:UTR:e4002b:fff,NEC:NEC:d71920:00843d,Sparta Rotterdam:SPA:e4002b:fff,Go Ahead Eagles:GAE:d71920:ffd100,Heerenveen:HEE:005baa:fff,FC Groningen:GRO:00843d:fff,Fortuna Sittard:FOR:ffd100:00843d,PEC Zwolle:PEC:0057b8:fff,Heracles:HER:111:fff,NAC Breda:NAC:ffd100:111,Excelsior:EXC:111:d71920,FC Volendam:VOL:f58220:111,Telstar:TEL:fff:111,Willem II:WIL:c8102e:1d3f8f,RKC Waalwijk:RKC:ffd100:0057b8,Almere City:ALM:c8102e:111,De Graafschap:GRA:0057b8:fff,ADO Den Haag:ADO:00843d:ffd100,Cambuur:CAM:ffd100:0057b8,Roda JC:ROD:ffd100:111,FC Den Bosch:DBO:0057b8:fff,VVV-Venlo:VVV:ffd100:111,MVV:MVV:c8102e:fff,FC Emmen:EMM:c8102e:fff,FC Dordrecht:DOR:fff:00843d,Helmond Sport:HEL:c8102e:111,FC Eindhoven:EIN:0057b8:fff,TOP Oss:TOP:c8102e:fff,Vitesse:VIT:ffd100:111,Jong Ajax:AJA:d2122e:fff,Jong PSV:PSV:e30613:fff");
+
+    // ===== Belgium, Scotland, Ireland, Switzerland, Turkey =====
+    function country(key, name, cupName, n1, list1, n2, list2) {
+      const a = addCodes(list1), b = addCodes(list2);
+      COUNTRIES[key] = { name, cupName, div1: league(n1, a.split(",").length, { relegateDirect: 1, playoff: 1 }, a), div2: league(n2, b.split(",").length, { promoteDirect: 1, playoff: 1 }, b) };
+    }
+    country("BE", "Belgium", "Belgian Cup", "Pro League", "Club Brugge:CLU:0057b8:111,Union SG:USG:ffd100:004b91,Anderlecht:AND:4b2483:fff,Genk:GNK:0057b8:fff,Gent:GNT:0057b8:fff,Antwerp:ANT:d71920:fff,Standard Liège:STA:e30613:fff,Mechelen:KVM:ffd100:c8102e,Charleroi:CHA:111:fff,Westerlo:WES:ffd100:0057b8,OH Leuven:OHL:fff:c8102e,Sint-Truiden:STV:ffd100:0057b8,Cercle Brugge:CER:00843d:111,Dender:DEN:0057b8:111,Zulte Waregem:ZWA:c8102e:00843d,La Louvière:RAA:00843d:fff", "Challenger Pro League", "Kortrijk:KVK:c8102e:fff,Beerschot:BEE:4b2483:fff,Beveren:BEV:ffd100:4b2483,Lommel:LOM:00843d:fff,Patro Eisden:PAT:4b2483:fff,RWDM:RWD:c8102e:111,Lokeren:LOK:111:ffd100,Eupen:EUP:111:fff,RFC Liège:RFC:c8102e:0057b8,Seraing:SER:c8102e:111,Francs Borains:FRB:00843d:fff,Lierse:LIE:ffd100:111");
+    country("SC", "Scotland", "Scottish Cup", "Scottish Premiership", "Celtic:CEL:00843d:fff,Rangers:RAN:1b458f:fff,Hearts:HEA:7a1f3d:fff,Hibernian:HIB:00633a:fff,Aberdeen:ABE:e30613:fff,Dundee United:DUU:f58220:111,Motherwell:MOT:ffbe00:7a1f3d,St Mirren:STM:111:fff,Kilmarnock:KIL:005bac:fff,Dundee:DUN:0b1f4d:fff,Falkirk:FAL:0b1f4d:fff,Livingston:LIV:ffd100:111", "Scottish Championship", "St Johnstone:STJ:0057b8:fff,Ross County:ROS:0b1f4d:c8102e,Partick Thistle:PAR:ffd100:c8102e,Raith Rovers:RAI:0b1f4d:fff,Ayr United:AYR:fff:111,Dunfermline:DNF:111:fff,Queen's Park:QPK:111:fff,Greenock Morton:MOR:005bac:fff,Airdrieonians:AIR:fff:c8102e,Arbroath:ARB:7a1f3d:fff");
+    country("IE", "Ireland", "FAI Cup", "Premier Division", "Shamrock Rovers:SHA:00843d:fff,Shelbourne:SHE:c8102e:fff,Bohemians:BOH:c8102e:111,St Patrick's Athletic:SPA:c8102e:fff,Derry City:DER:c8102e:fff,Drogheda United:DRO:7a1f3d:5bc2e7,Sligo Rovers:SLI:c8102e:fff,Waterford:WAT:0057b8:fff,Galway United:GAL:7a1f3d:fff,Cork City:COR:00633a:fff", "First Division", "Dundalk:DUN:fff:111,Bray Wanderers:BRA:00843d:fff,UCD:UCD:5bc2e7:0b1f4d,Wexford:WEX:4b2483:ffd100,Longford Town:LON:c8102e:111,Athlone Town:ATH:0057b8:111,Cobh Ramblers:COB:7a1f3d:5bc2e7,Treaty United:TRE:c8102e:fff,Finn Harps:FIN:0057b8:fff,Kerry FC:KER:00633a:ffd100");
+    country("CH", "Switzerland", "Swiss Cup", "Super League", "Young Boys:YB:ffd100:111,Basel:BAS:c8102e:0057b8,Servette:SER:7a1f3d:fff,Lugano:LUG:111:fff,Luzern:LUZ:0057b8:fff,St. Gallen:STG:00843d:fff,Zürich:FCZ:fff:0057b8,Lausanne-Sport:LS:0057b8:fff,Sion:SIO:c8102e:fff,Grasshoppers:GCZ:005bac:fff,Winterthur:WIN:c8102e:fff,Thun:THU:c8102e:fff", "Challenge League", "Yverdon Sport:YVE:00843d:fff,Aarau:AAR:111:fff,Vaduz:VAD:c8102e:fff,Xamax:XAM:c8102e:111,Wil:WIL:111:fff,Stade Nyonnais:NYO:ffd100:111,Bellinzona:BEL:7a1f3d:fff,Étoile Carouge:CAR:0057b8:fff,Schaffhausen:SCH:ffd100:111,Rapperswil-Jona:RAP:c8102e:0057b8");
+    country("TR", "Turkey", "Turkish Cup", "Süper Lig", "Galatasaray:GS:a90432:fdb912,Fenerbahçe:FB:ffed00:0b1f4d,Beşiktaş:BJK:111:fff,Trabzonspor:TS:7a1f3d:5bc2e7,Başakşehir:IBFK:f58220:0b1f4d,Samsunspor:SAM:c8102e:fff,Göztepe:GOZ:ffd100:c8102e,Kasımpaşa:KAS:0b1f4d:fff,Konyaspor:KON:00843d:fff,Antalyaspor:ANT:c8102e:fff,Alanyaspor:ALN:f58220:00843d,Rizespor:RIZ:00843d:0057b8,Gaziantep:GFK:c8102e:111,Kayserispor:KAY:c8102e:ffd100,Eyüpspor:EYP:4b2483:ffd100,Kocaelispor:KOC:00843d:111,Gençlerbirliği:GB:c8102e:111,Karagümrük:FKG:c8102e:111", "1. Lig", "Sivasspor:SVS:c8102e:fff,Hatayspor:HTY:7a1f3d:fff,Adana Demirspor:ADS:5bc2e7:0b1f4d,Bodrum:BOD:00843d:fff,Erzurumspor:ERZ:0057b8:fff,Amedspor:AMD:c8102e:00843d,Bandırmaspor:BAN:7a1f3d:fff,Boluspor:BOL:c8102e:fff,Sakaryaspor:SAK:00843d:111,Keçiörengücü:KEC:4b2483:fff,Manisa:MAN:c8102e:fff,Pendikspor:PEN:c8102e:fff,Ümraniyespor:UMR:c8102e:fff,Iğdır:IGD:00843d:fff,Çorum:COR:c8102e:111,Esenler Erokspor:ERO:00843d:ffd100");
+    Object.assign(HOME_NATION, { BE: "BE", SC: "SCT", IE: "IE", CH: "CH", TR: "TR" });
+    RIVALS[3] += ",Celtic+Rangers,Hearts+Hibernian,Galatasaray+Fenerbahçe,Galatasaray+Beşiktaş,Fenerbahçe+Beşiktaş,Shamrock Rovers+Bohemians";
+    RIVALS[2] += ",Basel+Zürich,Young Boys+Basel,Anderlecht+Club Brugge,Anderlecht+Standard Liège,Dundee+Dundee United";
+    // small leagues play each other more than twice, as in reality
+    const baseSchedule = generateSchedule;
+    generateSchedule = function (clubs) { let r = baseSchedule(clubs); const once = r; while (r.length < 30) r = r.concat(once); return r; };
+
+    // ===== Relations between clubs, transfers, satellite and youth centres =====
+    function windowOpen() { return [1, 6, 7, 8].includes(+state.currentDate.slice(5, 7)); }
+    function relation(id) { const w = world(); w.rel = w.rel || {}; return w.rel[id] ?? 50; }
+    function improve(id, n) { world().rel[id] = clamp(relation(id) + n, 0, 100); }
+    function isForeign(c) { return c.id >= 5000; }
+    let dealClub = null;
+    function deal(kind, pid) {
+      const c = me(), o = getClubById(dealClub), w = world();
+      if (kind === "talks") { if (w.talked === state.currentRound) return "One meeting per week."; w.talked = state.currentRound; relation(o.id); improve(o.id, 8); return "Good meeting. Relations improved."; }
+      if (kind === "satellite") {
+        if (isForeign(o) || o.baseOvr >= c.baseOvr) return "A satellite must be a smaller domestic club.";
+        if (relation(o.id) < 60) return "Relations must reach 60.";
+        if (c.budget < 1) return "You need €1M.";
+        c.budget = round1(c.budget - 1); book("Partnerships", -1); w.satellite = o.id; return `${o.name} is now your satellite club.`;
+      }
+      if (kind === "centre") { const cost = 1.5 * ((w.centres || 0) + 1); if (c.budget < cost) return `You need €${cost}M.`; c.budget = round1(c.budget - cost); book("Youth centres", -cost); w.centres = (w.centres || 0) + 1; return "New youth centre open."; }
+      if (!windowOpen()) return "FIFA rule: the transfer window is closed (open June to August and January).";
+      if (kind === "loanout") {
+        const p = c.players.find(x => x.id === pid);
+        state.loansOut = state.loansOut || [];
+        if (c.players.length <= 14) return "You need more than 14 players to loan one out.";
+        if (state.loansOut.length >= 6) return "FIFA rule: no more than 6 players out on loan.";
+        c.players = c.players.filter(x => x !== p); p.starter = false; state.loansOut.push({ p, club: o.id }); improve(o.id, 5);
+        return `${p.name} joins ${o.name} on loan until the end of the season.`;
+      }
+      const p = o.players.find(x => x.id === pid);
+      const fee = round1(calcPlayerValue(p.ovr, p.age) * (p.starter ? 1.5 : 1.1) * (1.3 - relation(o.id) / 200) * (1 + rivalry(c, o) * 0.2));
+      const total = round1(fee * (isForeign(o) ? 1.05 : 1));
+      if (isForeign(o) && p.age < 18) return "FIFA rule: no international transfers of minors.";
+      if (c.players.filter(x => x.age > 21).length >= 25) return "UEFA rule: 25 senior players maximum.";
+      if (o.players.length <= 12) return `${o.name} will not sell: their squad is too thin.`;
+      if (c.budget < total) return `${o.name} ask €${total}M. Not enough budget.`;
+      c.budget = round1(c.budget - total); book("Transfer fees", -total); o.budget += fee; o.players = o.players.filter(x => x !== p);
+      p.starter = false; c.players.push(p); improve(o.id, -3);
+      if (o.players.length < 14) o.players.push(ensurePlayer(createPlayer(p.pos, o.baseOvr - 8, 18)));
+      return `${p.name} signed for €${total}M.`;
+    }
+    function renderClubs(msg = "") {
+      const c = me(), w = world(), all = [...getAllClubs(), ...((state.euro || {}).clubs || [])].filter(x => x.id !== c.id);
+      const o = all.find(x => x.id === dealClub) || all[0]; dealClub = o.id;
+      const line = (p, kind, label) => `<div class="pm-row"><span>${p.pos} ${p.name}, ${p.age} (${p.ovr})</span><button class="secondary-btn" data-deal="${kind}" data-pid="${p.id}">${label}</button></div>`;
+      document.getElementById("clubs-panel").innerHTML = `<div class="panel-title">Club relations</div>
+        <select id="deal-club" aria-label="Club">${all.map(x => `<option value="${x.id}" ${x.id === o.id ? "selected" : ""}>${x.name}</option>`).join("")}</select>
+        <p>${badge(o)} Relations ${relation(o.id)}/100. Window ${windowOpen() ? "open" : "closed"}.${w.satellite ? ` Satellite: ${getClubById(w.satellite)?.name}.` : ""} Youth centres: ${w.centres || 0}.</p>
+        <div class="pm-actions"><button class="secondary-btn" data-deal="talks">Hold talks</button><button class="secondary-btn" data-deal="satellite">Make satellite (€1M)</button><button class="secondary-btn" data-deal="centre">Open youth centre</button></div>
+        <p aria-live="polite">${msg}</p><p><strong>Buy permanently</strong></p>${[...o.players].sort((a, b) => b.ovr - a.ovr).slice(0, 10).map(p => line(p, "buy", "Bid")).join("")}
+        <p><strong>Loan your player to them</strong></p>${c.players.filter(p => !p.starter).map(p => line(p, "loanout", "Loan")).join("")}`;
+      document.getElementById("deal-club").onchange = e => { dealClub = +e.target.value; renderClubs(); };
+      document.querySelectorAll("[data-deal]").forEach(b => b.onclick = () => { const r = deal(b.dataset.deal, +b.dataset.pid); saveGame(true); renderAll(); renderClubs(r); });
+    }
+
+    // ===== FIFA and UEFA =====
+    function finances() {
+      const l = world().ledger || {}, base = world().ffpBase || {};
+      const d = Object.keys(l).map(k => [k, l[k] - (base[k] || 0)]);
+      const income = d.filter(([k, v]) => v > 0).reduce((s, x) => s + x[1], 0), wages = -((l["Player wages"] || 0) - (base["Player wages"] || 0));
+      return { ratio: income ? Math.round(wages / income * 100) : 0 };
+    }
+    function renderGovernance() {
+      const w = world();
+      document.getElementById("gov-panel").innerHTML = `<div class="panel-title">FIFA</div><p>Transfer windows: January and June to August. No international transfers of players under 18. Maximum 6 players out on loan. 5% solidarity payment on international transfers.</p>
+        <div class="panel-title">UEFA</div><p>25 senior players maximum. Financial fair play: wages must stay under 70% of income. First breach: €1M fine. Second in a row: banned from Europe for one season.</p>
+        <p>Your wages this season: <strong>${finances().ratio}%</strong> of income. ${state.uefaBan ? "You are banned from Europe this season." : w.breaches ? "You have one warning." : "No sanctions."}</p>`;
+    }
+    const rulesSeason = startNextSeason;
+    startNextSeason = function () {
+      const w = world(), c = me(), ratio = finances().ratio;
+      w.breaches = ratio > 70 ? (w.breaches || 0) + 1 : 0;
+      state.uefaBan = w.breaches >= 2;
+      if (w.breaches === 1) { c.budget = Math.max(0, round1(c.budget - 1)); book("Fines", -1); addInbox("UEFA", "Financial fair play breach", `Wages reached ${ratio}% of income. Fine: €1M.`); }
+      if (state.uefaBan) { w.breaches = 0; addInbox("UEFA", "Excluded from Europe", "Second breach in a row: no European football next season."); }
+      (state.loansOut || []).forEach(({ p, club }) => { p.ovr = Math.min(91, p.ovr + (p.age <= 23 ? (club === w.satellite ? 4 : 2) : 0)); c.players.push(p); });
+      state.loansOut = [];
+      w.ffpBase = { ...w.ledger };
+      rulesSeason();
+      for (let i = 0; i < (w.centres || 0); i++) me().players.push(ensurePlayer(createPlayer(pick(["GK", "DEF", "MID", "FWD"]), me().baseOvr - 10, 17)));
+      saveGame(true); renderAll();
+    };
+    document.getElementById("btn-new-season").onclick = startNextSeason;
+
+    // ===== Stadiums and locations: "stadium,capacity,city,lat,lon" in the order of each league list =====
+    const PLACES = {
+      ES2: "Power Horse Stadium,18300,Almería,36.84,-2.44;Los Cármenes,19300,Granada,37.15,-3.60;Nuevo Mirandilla,20700,Cádiz,36.50,-6.27;Ipurua,8200,Eibar,43.18,-2.48;Carlos Tartiere,30500,Oviedo,43.36,-5.87;El Molinón,29000,Gijón,43.54,-5.64;La Romareda,33600,Zaragoza,41.64,-0.90;Ciutat de València,26300,Valencia,39.49,-0.36;El Sardinero,22200,Santander,43.48,-3.79;Martínez Valero,33700,Elche,38.27,-0.66;El Plantío,12200,Burgos,42.34,-3.68;El Alcoraz,9100,Huesca,42.13,-0.42;Heliodoro Rodríguez López,22800,Santa Cruz de Tenerife,28.46,-16.26;Carlos Belmonte,17500,Albacete,38.98,-1.85;Anduva,5800,Miranda de Ebro,42.68,-2.94;Nuevo Pepico Amat,5800,Elda,38.48,-0.79;Cartagonova,15100,Cartagena,37.61,-1.00;A Malata,12000,Ferrol,43.49,-8.24;SkyFi Castalia,15500,Castellón,40.00,-0.05;Riazor,32500,A Coruña,43.37,-8.42;La Rosaleda,30000,Málaga,36.73,-4.43;Nuevo Arcángel,21800,Córdoba,37.87,-4.77",
+      FR2: "Stade du Moustoir,18500,Lorient,47.75,-3.37;Saint-Symphorien,28700,Metz,49.11,6.16;Gabriel-Montpied,11900,Clermont-Ferrand,45.82,3.12;Paul-Lignon,6000,Rodez,44.36,2.57;Stade Jean-Bouin,19900,Paris,48.84,2.25;Michel-d'Ornano,21500,Caen,49.18,-0.40;Francis-Le Basser,11100,Laval,48.08,-0.75;La Licorne,12000,Amiens,49.89,2.26;Roudourou,19000,Guingamp,48.57,-3.16;Nouste Camp,4000,Pau,43.31,-0.32;Stade des Alpes,20000,Grenoble,45.19,5.74;Armand-Cesari,16000,Furiani,42.65,9.44;Parc des Sports,15700,Annecy,45.92,6.12;Michel-Moretti,10400,Ajaccio,41.93,8.78;Marcel-Tribut,4900,Dunkerque,51.05,2.38;Stade de l'Aube,20400,Troyes,48.31,4.09;Stade Bauer,10000,Saint-Ouen,48.91,2.34;Francis-Turcan,11000,Martigues,43.40,5.05",
+      DE2: "RheinEnergieStadion,50000,Köln,50.93,6.87;Böllenfalltor,17800,Darmstadt,49.86,8.67;Merkur Spiel-Arena,54600,Düsseldorf,51.26,6.73;Volksparkstadion,57000,Hamburg,53.59,9.90;BBBank Wildpark,34300,Karlsruhe,49.02,8.41;Heinz von Heiden Arena,49000,Hannover,52.36,9.73;Home Deluxe Arena,15000,Paderborn,51.73,8.71;Sportpark Ronhof,16600,Fürth,49.49,11.00;Olympiastadion,74600,Berlin,52.51,13.24;Veltins-Arena,62300,Gelsenkirchen,51.55,7.07;Waldstadion Kaiserlinde,10000,Spiesen-Elversberg,49.32,7.12;Max-Morlock-Stadion,50000,Nürnberg,49.43,11.13;Fritz-Walter-Stadion,49300,Kaiserslautern,49.43,7.78;Avnet Arena,30100,Magdeburg,52.13,11.67;Eintracht-Stadion,23300,Braunschweig,52.29,10.52;Donaustadion,17000,Ulm,48.41,10.01;Preußenstadion,14000,Münster,51.93,7.62;Jahnstadion,15200,Regensburg,48.99,12.11",
+      EN2: "Elland Road,37900,Leeds,53.78,-1.57;Turf Moor,21900,Burnley,53.79,-2.23;Bramall Lane,32000,Sheffield,53.37,-1.47;Kenilworth Road,12000,Luton,51.88,-0.43;The Hawthorns,26700,West Bromwich,52.51,-1.96;Carrow Road,27200,Norwich,52.62,1.31;MKM Stadium,25600,Hull,53.75,-0.37;Riverside,34700,Middlesbrough,54.58,-1.22;Coventry Building Society Arena,32600,Coventry,52.45,-1.50;Deepdale,23400,Preston,53.77,-2.69;Ashton Gate,27000,Bristol,51.44,-2.62;Cardiff City Stadium,33300,Cardiff,51.47,-3.20;The Den,20100,London,51.49,-0.05;Swansea.com Stadium,21100,Swansea,51.64,-3.93;Vicarage Road,22200,Watford,51.65,-0.40;Stadium of Light,49000,Sunderland,54.91,-1.39;bet365 Stadium,30000,Stoke-on-Trent,52.99,-2.18;Loftus Road,18400,London,51.51,-0.23;Ewood Park,31400,Blackburn,53.73,-2.49;Hillsborough,39700,Sheffield,53.41,-1.50;Home Park,18600,Plymouth,50.39,-4.15;Fratton Park,20900,Portsmouth,50.80,-1.06;Pride Park,33600,Derby,52.91,-1.45;Kassam Stadium,12500,Oxford,51.72,-1.21",
+      IT1: "Artemio Franchi,43100,Firenze,43.78,11.28;Renato Dall'Ara,36500,Bologna,44.49,11.31;Olimpico Grande Torino,28000,Torino,45.04,7.65;Stadio Friuli,25100,Udine,46.08,13.20;Luigi Ferraris,33200,Genova,44.42,8.95;Giuseppe Sinigaglia,13600,Como,45.81,9.07;Unipol Domus,16400,Cagliari,39.20,9.14;Ennio Tardini,22400,Parma,44.79,10.34;Via del Mare,31600,Lecce,40.36,18.21;Bentegodi,31000,Verona,45.44,10.97;Mapei Stadium,21500,Reggio Emilia,44.71,10.65;Giovanni Zini,16000,Cremona,45.14,10.03;Arena Garibaldi,12500,Pisa,43.73,10.40",
+      IT2: "Pier Luigi Penzo,11200,Venezia,45.43,12.36;U-Power Stadium,15000,Monza,45.58,9.31;Carlo Castellani,16300,Empoli,43.73,10.95;Renzo Barbera,36300,Palermo,38.15,13.34;Luigi Ferraris,33200,Genova,44.42,8.95;San Nicola,58000,Bari,41.08,16.84;Alberto Picco,11400,La Spezia,44.10,9.81;Orogel Stadium,20000,Cesena,44.14,12.26;Nicola Ceravolo,14600,Catanzaro,38.91,16.60;Alberto Braglia,21000,Modena,44.65,10.92;Benito Stirpe,16200,Frosinone,41.63,13.33;Mapei Stadium,21500,Reggio Emilia,44.71,10.65;Danilo Martelli,14800,Mantova,45.16,10.80;Druso,5500,Bolzano,46.49,11.34;Stadio dei Marmi,4000,Carrara,44.08,10.10;Romeo Menti,7600,Castellammare di Stabia,40.70,14.49;Euganeo,32400,Padova,45.43,11.86;Partenio-Lombardi,26000,Avellino,40.92,14.80;Stadio Comunale,4200,Chiavari,44.32,9.33;Adriatico,20500,Pescara,42.45,14.23",
+      NL1: "De Grolsch Veste,30200,Enschede,52.24,6.84;Galgenwaard,23700,Utrecht,52.08,5.15;Goffertstadion,12500,Nijmegen,51.82,5.84;Het Kasteel,11000,Rotterdam,51.92,4.43;De Adelaarshorst,10000,Deventer,52.26,6.17;Abe Lenstra,27200,Heerenveen,52.96,5.94;Euroborg,22500,Groningen,53.21,6.59;Fortuna Sittard Stadion,12500,Sittard,50.99,5.85;MAC³PARK,14000,Zwolle,52.52,6.12;Asito Stadion,12000,Almelo,52.34,6.65;Rat Verlegh,19000,Breda,51.60,4.75;Van Donge & De Roo,4500,Rotterdam,51.92,4.52;Kras Stadion,7400,Volendam,52.49,5.07;BUKO Stadion,5200,Velsen,52.45,4.63",
+      NL2: "Koning Willem II,14700,Tilburg,51.54,5.07;Mandemakers,7500,Waalwijk,51.69,5.07;Yanmar Stadion,4500,Almere,52.39,5.24;De Vijverberg,12600,Doetinchem,51.96,6.31;Bingoal Stadion,15000,Den Haag,52.06,4.38;Kooi Stadion,15000,Leeuwarden,53.20,5.75;Parkstad Limburg,19900,Kerkrade,50.86,6.01;De Vliert,8500,Den Bosch,51.70,5.33;De Koel,8000,Venlo,51.37,6.17;De Geusselt,10000,Maastricht,50.86,5.72;De Oude Meerdijk,8300,Emmen,52.77,6.95;M-Scores Stadion,4100,Dordrecht,51.79,4.69;GS Staalwerken,4100,Helmond,51.47,5.66;Jan Louwers,4600,Eindhoven,51.42,5.47;Frans Heesen,4700,Oss,51.76,5.53;GelreDome,21200,Arnhem,51.96,5.89;De Toekomst,2200,Amsterdam,52.31,4.93;De Herdgang,2500,Eindhoven,51.47,5.40",
+      BE1: "Jan Breydel,29000,Brugge,51.19,3.18;Joseph Marien,9400,Brussels,50.82,4.33;Lotto Park,21500,Brussels,50.83,4.30;Cegeka Arena,23700,Genk,51.01,5.53;Planet Group Arena,20000,Gent,51.02,3.73;Bosuil,16100,Antwerp,51.23,4.47;Sclessin,27700,Liège,50.61,5.54;AFAS Stadion,16700,Mechelen,51.04,4.49;Stade du Pays de Charleroi,15000,Charleroi,50.41,4.45;Het Kuipje,8000,Westerlo,51.09,4.93;Den Dreef,10000,Leuven,50.87,4.70;Stayen,14600,Sint-Truiden,50.81,5.17;Jan Breydel,29000,Brugge,51.19,3.18;Van Roy,6400,Denderleeuw,50.89,4.07;Elindus Arena,12400,Waregem,50.88,3.43;Easi Arena,8000,La Louvière,50.48,4.19",
+      BE2: "Guldensporen,9400,Kortrijk,50.83,3.25;Olympisch Stadion,12800,Antwerp,51.19,4.39;Freethiel,8200,Beveren,51.21,4.25;Soevereinstadion,8000,Lommel,51.23,5.31;Patrostadion,5500,Maasmechelen,50.97,5.69;Edmond Machtens,12300,Brussels,50.86,4.31;Daknam,12000,Lokeren,51.10,3.99;Kehrweg,8300,Eupen,50.63,6.04;Rocourt,8000,Liège,50.67,5.55;Pairay,8200,Seraing,50.60,5.49;Robert Urbain,6000,Boussu,50.43,3.79;Herman Vanderpoorten,14500,Lier,51.13,4.57",
+      SC1: "Celtic Park,60400,Glasgow,55.85,-4.21;Ibrox,51700,Glasgow,55.85,-4.31;Tynecastle Park,19900,Edinburgh,55.94,-3.23;Easter Road,20400,Edinburgh,55.96,-3.17;Pittodrie,20000,Aberdeen,57.16,-2.09;Tannadice Park,14200,Dundee,56.47,-2.97;Fir Park,13700,Motherwell,55.78,-3.98;SMiSA Stadium,7900,Paisley,55.85,-4.44;Rugby Park,15000,Kilmarnock,55.60,-4.51;Dens Park,11800,Dundee,56.48,-2.97;Falkirk Stadium,8000,Falkirk,56.01,-3.75;Almondvale,9500,Livingston,55.89,-3.52",
+      SC2: "McDiarmid Park,10700,Perth,56.41,-3.48;Victoria Park,6500,Dingwall,57.60,-4.42;Firhill,10100,Glasgow,55.88,-4.27;Stark's Park,8900,Kirkcaldy,56.10,-3.17;Somerset Park,10100,Ayr,55.47,-4.62;East End Park,11500,Dunfermline,56.08,-3.44;Lesser Hampden,1000,Glasgow,55.83,-4.25;Cappielow,11600,Greenock,55.94,-4.73;Excelsior Stadium,10100,Airdrie,55.86,-3.96;Gayfield Park,6600,Arbroath,56.55,-2.59",
+      IE1: "Tallaght Stadium,10000,Dublin,53.28,-6.37;Tolka Park,5700,Dublin,53.37,-6.25;Dalymount Park,4500,Dublin,53.36,-6.27;Richmond Park,5300,Dublin,53.34,-6.32;Brandywell,7700,Derry,54.99,-7.33;United Park,3500,Drogheda,53.72,-6.35;The Showgrounds,5500,Sligo,54.26,-8.48;RSC,5200,Waterford,52.25,-7.09;Eamonn Deacy Park,5000,Galway,53.28,-9.05;Turner's Cross,7400,Cork,51.89,-8.47",
+      IE2: "Oriel Park,4500,Dundalk,54.01,-6.40;Carlisle Grounds,3000,Bray,53.20,-6.10;UCD Bowl,3000,Dublin,53.31,-6.22;Ferrycarrig Park,2500,Wexford,52.35,-6.51;Bishopsgate,5000,Longford,53.73,-7.79;Athlone Town Stadium,5000,Athlone,53.42,-7.94;St Colman's Park,3000,Cobh,51.85,-8.29;Markets Field,5000,Limerick,52.66,-8.62;Finn Park,6000,Ballybofey,54.80,-7.79;Mounthawk Park,1500,Tralee,52.27,-9.72",
+      CH1: "Wankdorf,31700,Bern,46.96,7.46;St. Jakob-Park,38500,Basel,47.54,7.62;Stade de Genève,30000,Genève,46.18,6.13;Cornaredo,6300,Lugano,46.02,8.96;Swissporarena,16500,Luzern,47.04,8.30;Kybunpark,19600,St. Gallen,47.41,9.31;Letzigrund,26100,Zürich,47.38,8.50;La Tuilière,12500,Lausanne,46.54,6.62;Tourbillon,14300,Sion,46.23,7.37;Letzigrund,26100,Zürich,47.38,8.50;Schützenwiese,8500,Winterthur,47.50,8.72;Stockhorn Arena,10000,Thun,46.74,7.61",
+      CH2: "Stade Municipal,6600,Yverdon,46.78,6.65;Brügglifeld,8000,Aarau,47.39,8.06;Rheinpark,7600,Vaduz,47.14,9.51;La Maladière,11900,Neuchâtel,47.00,6.94;Lidl Arena,6000,Wil,47.46,9.04;Colovray,7200,Nyon,46.38,6.23;Comunale,5000,Bellinzona,46.19,9.02;Stade de la Fontenette,3700,Carouge,46.18,6.14;Berformance Arena,8200,Schaffhausen,47.69,8.60;Grünfeld,4000,Rapperswil,47.23,8.82",
+      TR1: "Rams Park,52000,Istanbul,41.10,28.99;Şükrü Saracoğlu,47800,Istanbul,40.99,29.04;Tüpraş Stadium,42600,Istanbul,41.04,29.00;Papara Park,40800,Trabzon,41.00,39.65;Fatih Terim,17000,Istanbul,41.12,28.81;19 Mayıs,33900,Samsun,41.23,36.45;Gürsel Aksel,25000,İzmir,38.39,27.08;Recep Tayyip Erdoğan,14000,Istanbul,41.03,28.97;MEDAŞ Konya,42000,Konya,37.95,32.49;Antalya Stadium,29300,Antalya,36.89,30.67;Alanya Oba,10100,Alanya,36.55,32.07;Çaykur Didi,15300,Rize,41.04,40.57;Gaziantep Stadium,33500,Gaziantep,37.13,37.38;RHG Enertürk,32900,Kayseri,38.74,35.42;Eyüp Stadium,2500,Istanbul,41.05,28.93;Kocaeli Stadium,34700,İzmit,40.76,29.98;Eryaman,20600,Ankara,39.98,32.63;Atatürk Olimpiyat,74700,Istanbul,41.07,28.77",
+      TR2: "4 Eylül,27500,Sivas,39.75,37.02;New Hatay Stadium,25000,Antakya,36.20,36.16;New Adana Stadium,33500,Adana,37.06,35.35;Bodrum İlçe,4600,Bodrum,37.04,27.43;Kazım Karabekir,23700,Erzurum,39.91,41.26;Diyarbakır Stadium,33000,Diyarbakır,37.93,40.20;17 Eylül,12700,Bandırma,40.35,27.97;Bolu Atatürk,8900,Bolu,40.73,31.61;Sakarya Atatürk,28100,Adapazarı,40.77,30.40;Aktepe,4900,Ankara,39.99,32.86;Manisa 19 Mayıs,16600,Manisa,38.61,27.43;Pendik Stadium,2500,Istanbul,40.88,29.25;Ümraniye Stadium,3500,Istanbul,41.02,29.12;Iğdır Şehir,2500,Iğdır,39.92,44.04;Çorum Stadium,15000,Çorum,40.55,34.95;Esenler Stadium,3000,Istanbul,41.04,28.88"
+    };
+    Object.entries(PLACES).forEach(([key, list]) => {
+      const names = COUNTRIES[key.slice(0, 2)]["div" + key[2]].clubs.filter(n => !IDENTITY[n]), rows = list.split(";");
+      if (names.length !== rows.length) console.error("PLACES mismatch", key, names.length, rows.length);
+      names.forEach((n, i) => IDENTITY[n] = [...CODES[n], ...rows[i].split(",")]);
+    });
+
+    // FIFA/UEFA rules for every market: returns why a deal is blocked, or ""
+    function blocked(p, seller) {
+      if (!windowOpen()) return "FIFA rule: the transfer window is closed (June to August and January).";
+      if (p.age < 18 && isForeign(seller)) return "FIFA rule: no international transfers of minors.";
+      return squadFull(p);
+    }
+    function squadFull(p) { return p.age > 21 && me().players.filter(x => x.age > 21).length >= 25 ? "UEFA rule: 25 senior players maximum." : ""; }
 
   </script>
 </body>
